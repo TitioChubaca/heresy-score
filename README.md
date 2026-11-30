@@ -1,4 +1,17 @@
-# Heresy Score — v0.18.4 · Dramatis ampliado e fontes verificadas
+# Heresy Score — v0.18.5 · Trilhas IX–XI e nomes corretos no Spotify
+
+## CHECKPOINT 29/11/2026 — v0.18.5 · Capítulos IX–XI com curadoria narrativa
+
+- **Leitura confirmada até o capítulo VIII de *Descent of Angels***; próxima leitura **Capítulo IX**, unidade técnica **10**. O Supabase contém o capítulo VIII (unidade 9) com **1 minuto**, mas há comentário sobre *Decisive Battle* soar excessivamente videogame: tempo incorreto, não substituir sem reconstrução fiel. Registros das unidades 1–9 preservados.
+- **Três novas trilhas revisadas individualmente no MOBI privado**, sem publicar mapa narrativo, acontecimentos, trechos ou personagens futuros: IX/unidade 10 (**12 faixas, 33:21**), X/unidade 11 (**8 faixas, 20:20**), XI/unidade 12 (**7 faixas, 17:55**). Metas aproximadas 32:55, 19:56 e 17:58 a 197ppm.
+- **Intenção musical:** retorno deliberado de temas da Ordem, pertencimento, Caliban e tensão — não apenas repetição por conveniência. Mais instrumentação medieval e cordas de *A Plague Tale: Innocence* e *The Witcher 3*, combinadas com repertório ambiental de Elden Ring; sem trilhas de chefes que lembram videogame. **Toda a curadoria de dinâmica e escuta integral ainda está pendente**. Status `SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED`.
+- **Spotify:** consertado o título genérico do sincronizador antigo. Livro VI sempre `Livro VI · Descent of Angels | Capítulo 09/10/11`, distinguindo volume VI de capítulo narrativo IX. Playlists existentes vinculadas podem ser renomeadas só nos metadados, preservando ID, URL e músicas. Há opção secundária para corrigir títulos de todas as playlists vinculadas do Livro VI; as três futuras recebem correção na preparação automática. NÃO dizer que a conta Spotify foi modificada até o cliente autenticado confirmar o GET depois do PUT.
+- O sistema faz fail-closed por faixa, artista, duração (±8s), ordem, tempo global (-45/+60s) e editoria. Preparação não inicia música. Capítulos futuros, a partir da unidade 13, **permanecem só no planejamento de catálogo**, bloqueados para Spotify até mapeamento narrativo.
+- Fontes públicas de música: https://olivierderiviere.bandcamp.com/album/a-plague-tale-innocence-deluxe-edition ; https://store.steampowered.com/app/1229320/ ; https://open.spotify.com/album/2gCFzRRO5acruR4y4QhIuI . Documento público: `docs/BOOKVI_CH09_CH11_MUSIC_QA.md`.
+- **Sem escuta humana nem medição de áudio integral:** não afirmar que todas as transições, picos/LUFS e crescendos foram aprovados. Progresso do usuário é o feedback de campo; testes CI e catálogos não comprovam adequação afetiva da gravação.
+
+---
+
 
 ## Checkpoint v0.18.4 — 26/11/2026 · Dramatis canônico e imagens por procedência
 

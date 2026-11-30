@@ -33,6 +33,7 @@ jobs:
           node tests/reading-recovery-v0183.js
           node tests/visual-archive-v1.js
           node tests/descent-full-book-v1.js
+          node tests/bookvi-cinematic-v0185.js
           node tests/backup-restore-v2.js
           node tests/editorial-score-engine.js
           node tests/music-quality-gate.js

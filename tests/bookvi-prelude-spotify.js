@@ -18,6 +18,7 @@ function makeScenario(problem){
  vm.runInNewContext(read("data/descent-of-angels.js"),ctx);
  vm.runInNewContext(read("data/descent-of-angels-future-scores.js"),ctx);
  vm.runInNewContext(read("data/descent-next-scene-review.js"),ctx);
+ vm.runInNewContext(read("data/descent-ch09-ch11-cinematic.js"),ctx);
  const data=window.HS_DESCENT_DATA;
  ctx.SCORES=data.scores;ctx.SCORE_META=data.scoreMeta;
  const tracks=new Map(),lookup=new Map();
@@ -38,8 +39,8 @@ function makeScenario(problem){
  }
  const prelude=data.scoreMeta[1].recordingReferences;
  if(problem==="artist")tracks.get(prelude[0].uri).artists[0].name="Unknown Artist";
- const actual=new Map();
- let writes=0,created=0;
+ const actual=new Map(),names=new Map();
+ let writes=0,created=0,nameWrites=0;
  ctx.spotifyResolveTrack=async(name,artist)=>{
   const uri=lookup.get(name+"|"+artist);
   if(problem==="object")return {uri};
@@ -54,11 +55,23 @@ function makeScenario(problem){
     id:"test_playlist_"+n,
     url:"https://open.spotify.com/playlist/test_playlist_"+n
    };
+   // Reproduce the historical wrong label on already-linked playlists.
+   names.set(n,"Heresy Score | IV — Eisenstein | CH "+n);
   }
   return {id:"test_playlist_"+n};
  };
  ctx.spotifyApi=async(endpoint,opt={})=>{
   if(endpoint.startsWith("/tracks/"))return tracks.get("spotify:track:"+endpoint.split("/").pop());
+  const mName=endpoint.match(/^\/playlists\/test_playlist_(\d+)$/);
+  if(mName){
+   const n=Number(mName[1]);
+   if(opt.method==="PUT"){
+    nameWrites++;
+    names.set(n,JSON.parse(opt.body).name);
+    return {};
+   }
+   return {id:"test_playlist_"+n,name:names.get(n)};
+  }
   const m=endpoint.match(/^\/playlists\/test_playlist_(\d+)\/items/);
   if(m){
    const n=Number(m[1]);
@@ -72,7 +85,7 @@ function makeScenario(problem){
   throw Error("Unmocked Spotify API: "+endpoint);
  };
  vm.runInNewContext(read("scripts/spotify-bookvi-pilot.js"),ctx);
- return {ctx,data,metrics:()=>({writes,created,tracksByUnit:[1,2,3,4,5,6].map(n=>(actual.get(n)||[]).length)})};
+ return {ctx,data,metrics:()=>({writes,created,nameWrites,names,tracksByUnit:[1,2,3,4,5,6].map(n=>(actual.get(n)||[]).length)})};
 }
 (async()=>{
  const ok=makeScenario();
@@ -91,7 +104,7 @@ function makeScenario(problem){
     .reduce((sum,c)=>sum+c.durationApproxSeconds*1000,0);
   assert.equal(runtime.durationMs,expected,"Exactly the authored full recordings must be confirmed");
   assert(Math.abs(runtime.durationMs-runtime.targetMs)<=60000);
-  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.18.2");
+  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.18.5");
  }
  assert.equal(ok.metrics().writes,6);
  assert.equal(ok.metrics().created,6);
@@ -122,9 +135,34 @@ function makeScenario(problem){
   assert.equal(runtime.trackCount,ok.data.scores[n].length);
   assert.equal(runtime.editorialStatus,"SCENE_MAPPED_AUDIO_UNVERIFIED");
  }
- for(const n of [10,15,20,24,25])
+ for(const n of [10,11,12]){
+  await ok.ctx.spotifySyncChapter(n);
+  const runtime=ok.ctx.state.spotify.chapterRuntime[n];
+  assert(runtime.verified,"Source-reviewed narrative Chapter "+(n-1)+" must pass metadata readback");
+  assert.equal(runtime.trackCount,ok.data.scores[n].length);
+  assert.equal(runtime.editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
+  const desired=ok.ctx.window.HSBookVIQA.playlistTitle(n);
+  assert.equal(ok.metrics().names.get(n),desired,"The title must say Book VI and the *narrative* chapter number");
+  assert(desired.includes("Livro VI")&&desired.includes("Capítulo "+String(n-1).padStart(2,"0")));
+  assert(!/Eisenstein|Livro IV/.test(desired));
+ }
+ for(const n of [13,15,20,24,25])
   await assert.rejects(()=>ok.ctx.spotifySyncChapter(n),/curadoria cinematográfica/i,
    "Unreviewed catalog-only unit "+n+" must remain unpublished");
+ const beforeTracks=ok.metrics().writes;
+ const beforeTitleWrites=ok.metrics().nameWrites;
+ const fixed=await ok.ctx.window.HSBookVIQA.repairExistingTitles();
+ assert(fixed.checked>=12);
+ assert.equal(fixed.updated,0,"Already repaired names must be idempotent");
+ assert.equal(ok.metrics().writes,beforeTracks,"Name repairs must not modify track arrays");
+ assert.equal(ok.metrics().nameWrites,beforeTitleWrites,"Title repairs must not repeat successful writes");
+ // A previously verified/linked playlist with a stale Book IV label should
+ // be repaired without creating a duplicate or touching its music.
+ ok.metrics().names.set(3,"Heresy Score // Eisenstein // CH 03");
+ const titleRepair=await ok.ctx.window.HSBookVIQA.repairTitle(3);
+ assert.equal(titleRepair.changed,true);
+ assert.equal(ok.metrics().writes,beforeTracks);
+ assert.equal(ok.metrics().names.get(3),ok.ctx.window.HSBookVIQA.playlistTitle(3));
  await assert.rejects(()=>ok.ctx.spotifySyncChapter(26),/curadoria musical piloto/i);
- console.log("PASS Book VI 0.18.2: string/object Spotify URI, scene-gated buffer and exact/resolved recordings, duration, readback, idempotence, fail-closed and future-sealing.");
+ console.log("PASS Book VI 0.18.5: exact-recording readback, three new source-mapped chapters, stable IDs, corrected playlist titles, no music writes for renaming, archived scores.");
 })().catch(err=>{console.error(err);process.exitCode=1});

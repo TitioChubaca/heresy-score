@@ -14,13 +14,29 @@ section.innerHTML='<div class="hs-prep-heading"><strong>Playlists dos próximos 
  '<div id="hsReadAheadStatus" role="status" aria-live="polite"></div>'+
  '<details class="hs-prep-log"><summary>Ver capítulos e pendências</summary>'+
  '<div id="hsReadAheadVerbose" class="small"></div>'+
- '<p class="small">A verificação confirma músicas, ordem e duração, não aprovação artística. O app não inicia a reprodução.</p></details>'+
+ '<p class="small">A verificação confirma músicas, ordem e duração, não aprovação artística. O app não inicia a reprodução.</p>'+
+ '<button class="btn" id="hsRepairBookVITitles" type="button">Corrigir nomes das playlists antigas (Livro VI)</button>'+
+ '<div class="small" id="hsTitleRepairStatus" role="status" aria-live="polite"></div></details>'+
  '<button class="btn" id="hsReadAheadRetry" type="button">Reverificar trilhas</button>';
 const chapterHost=document.getElementById("chapters");
 if(chapterHost)chapterHost.before(section);
 const label=section.querySelector("#hsReadAheadStatus");
 const verbose=section.querySelector("#hsReadAheadVerbose");
 const retry=section.querySelector("#hsReadAheadRetry");
+const titleRepair=section.querySelector("#hsRepairBookVITitles");
+const titleStatus=section.querySelector("#hsTitleRepairStatus");
+if(titleRepair)titleRepair.onclick=async()=>{
+ if(!window.HSBookVIQA?.repairExistingTitles)return;
+ titleRepair.disabled=true;
+ if(titleStatus)titleStatus.textContent="Conferindo nomes sem alterar músicas...";
+ try{
+  const result=await window.HSBookVIQA.repairExistingTitles();
+  if(titleStatus)titleStatus.textContent=result.checked+" playlists verificadas, "+
+   result.updated+" títulos corrigidos."+(result.errors.length?
+    " Pendências: "+result.errors.join(" | "):"");
+ }catch(err){if(titleStatus)titleStatus.textContent=String(err?.message||err)}
+ finally{titleRepair.disabled=false}
+};
 const reviewed=n=>n<7||typeof SCORE_META!=="undefined"&&SCORE_META[n]?.sceneReview?.reviewed===true;
 const currentUnits=()=>{
  const index=chapters.findIndex(c=>!state.done?.[c.number]);
@@ -76,7 +92,17 @@ async function prepare(force=false){
      errors++;details(HSBooks.unitLabel(BOOK,n)+" aguardando revisão narrativa.");
      continue;
     }
-    if(verified(n)){total++;details(total+"/"+windowUnits.length+" verificadas.");continue}
+    if(verified(n)){
+     try{
+      if(window.HSBookVIQA?.repairTitle)await window.HSBookVIQA.repairTitle(n);
+      total++;details(total+"/"+windowUnits.length+" verificadas.");
+     }catch(err){
+      errors++;
+      details(HSBooks.unitLabel(BOOK,n)+": gravações confirmadas, mas nome pendente: "+
+       String(err?.message||err).slice(0,100));
+     }
+     continue;
+    }
     details("Preparando automaticamente "+HSBooks.unitLabel(BOOK,n)+"...");
     try{
      await spotifySyncChapter(n);
@@ -126,7 +152,7 @@ document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible"){lastAttemptedKey="";queue()}
 });
 window.addEventListener("pageshow",()=>queue());
-window.HSBookVIReadAhead={prepare,details,version:"0.18.2",windowSize:WINDOW};
+window.HSBookVIReadAhead={prepare,details,version:"0.18.5",windowSize:WINDOW};
 details();
 queue();
 })();

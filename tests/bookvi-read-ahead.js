@@ -15,7 +15,7 @@ const state={activeBookSlug:"descent-of-angels",active:null,done:{},spotify:{
 const books={VI:"descent-of-angels",unitLabel:(_,n)=>n===1?"Prelude":"Capítulo "+(n-1)};
 const chapters=Array.from({length:25},(_,i)=>({number:i+1,title:i?"CHAPTER "+i:"PRELUDE"}));
 const SCORES=Object.fromEntries(Array.from({length:25},(_,i)=>[i+1,[["Cue "+(i+1),"Composer"]]]));
-const SCORE_META=Object.fromEntries([7,8,9].map(n=>[n,{sceneReview:{reviewed:true}}]));
+const SCORE_META=Object.fromEntries([7,8,9,10,11,12].map(n=>[n,{sceneReview:{reviewed:true}}]));
 let calls=[],renders=0;
 const ctx={window,document,state,HSBooks:books,chapters,SCORES,SCORE_META,
  spotifyConnected:()=>true,
@@ -47,11 +47,17 @@ vm.runInNewContext(source,ctx);
  await window.HSBookVIReadAhead.prepare(true);
  assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9",
   "After six completed units, prepare next three chapter-specific plans");
- state.done[7]={minutes:39};
+ state.done[7]={minutes:39};state.done[8]={minutes:24};state.done[9]={minutes:1};
  await window.HSBookVIReadAhead.prepare(true);
- assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9",
-  "Unit 10 stays blocked until chapter-level review");
- state.active={chapter:8};await window.HSBookVIReadAhead.prepare(true);
- assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9","No Spotify mutation during active reading");
+ assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12",
+  "After eight narrative chapters, exactly IX–XI must be preflighted");
+ assert.match(status.textContent,/Verificadas 3\/3/);
+ state.done[10]={minutes:33};
+ await window.HSBookVIReadAhead.prepare(true);
+ assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12",
+  "Unreviewed narrative Chapter XII (internal 13) must remain sealed");
+ state.active={chapter:11};await window.HSBookVIReadAhead.prepare(true);
+ assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12",
+  "No Spotify mutations during an active reading session");
  console.log("PASS auto-three preflight, logged completion, restored pointer, and no in-reading mutation.");
 })().catch(e=>{console.error(e);process.exitCode=1});
