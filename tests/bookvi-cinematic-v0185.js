@@ -46,6 +46,10 @@ assert(all.some(a=>a.some(c=>c.artist==="Olivier Deriviere")),
  "A Plague Tale expands cinematic palette");
 assert(all.every(a=>!a.some(c=>["Decisive Battle","Mantis Lords","Hornet"].includes(c.title))),
  "Avoid boss-fight music the reader disliked");
+assert(all.flat().filter(c=>c.motifFamily==="looming-conflict"&&c.artist==="Olivier Deriviere"&&c.title==="Inquisition").length===3,
+ "Cross-chapter motif uses exact Spotify album track title 'Inquisition'");
+assert(!all.flat().some(c=>c.title==="The Inquisition"),
+ "Do not use alternate official catalogue title that fails Spotify exact-name validation");
 assert(all.map(a=>a.some(c=>c.motifFamily==="looming-conflict")).every(Boolean),
  "Recurring pressure motif has consistent deliberate placement");
 assert.equal(data.scoreMeta[10].recordingReferences[4].motifFamily,"order-oath");
