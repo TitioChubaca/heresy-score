@@ -45,6 +45,44 @@ async function confirm(id,expected){
  }
  throw Error("Spotify não confirmou a sequência e a duração da unidade após a gravação. Não liberado.");
 }
+// Book VI != narrative chapter: internal 10 is Chapter IX.
+const playlistTitle=n=>"Heresy Score | Livro VI · Descent of Angels | "+
+ (n===1?"Prelude":n===25?"Aftermath":"Capítulo "+String(n-1).padStart(2,"0"));
+async function repairTitle(n){
+ if(state.activeBookSlug!==BOOK||state.active)throw Error("Não renomear durante outra leitura.");
+ if(!Number.isInteger(n)||n<1||n>25)throw Error("Índice de playlist inválido.");
+ const key=BOOK+":"+n,entry=state.spotify.playlists?.[key];
+ if(!entry?.id)return {n,skipped:true,reason:"No linked playlist"};
+ const endpoint="/playlists/"+encodeURIComponent(entry.id);
+ const before=await spotifyApi(endpoint);
+ if(before?.id!==entry.id)throw Error("Spotify não confirmou a identidade da playlist.");
+ const name=playlistTitle(n);
+ if(before.name!==name){
+  await spotifyApi(endpoint,{method:"PUT",body:JSON.stringify({
+   name,public:false,
+   description:"Heresy Score | Livro VI · Descent of Angels | Trilha privada do "+(n===1?"Prelude":n===25?"Aftermath":"capítulo "+(n-1))+"."
+  })});
+  const after=await spotifyApi(endpoint);
+  if(after?.id!==entry.id||after.name!==name)
+   throw Error("Spotify não confirmou o novo nome da playlist.");
+ }
+ entry.confirmedName=name;
+ entry.nameVerifiedAt=new Date().toISOString();
+ save();
+ return {n,name,changed:before.name!==name};
+}
+async function repairExistingTitles(){
+ if(state.activeBookSlug!==BOOK||state.active)throw Error("Abra o Livro VI fora de uma sessão de leitura.");
+ const indices=Object.keys(state.spotify.playlists||{}).filter(key=>key.startsWith(BOOK+":"))
+  .map(key=>Number(key.slice((BOOK+":").length)))
+  .filter(n=>Number.isInteger(n)&&n>=1&&n<=25).sort((a,b)=>a-b);
+ let updated=0;const errors=[];
+ for(const n of indices){
+  try{const result=await repairTitle(n);if(result.changed)updated++}
+  catch(err){errors.push("Capítulo "+(n-1)+": "+String(err.message||err).slice(0,120))}
+ }
+ return {checked:indices.length,updated,errors};
+}
 const activeChecks=new Map();
 const syncUnwrapped=async function(n){
  if(state.activeBookSlug!==BOOK)return original(n);
@@ -113,6 +151,8 @@ const syncUnwrapped=async function(n){
   emit(n,"verifying","Relendo Spotify para confirmar ordem e duração exatas...");
   const confirmed=await confirm(id,desired);
   if(state.activeBookSlug!==BOOK)throw Error("Livro alterado durante auditoria.");
+  // Title-only migration: never replace tracks to correct the old Book IV label.
+  await repairTitle(n);
   const measured=confirmed.reduce((sum,t)=>sum+t.ms,0);
   if(Math.abs(measured-actualMs)>0)throw Error("Spotify devolveu durações diferentes após gravação.");
   const time=new Date().toISOString(),entry=state.spotify.playlists[key];
@@ -124,7 +164,7 @@ const syncUnwrapped=async function(n){
   entry.finalCueIndex=confirmed.length-1;
   entry.trackCount=confirmed.length;
   entry.verifiedAt=time;
-  entry.sourceVerifiedBy="0.18.2";
+  entry.sourceVerifiedBy="0.18.5";
   entry.editorialStatus=SCORE_META[n].editorialStatus;
   entry.lastCorrection=needsWrite?"playlist-updated-and-verified":"existing-playlist-verified";
   state.spotify.chapterRuntime=state.spotify.chapterRuntime||{};
@@ -132,8 +172,8 @@ const syncUnwrapped=async function(n){
    verified:true,status:"WITHIN_RANGE",durationMs:measured,targetMs,trackCount:confirmed.length,
    finalCueIndex:confirmed.length-1,verifiedAt:time,sourceSignature:signature,
    auditTracks:confirmed.map((t,i)=>({position:i+1,title:t.title,seconds:Math.round(t.ms/1000)})),
-   editorialStatus:SCORE_META[n].editorialStatus,autoFitResult:"PILOTO CONFIRMADO TECNICAMENTE · "+
-   clock(measured)+" / "+clock(targetMs)+" · revisão narrativa pendente"
+   editorialStatus:SCORE_META[n].editorialStatus,autoFitResult:"GRAVAÇÕES CONFIRMADAS TECNICAMENTE · "+
+   clock(measured)+" / "+clock(targetMs)+" · escuta integral ainda pendente"
   };
   state.spotify.auditResults=state.spotify.auditResults||{};
   state.spotify.auditResults[n]={status:"VERIFIED",at:time,
@@ -168,7 +208,7 @@ spotifySyncChapter=async function(n){
  try{return await promise}finally{activeChecks.delete(key)}
 };
 window.HSBookVIQA={
- version:"0.18.2",
+ version:"0.18.5",playlistTitle,repairTitle,repairExistingTitles,
  status:n=>state.spotify.chapterRuntime?.[n]||null,
  verified:n=>state.spotify.chapterRuntime?.[n]?.verified===true&&
   state.spotify.chapterRuntime?.[n]?.status==="WITHIN_RANGE"
