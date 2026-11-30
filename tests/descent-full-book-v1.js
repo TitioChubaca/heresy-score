@@ -29,7 +29,7 @@ for(let n=7;n<=25;n++){
  const totalSec=refs.reduce((s,r)=>s+r.durationApproxSeconds,0),target=Math.round(unit.estimatedMinutes*60);
  const difference=totalSec-target;
  assert(difference>=-45&&difference<=60,"Unit "+n+" catalog duration drift "+difference+" sec; re-curate");
- assert.equal(unit.stage,n<=12?"SOURCE_MAPPED_SPOTIFY_PENDING":"CATALOG_PREPLANNED_SPOTIFY_PENDING");
+ assert.equal(unit.stage,n<=9?"SCENE_MAPPED_SPOTIFY_PENDING":n<=12?"SOURCE_MAPPED_SPOTIFY_PENDING":"CATALOG_PREPLANNED_SPOTIFY_PENDING");
  total+=refs.length;
 }
 assert.equal(d.scoreMeta[25].recordingReferences.length,1,"Aftermath must not be padded with extra tracks");
