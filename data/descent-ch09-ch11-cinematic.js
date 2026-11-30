@@ -18,7 +18,7 @@ const plans=[
   ["Father",OD,155,"dialogue",1,"order-oath"],
   ["Adulthood",OD,135,"dialogue",1,"order-oath"],
   ["Whispers of Oxenfurt",MS,154,"dialogue",2,"hidden-unease"],
-  ["The Inquisition",OD,224,"suspense",2,"looming-conflict"],
+  ["Inquisition",OD,224,"suspense",2,"looming-conflict"],
   ["Strangers",OD,141,"dialogue",1,"hidden-unease"],
   ["Together Forever",OD,135,"aftermath",1,"order-oath"],
   ["Beyond The Horizon",OD,228,"closing",2,"caliban-home"]
@@ -27,7 +27,7 @@ const plans=[
   ["Strangers",OD,141,"atmosphere",1,"hidden-unease"],
   ["Prisoners",OD,225,"suspense",2,"looming-conflict"],
   ["The Shelter",OD,181,"dialogue",1,"order-oath"],
-  ["The Inquisition",OD,224,"suspense",2,"looming-conflict"],
+  ["Inquisition",OD,224,"suspense",2,"looming-conflict"],
   ["The Hunter's Path",MP,172,"transition",2,"knightly-path"],
   ["In Shock",OD,98,"action",3,"looming-conflict"],
   ["The Killing",OD,88,"action",3,"looming-conflict"],
@@ -38,7 +38,7 @@ const plans=[
   ["Massacre",OD,192,"action",3,"looming-conflict"],
   ["Witch Hunters",MS,160,"action",3,"knightly-path"],
   ["Mt. Gelmir","Yoshimi Kudo",164,"suspense",2,"caliban-unease"],
-  ["The Inquisition",OD,224,"suspense",2,"looming-conflict"],
+  ["Inquisition",OD,224,"suspense",2,"looming-conflict"],
   ["The Killing",OD,88,"action",3,"looming-conflict"],
   ["The Rats",OD,91,"closing",3,"looming-conflict"]
  ]}
