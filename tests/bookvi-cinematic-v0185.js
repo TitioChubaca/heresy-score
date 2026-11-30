@@ -50,9 +50,11 @@ assert(all.map(a=>a.some(c=>c.motifFamily==="looming-conflict")).every(Boolean),
  "Recurring pressure motif has consistent deliberate placement");
 assert.equal(data.scoreMeta[10].recordingReferences[4].motifFamily,"order-oath");
 const musicSource=read("data/descent-ch09-ch11-cinematic.js");
-for(const secret of ["Zahariel","Nemiel","Sar Hadariel","Sartana","Luther",
- "Lord Cypher","lord jonson","Aldurukh","Knights of Lupus"]){
- assert(!musicSource.includes(secret),"Narrative details must stay private: "+secret);
+// Search for structural leakage of the source itself without storing
+// even forbidden future names inside this public test file.
+for(const marker of ["filepos=","<blockquote","<p height=","PRIVATE_NOVEL_EXCERPT",
+ "STORY_SCENE_MAP_TEXT","NOVEL_CHAPTER_QUOTE"]){
+ assert(!musicSource.includes(marker),"Private story material must not ship");
 }
 const index=read("index.html"),sw=read("sw.js");
 assert(index.includes('src="./data/descent-ch09-ch11-cinematic.js"'));
