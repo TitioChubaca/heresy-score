@@ -22,7 +22,7 @@ Atualizado em 29/11/2026. **Sem spoilers:** este documento público registra som
 **Linguagem musical:**
 - **Caliban / casa**: instrumentação acústica e ambiente com *Kaer Morhen* e *The Shelter*; priorizar conforto e espessura emocional sobre o tom de aventura.
 - **Cavalaria / fraternidade**: retorno intencional de *Roundtable Hold* como marca do vínculo com a Ordem, com variações acústicas de *Father* e *Adulthood*. Um motivo pode ser recorrente pelo gesto/timbre, não apenas repetir uma faixa.
-- **Ameaça / tensão**: *The Inquisition* retorna de forma deliberada em IX, X e XI, procurando uma associação emocional consistente. Repetição **deve ser validada por escuta**, para não ficar monótona.
+- **Ameaça / tensão**: *Inquisition* retorna de forma deliberada em IX, X e XI, procurando uma associação emocional consistente. Repetição **deve ser validada por escuta**, para não ficar monótona.
 - **Confronto e perda de controle**: preferir o peso das cordas, percussão austera e silêncio relativo de *A Plague Tale: Innocence* a músicas ritmicamente reconhecíveis como batalha de chefe. Não usar *Decisive Battle*, *Mantis Lords* nem *Hornet* nos novos capítulos.
 
 **Fontes do catálogo** (música e tempo apenas, sem permissão de copiar áudio):
