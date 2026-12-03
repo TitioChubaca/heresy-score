@@ -5,7 +5,11 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const source=fs.readFileSync(path.join(__dirname,"../scripts/bookvi-read-ahead.js"),"utf8");
 const events={},timers=[],status={textContent:""},retry={disabled:false,onclick:null};
-const panel={innerHTML:"",hidden:false,style:{},querySelector:s=>s==="#hsReadAheadStatus"?status:retry};
+const wholeButton={disabled:false,onclick:null},wholeStatus={textContent:""};
+const panel={innerHTML:"",hidden:false,style:{},querySelector:s=>({
+ "#hsReadAheadStatus":status,"#hsReadAheadRetry":retry,
+ "#hsPrepareWholeBook":wholeButton,"#hsWholeBookStatus":wholeStatus
+})[s]||null};
 const document={visibilityState:"visible",getElementById:()=>({before(){}}),createElement:()=>panel,
  addEventListener:(name,fn)=>{events["document:"+name]=fn}};
 const window={addEventListener:(name,fn)=>{events[name]=fn}};
@@ -15,7 +19,7 @@ const state={activeBookSlug:"descent-of-angels",active:null,done:{},spotify:{
 const books={VI:"descent-of-angels",unitLabel:(_,n)=>n===1?"Prelude":"Capítulo "+(n-1)};
 const chapters=Array.from({length:25},(_,i)=>({number:i+1,title:i?"CHAPTER "+i:"PRELUDE"}));
 const SCORES=Object.fromEntries(Array.from({length:25},(_,i)=>[i+1,[["Cue "+(i+1),"Composer"]]]));
-const SCORE_META=Object.fromEntries([7,8,9,10,11,12].map(n=>[n,{sceneReview:{reviewed:true}}]));
+const SCORE_META=Object.fromEntries(Array.from({length:19},(_,i)=>i+7).map(n=>[n,{sceneReview:{reviewed:true}}]));
 let calls=[],renders=0;
 const ctx={window,document,state,HSBooks:books,chapters,SCORES,SCORE_META,
  spotifyConnected:()=>true,
@@ -23,6 +27,7 @@ const ctx={window,document,state,HSBooks:books,chapters,SCORES,SCORE_META,
  save(){},render(){renders++},
  setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){}};
 window.HSScoreReadiness={spotifyPrepared:n=>state.spotify.chapterRuntime[n]?.verified===true};
+window.HSBookVIQA={repairTitle:async()=>({changed:false})};
 vm.runInNewContext(source,ctx);
 (async()=>{
  assert.equal(window.HSBookVIReadAhead.windowSize,3);
@@ -54,10 +59,21 @@ vm.runInNewContext(source,ctx);
  assert.match(status.textContent,/Verificadas 3\/3/);
  state.done[10]={minutes:33};
  await window.HSBookVIReadAhead.prepare(true);
- assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12",
-  "Unreviewed narrative Chapter XII (internal 13) must remain sealed");
- state.active={chapter:11};await window.HSBookVIReadAhead.prepare(true);
- assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12",
-  "No Spotify mutations during an active reading session");
- console.log("PASS auto-three preflight, logged completion, restored pointer, and no in-reading mutation.");
+ assert.equal(calls.join(","),"1,2,3,4,5,6,7,8,9,10,11,12,13",
+  "Narrative Chapter XII now has a source-reviewed preflight");
+ assert.equal(typeof window.HSBookVIReadAhead.prepareAll,"function");
+ const result=await window.HSBookVIReadAhead.prepareAll();
+ assert.equal(result,true,"Whole-book preflight must finish successfully");
+ assert.equal(new Set(calls).size,25);
+ assert.equal(calls.length,25,"One manual foreground preflight prepares all 25 total units");
+ assert.equal(calls[calls.length-1],25,"Aftermath included in one-time batch");
+ assert.match(wholeStatus.textContent,/15\/15 playlists verificadas/);
+ assert.equal(state.spotify.playlistId,"old");
+ assert.equal(state.spotify.playlistUrl,"old-url");
+ state.active={chapter:11};
+ await window.HSBookVIReadAhead.prepare(true);
+ const inactive=await window.HSBookVIReadAhead.prepareAll();
+ assert.equal(inactive,false);
+ assert.equal(calls.length,25,"No Spotify mutations during active reading");
+ console.log("PASS 25-unit one-time authenticated preparation, zero duplicate writes, 3-unit automatic buffer and active-reading guard.");
 })().catch(e=>{console.error(e);process.exitCode=1});
