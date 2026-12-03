@@ -1,0 +1,76 @@
+/* Complete Book VI musical audit, NO private novel included. */
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const assert=require("node:assert/strict");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+const scope={window:{}};
+for(const p of ["data/descent-of-angels.js","data/descent-of-angels-future-scores.js",
+ "data/descent-next-scene-review.js","data/descent-ch09-ch11-cinematic.js",
+ "data/descent-rest-of-book-cinematic.js"])vm.runInNewContext(read(p),scope);
+const book=scope.window.HS_DESCENT_DATA;
+const full=scope.window.HSBookVIFullEditorial;
+assert.equal(book.chapters.length,25);
+assert.equal(full.version,"0.19.0");
+assert.equal(full.units,14);
+assert.equal(full.candidates,117);
+assert.equal(full.catalogSourceCount,6);
+assert.equal(full.uniqueRecordings,48);
+assert.equal(full.reviewedThrough,25);
+assert.equal(full.humanFullAudioApproved,false);
+assert.equal(full.spotifyAccountVerified,false);
+assert.equal(new Set(Array.from(full.report, r=>r.unit)).size,14);
+let cuesTotal=0;
+const recordingUses=new Map(),albumUses=new Map();
+for(let n=12;n<=25;n++){
+ const m=book.scoreMeta[n],ref=m.recordingReferences;
+ assert.equal(m.editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
+ assert.equal(m.sceneReview.reviewed,true,"Chapter review required for "+n);
+ assert.equal(m.sceneReview.musicalArcMapped,true);
+ assert.equal(m.sceneReview.recurringMotifsReviewed,true);
+ assert.equal(m.sceneReview.fullAudioReviewed,false);
+ assert.equal(m.sceneReview.spotifyRecordingVerified,false);
+ assert.equal(m.sceneReview.dynamicsReviewed,false);
+ assert.equal(m.stage,"SOURCE_MAPPED_SPOTIFY_PENDING");
+ assert.equal(ref.length,book.scores[n].length);
+ assert.equal(ref.length,m.editorialPositions.length,"Each cue has its own private-source offset");
+ assert.equal(m.editorialPositions[0],0);
+ for(let j=1;j<m.editorialPositions.length;j++)
+  assert(m.editorialPositions[j]>m.editorialPositions[j-1]);
+ assert.equal(new Set(Array.from(ref,c=>c.title+"|"+c.artist)).size,ref.length);
+ assert(ref.every(c=>c.uri===null&&c.required&&c.fullAudioQA.status==="NOT_ANALYZED"));
+ assert(ref.every(c=>c.album&&c.catalogSource&&c.motifFamily&&c.role));
+ const total=ref.reduce((s,c)=>s+c.durationApproxSeconds,0);
+ const target=Math.round(book.chapters[n-1].wordCountApprox/197*60);
+ assert(total>=target-45&&total<=target+60,"Duration must fit without filler "+n);
+ for(const c of ref){
+  const k=c.title+"|"+c.artist;
+  recordingUses.set(k,(recordingUses.get(k)||0)+1);
+  albumUses.set(c.album,(albumUses.get(c.album)||0)+1);
+ }
+ cuesTotal+=ref.length;
+ if(n<25)assert(new Set(Array.from(ref,c=>c.album)).size>=3,
+  "Do not use one composer/album by convenience at "+n);
+}
+assert.equal(cuesTotal,117);
+assert(recordingUses.size>=45);
+assert(albumUses.size>=6);
+assert.equal(book.scoreMeta[25].recordingReferences.length,1);
+assert.equal(book.scoreMeta[25].finalCueIndex,0);
+for(let n=1;n<=11;n++)
+ assert(!book.scoreMeta[n].sceneReview?.method?.includes("private-reader-supplied-mobi-chapter-specific"),
+  "Already-played score "+n+" cannot be silently replaced");
+const src=read("data/descent-rest-of-book-cinematic.js");
+for(const disallowed of ["<p class","filepos=","BEGIN_PRIVATE_NOVEL","PRIVATE_STORY_MAP",
+ "quotedPassage","futurePlotText","narrativeSummary"]){
+ assert(!src.includes(disallowed),"Never publish source text or a plot map");
+}
+const html=read("index.html"),sw=read("sw.js"),engine=read("scripts/bookvi-read-ahead.js");
+assert(html.includes('src="./data/descent-rest-of-book-cinematic.js"'));
+assert(html.indexOf('src="./data/descent-rest-of-book-cinematic.js"')<
+ html.indexOf('src="./scripts/book-switch.js"'));
+assert(sw.includes('"./data/descent-rest-of-book-cinematic.js"'));
+assert(sw.includes('heresy-score-v0190'));
+assert(read("scripts/app-build.js").includes('version:"0.19.0"'));
+assert(engine.includes("prepareAll")&&engine.includes("hsPrepareWholeBook"));
+assert(engine.includes("document.visibilityState"));
+console.log("PASS full Book VI: 14 separately reviewed units, 117 cues, 48 distinct songs, 6 sources, 25/25 source coverage and a foreground Spotify batch.");
