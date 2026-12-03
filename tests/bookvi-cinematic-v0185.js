@@ -7,7 +7,8 @@ const w={window:{}};
 for(const source of ["data/descent-of-angels.js",
  "data/descent-of-angels-future-scores.js",
  "data/descent-next-scene-review.js",
- "data/descent-ch09-ch11-cinematic.js"])vm.runInNewContext(read(source),w);
+ "data/descent-ch09-ch11-cinematic.js",
+ "data/descent-rest-of-book-cinematic.js"])vm.runInNewContext(read(source),w);
 const data=w.window.HS_DESCENT_DATA,review=w.window.HSBookVICinematic0911;
 assert.equal(review.version,"0.18.5");
 assert.deepEqual([...review.units],[10,11,12]);
@@ -37,9 +38,10 @@ for(let i=0;i<3;i++){
 for(let n=1;n<=9;n++)assert.notEqual(data.scoreMeta[n].editorialStatus,
  "SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED","Do not alter played music");
 for(let n=13;n<=25;n++){
- assert.equal(data.scoreMeta[n].sceneReview?.reviewed,undefined,
-  "Unreviewed future chapter "+n+" remains sealed");
- assert.equal(data.scoreMeta[n].editorialStatus,"PREPLANNED_FULL_AUDIO_UNVERIFIED");
+ assert.equal(data.scoreMeta[n].sceneReview?.reviewed,true,
+  "Future chapter "+n+" is source reviewed but remains spoiler-locked");
+ assert.equal(data.scoreMeta[n].editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
+ assert.equal(data.scoreMeta[n].sceneReview.fullAudioReviewed,false);
 }
 const all=Array.from({length:3},(_,i)=>data.scoreMeta[10+i].recordingReferences);
 assert(all.some(a=>a.some(c=>c.artist==="Olivier Deriviere")),
@@ -65,8 +67,8 @@ assert(index.includes('src="./data/descent-ch09-ch11-cinematic.js"'));
 assert(index.indexOf('src="./data/descent-ch09-ch11-cinematic.js"')<
  index.indexOf('src="./scripts/book-switch.js"'));
 assert(sw.includes('"./data/descent-ch09-ch11-cinematic.js"'));
-assert(sw.includes('heresy-score-v0185'));
-assert(read("scripts/app-build.js").includes('version:"0.18.5"'));
+assert(sw.includes('heresy-score-v0190'));
+assert(read("scripts/app-build.js").includes('version:"0.19.0"'));
 const spotify=read("scripts/spotify-bookvi-pilot.js");
 assert(spotify.includes('playlistTitle=n=>"Heresy Score | Livro VI'));
 assert(spotify.includes('await repairTitle(n)'));
