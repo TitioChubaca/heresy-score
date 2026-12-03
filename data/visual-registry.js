@@ -1,5 +1,5 @@
 /* Book-neutral visual registry v2 — canon-first, spoiler-aware.
-   ONLY reader-confirmed Prelude + chapters 1–5 of the provided Descent of
+   ONLY reader-confirmed Prelude + chapters 1–10 of the provided Descent of
    Angels edition (indices 1–6). Never infer unlock from the printed dramatis
    personae alone: it also lists people encountered in later chapters.
    Source order: publisher image verified safe/licensed for display,
@@ -10,6 +10,14 @@
 const BOOK="descent-of-angels";
 const ATLAS="./assets/visuals/caliban-first-archive.webp";
 const BACKUP="./assets/visuals/caliban-first-archive.svg";
+const CHARACTER_ATLAS="./assets/visuals/caliban-characters-v0190.webp";
+// All panels are original, noncanonical reconstructions created for this
+// reader; they are not redistributed publisher images or unauthorized fanart.
+const portraitTiles={
+ "lion-eljonson":[0,0],"luther":[1,0],"lord-cypher":[2,0],
+ "master-ramiel":[3,0],"brother-amadis":[0,1],
+ "attias":[1,1],"eliath":[2,1]
+};
 const reconstruction="Reconstrução artística original, não oficial e não canônica";
 const officialBookArt={
  type:"publisher_reference",
@@ -61,13 +69,34 @@ const raw=[
   summary:"Um dos jovens que participam dos treinos e desafios da Ordem."},
  {id:"eliath",name:"Eliath",kind:"character",unlock:4,
   group:"A Ordem",role:"Aspirante a cavaleiro",
-  summary:"Aspirante que integra o círculo de treinamento de Zahariel."}
+  summary:"Aspirante que integra o círculo de treinamento de Zahariel."},
+ {id:"sar-hadariel",name:"Sar Hadariel",kind:"character",unlock:7,
+  group:"A Ordem",role:"Comandante de linha",
+  summary:"Um dos cavaleiros responsáveis por comandar formações da Ordem."},
+ {id:"narel",name:"Narel",kind:"character",unlock:8,
+  group:"Caliban",role:"Habitante de Endriago",
+  summary:"Homem conhecedor das terras e matas próximas a Endriago."},
+ {id:"lord-domiel",name:"Lord Domiel",kind:"character",unlock:8,
+  group:"Endriago",role:"Senhor local",
+  summary:"Nobre ligado à comunidade de Endriago."},
+ {id:"pallian",name:"Pallian",kind:"character",unlock:4,
+  group:"A Ordem",role:"Aspirante a cavaleiro",
+  summary:"Integrante da formação de treinamento de Zahariel."},
+ {id:"endriago",name:"Endriago",kind:"place",unlock:3,
+  group:"Caliban",role:"Povoado",
+  summary:"Comunidade fortificada de Caliban que enfrenta os perigos das florestas."}
 ];
 const records=Object.freeze(raw.map(source=>{
+ const tile=portraitTiles[source.id];
  const art=source.quadrant?Object.freeze({
   kind:"reconstruction",source:"Ilustração original do projeto",
   asset:ATLAS,fallbackAsset:BACKUP,quadrant:source.quadrant,
   clearedAt:source.unlock,licenseNote:reconstruction
+ }):tile?Object.freeze({
+  kind:"reconstruction",source:"Reconstrução original gerada para este projeto",
+  asset:CHARACTER_ATLAS,columns:4,rows:2,column:tile[0],row:tile[1],
+  clearedAt:source.unlock,licenseNote:reconstruction,
+  fidelity:"interpretative_pre_astartes"
  }):null;
  return Object.freeze({...source,art,artStatus:art?"ORIGINAL_RECONSTRUCTION":"NO_SAFE_IMAGE_VERIFIED"});
 }));
@@ -87,7 +116,7 @@ const theme=slug=>data[slug]?.theme||{
  surface:"#141919",background:"#0b0e0e",border:"#394541",artwork:null
 };
 root.HSReaderVisuals=Object.freeze({
- schema:2,books:data,known,entry,byName,theme,
+ schema:3,books:data,known,entry,byName,theme,characterAtlas:CHARACTER_ATLAS,
  asset:ATLAS,backupAsset:BACKUP,provenance:reconstruction,
  officialBookArt,sourcePolicy:"official-safe-and-licensed > permitted-credited-fanart > explicitly-requested-original"
 });

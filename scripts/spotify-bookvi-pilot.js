@@ -164,7 +164,7 @@ const syncUnwrapped=async function(n){
   entry.finalCueIndex=confirmed.length-1;
   entry.trackCount=confirmed.length;
   entry.verifiedAt=time;
-  entry.sourceVerifiedBy="0.18.5";
+  entry.sourceVerifiedBy="0.19.0";
   entry.editorialStatus=SCORE_META[n].editorialStatus;
   entry.lastCorrection=needsWrite?"playlist-updated-and-verified":"existing-playlist-verified";
   state.spotify.chapterRuntime=state.spotify.chapterRuntime||{};
@@ -208,7 +208,7 @@ spotifySyncChapter=async function(n){
  try{return await promise}finally{activeChecks.delete(key)}
 };
 window.HSBookVIQA={
- version:"0.18.5",playlistTitle,repairTitle,repairExistingTitles,
+ version:"0.19.0",playlistTitle,repairTitle,repairExistingTitles,
  status:n=>state.spotify.chapterRuntime?.[n]||null,
  verified:n=>state.spotify.chapterRuntime?.[n]?.verified===true&&
   state.spotify.chapterRuntime?.[n]?.status==="WITHIN_RANGE"

@@ -35,7 +35,7 @@ window.HSScoreReadiness={
  isPrepared:n=>!!SCORES[n],
  spotifyPrepared:n=>{const p=state.spotify.playlists?.[playlistKey(n)],r=state.spotify.chapterRuntime?.[n];
   if(state.activeBookSlug===HSBooks.VI&&n>=7&&SCORE_META[n]?.sceneReview?.reviewed!==true)return false;
-  return !!p?.id&&p.scoreSignature===signature(n)&&!!p.preflightComplete&&["0.16.7","0.16.8","0.17.3","0.17.6","0.17.7","0.18.1","0.18.2","0.18.5"].includes(p.sourceVerifiedBy)&&r?.verified&&r.status==="WITHIN_RANGE"},
+  return !!p?.id&&p.scoreSignature===signature(n)&&!!p.preflightComplete&&["0.16.7","0.16.8","0.17.3","0.17.6","0.17.7","0.18.1","0.18.2","0.18.5","0.19.0"].includes(p.sourceVerifiedBy)&&r?.verified&&r.status==="WITHIN_RANGE"},
  scoreCount:()=>Object.keys(SCORES).length
 };
 // Never alter state.done when new music scores are published.

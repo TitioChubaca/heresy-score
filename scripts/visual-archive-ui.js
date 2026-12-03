@@ -13,7 +13,17 @@ function artTile(art,name){
  element.className="hs-art";
  element.setAttribute("role","img");
  element.setAttribute("aria-label",name+" — reconstrução artística, não oficial");
- if(art?.asset && positions[art.quadrant]){
+ if(art?.asset && Number.isInteger(art.columns)&&Number.isInteger(art.rows)&&
+    Number.isInteger(art.column)&&Number.isInteger(art.row)){
+  // Multi-portrait offline atlas (4 columns × 2 rows); no external hotlinks.
+  const col=art.column,row=art.row,cols=art.columns,rows=art.rows;
+  if(col>=0&&col<cols&&row>=0&&row<rows){
+   element.style.backgroundImage="url("+art.asset+")";
+   element.style.backgroundSize=(cols*100)+"% "+(rows*100)+"%";
+   element.style.backgroundPosition=((col/(cols-1||1))*100)+"% "+
+    ((row/(rows-1||1))*100)+"%";
+  }
+ }else if(art?.asset && positions[art.quadrant]){
   element.style.backgroundImage=art.fallbackAsset?
    "url("+art.asset+"),url("+art.fallbackAsset+")":"url("+art.asset+")";
   element.style.backgroundSize=art.fallbackAsset?"200% 200%,200% 200%":"200% 200%";
@@ -75,7 +85,10 @@ function card(entry){
 let lastKey="";
 function renderHome(){
  const all=known();
- const items=all.filter(e=>e.art?.asset);
+ const priority=["caliban-forests","zahariel","nemiel","lion-eljonson","luther","the-order-fortress"];
+ const items=all.filter(e=>e.art?.asset).sort((a,b)=>
+  (priority.indexOf(a.id)<0?99:priority.indexOf(a.id))-
+  (priority.indexOf(b.id)<0?99:priority.indexOf(b.id))).slice(0,6);
  const buttons=[...links.querySelectorAll("button")];
  if(buttons[0])buttons[0].textContent="Personagens ("+all.filter(e=>e.kind==="character").length+")";
  if(buttons[1])buttons[1].textContent="Lugares ("+all.filter(e=>e.kind==="place").length+")";
@@ -83,7 +96,7 @@ function renderHome(){
  if(!items.length){grid.replaceChildren();lastKey="";return}
  const key=book()+"|"+items.map(e=>e.id).join(",");
  if(key===lastKey)return;lastKey=key;
- const order=["caliban-forests","zahariel","nemiel","the-order-fortress"];
+ const order=["caliban-forests","zahariel","nemiel","lion-eljonson","luther","the-order-fortress"];
  const sorted=[...items].sort((a,b)=>(order.indexOf(a.id)<0?99:order.indexOf(a.id))-
   (order.indexOf(b.id)<0?99:order.indexOf(b.id)));
  grid.replaceChildren(...sorted.map(card));
@@ -163,5 +176,5 @@ const originalRender=render;
 render=function(...args){const result=originalRender(...args);renderHome();return result};
 window.addEventListener("hs-book-changed",()=>{lastKey="";renderHome()});
 renderHome();
-window.HSVisualArchiveUI={renderHome,version:2};
+window.HSVisualArchiveUI={renderHome,version:3};
 })();
