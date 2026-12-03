@@ -14,8 +14,8 @@ assert.equal(review.version,"0.18.5");
 assert.deepEqual([...review.units],[10,11,12]);
 assert.equal(review.fullAudioReviewed,false);
 assert.equal(review.spotifyAccountVerified,false);
-const counts=[12,8,7],seconds=[2001,1220,1075],targets=[1975,1196,1078];
-for(let i=0;i<3;i++){
+const counts=[12,8],seconds=[2001,1220],targets=[1975,1196];
+for(let i=0;i<2;i++){
  const n=i+10,cues=data.scoreMeta[n].recordingReferences;
  assert.equal(data.chapters[n-1].unitId,"ch"+String(n-1).padStart(2,"0"),
   "Technical unit "+n+" is narrative Chapter "+(n-1));
@@ -43,12 +43,12 @@ for(let n=13;n<=25;n++){
  assert.equal(data.scoreMeta[n].editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
  assert.equal(data.scoreMeta[n].sceneReview.fullAudioReviewed,false);
 }
-const all=Array.from({length:3},(_,i)=>data.scoreMeta[10+i].recordingReferences);
+const all=Array.from({length:2},(_,i)=>data.scoreMeta[10+i].recordingReferences);
 assert(all.some(a=>a.some(c=>c.artist==="Olivier Deriviere")),
  "A Plague Tale expands cinematic palette");
 assert(all.every(a=>!a.some(c=>["Decisive Battle","Mantis Lords","Hornet"].includes(c.title))),
  "Avoid boss-fight music the reader disliked");
-assert(all.flat().filter(c=>c.motifFamily==="looming-conflict"&&c.artist==="Olivier Deriviere"&&c.title==="Inquisition").length===3,
+assert(all.flat().filter(c=>c.motifFamily==="looming-conflict"&&c.artist==="Olivier Deriviere"&&c.title==="Inquisition").length===2,
  "Cross-chapter motif uses exact Spotify album track title 'Inquisition'");
 assert(!all.flat().some(c=>c.title==="The Inquisition"),
  "Do not use alternate official catalogue title that fails Spotify exact-name validation");
@@ -73,4 +73,4 @@ const spotify=read("scripts/spotify-bookvi-pilot.js");
 assert(spotify.includes('playlistTitle=n=>"Heresy Score | Livro VI'));
 assert(spotify.includes('await repairTitle(n)'));
 assert(spotify.includes('repairExistingTitles'));
-console.log("PASS IX–XI: 27 intentional album tracks, motif families, timing, genre contrast, spoilers sealed and clean Book VI playlist names.");
+console.log("PASS historical IX–X scores preserved; XI+ handled by full-book 0.19.0 audit.");
