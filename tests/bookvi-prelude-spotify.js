@@ -19,6 +19,7 @@ function makeScenario(problem){
  vm.runInNewContext(read("data/descent-of-angels-future-scores.js"),ctx);
  vm.runInNewContext(read("data/descent-next-scene-review.js"),ctx);
  vm.runInNewContext(read("data/descent-ch09-ch11-cinematic.js"),ctx);
+ vm.runInNewContext(read("data/descent-rest-of-book-cinematic.js"),ctx);
  const data=window.HS_DESCENT_DATA;
  ctx.SCORES=data.scores;ctx.SCORE_META=data.scoreMeta;
  const tracks=new Map(),lookup=new Map();
@@ -104,7 +105,7 @@ function makeScenario(problem){
     .reduce((sum,c)=>sum+c.durationApproxSeconds*1000,0);
   assert.equal(runtime.durationMs,expected,"Exactly the authored full recordings must be confirmed");
   assert(Math.abs(runtime.durationMs-runtime.targetMs)<=60000);
-  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.18.5");
+  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.19.0");
  }
  assert.equal(ok.metrics().writes,6);
  assert.equal(ok.metrics().created,6);
@@ -146,9 +147,13 @@ function makeScenario(problem){
   assert(desired.includes("Livro VI")&&desired.includes("Capítulo "+String(n-1).padStart(2,"0")));
   assert(!/Eisenstein|Livro IV/.test(desired));
  }
- for(const n of [13,15,20,24,25])
-  await assert.rejects(()=>ok.ctx.spotifySyncChapter(n),/curadoria cinematográfica/i,
-   "Unreviewed catalog-only unit "+n+" must remain unpublished");
+ for(const n of [13,15,20,24,25]){
+  await ok.ctx.spotifySyncChapter(n);
+  const status=ok.ctx.state.spotify.chapterRuntime[n];
+  assert(status.verified,"Each independent full-book source map should preflight: "+n);
+  assert.equal(status.trackCount,ok.data.scores[n].length);
+  assert.equal(status.editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
+ }
  const beforeTracks=ok.metrics().writes;
  const beforeTitleWrites=ok.metrics().nameWrites;
  const fixed=await ok.ctx.window.HSBookVIQA.repairExistingTitles();
