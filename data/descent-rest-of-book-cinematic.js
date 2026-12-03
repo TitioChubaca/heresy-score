@@ -150,9 +150,12 @@ for(const [key,rows] of Object.entries(plans)){
  const cues=rows.map(([id,motif,role])=>{
   const v=bank.get(id);
   if(!v||!motifs.has(motif))throw Error("Unknown recording or motif "+id);
+  const intensity={atmosphere:1,dialogue:1,transition:2,
+   suspense:2,action:3,aftermath:1,closing:1}[role];
+  if(!Number.isInteger(intensity))throw Error("Unsupported musical role "+role);
   return {uri:null,title:v.title,artist:v.artist,album:v.album,
-   catalogSource:v.catalogSource,role,motifFamily:motif,durationApproxSeconds:v.seconds,
-   required:true,fullAudioQA:{...qa}};
+   catalogSource:v.catalogSource,role,motifFamily:motif,intensity,
+   durationApproxSeconds:v.seconds,required:true,fullAudioQA:{...qa}};
  });
  if(new Set(cues.map(c=>c.title+"|"+c.artist)).size!==cues.length)
   throw Error("Repeated recording within one chapter "+n);
