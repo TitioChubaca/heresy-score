@@ -21,8 +21,8 @@ assert.equal(api.theme("a-future-book").name,"Arquivo de leitura","Generic theme
 const entries=Array.from(api.known("descent-of-angels",6));
 const ids=entries.map(e=>e.id);
 assert.equal(new Set(ids).size,16,"Unique previously known dossier IDs");
-assert.equal(entries.filter(e=>e.kind==="character").length,9);
-assert.equal(entries.filter(e=>e.kind==="place").length,5);
+assert.equal(entries.filter(e=>e.kind==="character").length,10);
+assert.equal(entries.filter(e=>e.kind==="place").length,6);
 assert.equal(book.people.length,13,"Dramatis includes earlier and newly documented known people through Chapter X");
 assert.equal(book.archive.length,6,"Universe archive includes Endriago");
 assert.equal(book.relations.length,2);
