@@ -1,5 +1,5 @@
 /* Book-neutral visual registry v2 — canon-first, spoiler-aware.
-   ONLY reader-confirmed Prelude + chapters 1–5 of the provided Descent of
+   ONLY reader-confirmed Prelude + chapters 1–10 of the provided Descent of
    Angels edition (indices 1–6). Never infer unlock from the printed dramatis
    personae alone: it also lists people encountered in later chapters.
    Source order: publisher image verified safe/licensed for display,
