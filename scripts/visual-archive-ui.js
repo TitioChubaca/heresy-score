@@ -13,7 +13,17 @@ function artTile(art,name){
  element.className="hs-art";
  element.setAttribute("role","img");
  element.setAttribute("aria-label",name+" — reconstrução artística, não oficial");
- if(art?.asset && positions[art.quadrant]){
+ if(art?.asset && Number.isInteger(art.columns)&&Number.isInteger(art.rows)&&
+    Number.isInteger(art.column)&&Number.isInteger(art.row)){
+  // Multi-portrait offline atlas (4 columns × 2 rows); no external hotlinks.
+  const col=art.column,row=art.row,cols=art.columns,rows=art.rows;
+  if(col>=0&&col<cols&&row>=0&&row<rows){
+   element.style.backgroundImage="url("+art.asset+")";
+   element.style.backgroundSize=(cols*100)+"% "+(rows*100)+"%";
+   element.style.backgroundPosition=((col/(cols-1||1))*100)+"% "+
+    ((row/(rows-1||1))*100)+"%";
+  }
+ }else if(art?.asset && positions[art.quadrant]){
   element.style.backgroundImage=art.fallbackAsset?
    "url("+art.asset+"),url("+art.fallbackAsset+")":"url("+art.asset+")";
   element.style.backgroundSize=art.fallbackAsset?"200% 200%,200% 200%":"200% 200%";
@@ -163,5 +173,5 @@ const originalRender=render;
 render=function(...args){const result=originalRender(...args);renderHome();return result};
 window.addEventListener("hs-book-changed",()=>{lastKey="";renderHome()});
 renderHome();
-window.HSVisualArchiveUI={renderHome,version:2};
+window.HSVisualArchiveUI={renderHome,version:3};
 })();
