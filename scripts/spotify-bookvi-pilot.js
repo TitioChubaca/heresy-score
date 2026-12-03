@@ -208,7 +208,7 @@ spotifySyncChapter=async function(n){
  try{return await promise}finally{activeChecks.delete(key)}
 };
 window.HSBookVIQA={
- version:"0.18.5",playlistTitle,repairTitle,repairExistingTitles,
+ version:"0.19.0",playlistTitle,repairTitle,repairExistingTitles,
  status:n=>state.spotify.chapterRuntime?.[n]||null,
  verified:n=>state.spotify.chapterRuntime?.[n]?.verified===true&&
   state.spotify.chapterRuntime?.[n]?.status==="WITHIN_RANGE"
