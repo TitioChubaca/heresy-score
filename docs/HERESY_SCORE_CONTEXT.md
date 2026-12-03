@@ -1,5 +1,17 @@
 # Heresy Score — Technical and Musical Context
 
+## CHECKPOINT 02/12/2026 — v0.19.0 · Livro VI inteiramente mapeado e retratos do Dramatis
+
+- **Leitura real e teto de spoilers:** o Supabase registra Prelude e Capítulos I–X de *Descent of Angels*; último confirmado é Capítulo X (unidade interna 11). Próximo **Capítulo XI / unidade 12**. A conclusão anterior acidental do capítulo VI não deve ser usada como autorização para enredo futuro. Não exibir nomes/fatos/imagens das unidades 12–25 antes da leitura.
+- **Todas as 25 unidades têm revisão textual:** a versão 0.19.0 substitui os rascunhos de catálogo das 14 unidades finais (XI–XXIII e Aftermath) por **117 cues**, **48 gravações distintas**, **6 álbuns/catálogos**, marcadores relativos individuais e famílias de leitmotifs, após leitura privada do MOBI unidade a unidade. Não existe fórmula fixa de entrada/clímax/fechamento. O texto, cenas e pessoas futuras **não foram publicados**; ver `data/descent-rest-of-book-cinematic.js` e `docs/BOOKVI_COMPLETE_EDITORIAL_V0190.md`.
+- **Atenção à honestidade:** planos `SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED` NÃO são escuta completa nem aprovação dinâmica; falta medir níveis/picos/transições e verificar gravações via Spotify do leitor. Nenhuma faixa/playlist na conta do Spotify foi criada pelo GitHub. Spotify falha de modo fechado se não encontrar artista/título/duração/ordem exatos.
+- **Fim do problema de depender do chat para ler:** a janela automática de três unidades continua; agora há ação **Preparar todas as playlists restantes agora** em `Ver capítulos e pendências`, usando a sessão Spotify autenticada em primeiro plano. Reutiliza playlists privadas e IDs; não inicia reprodução; exibe erros caso existam. O leitor pode fazer o lote uma vez e ler nas noites seguintes.
+- **Dramatis atualizado até X:** `data/visual-registry.js` agora contempla **13 pessoas e seis lugares**, com `unlock` por primeira aparição segura. **Sete novos retratos ilustrativos** de personagens principais foram realmente incorporados em `assets/visuals/caliban-characters-v0190.webp` (fonte gerada anteriormente neste projeto), além dos dois retratos locais anteriores. São **reconstruções de IA, não oficiais/não canônicas**, nunca fanart não autorizada. Quatro figuras secundárias e quatro lugares ainda sem representação individual confiável ficam rotulados, não disfarçados. Mini-home com seis prévias no máximo, arquivos Dramatis e Universo completos e separados.
+- **Fontes visuais:** referência oficial da capa por link ao Warhammer Art de Neil Roberts; arte oficial individual adequada e licenciamento/consentimento de fanart ainda não encontrados para todas as figuras. Não atribuir obras de outras épocas a estes personagens.
+- **Sem alterações de banco, logs, progresso ou músicas tocadas:** modificações em código, assets, testes e documentação, todas no GitHub. Teste final no Android e preparo autenticado do Spotify continuam necessários.
+
+---
+
 ## CHECKPOINT 29/11/2026 — v0.18.5 · Capítulos IX–XI com curadoria narrativa
 
 - **Leitura confirmada até o capítulo VIII de *Descent of Angels***; próxima leitura **Capítulo IX**, unidade técnica **10**. O Supabase contém o capítulo VIII (unidade 9) com **1 minuto**, mas há comentário sobre *Decisive Battle* soar excessivamente videogame: tempo incorreto, não substituir sem reconstrução fiel. Registros das unidades 1–9 preservados.
