@@ -5,7 +5,7 @@
 (()=>{
 "use strict";
 const BOOK=HSBooks.VI,WINDOW=3;
-let inFlight=null,scheduled=null,lastAttemptedKey="";
+let inFlight=null,allInFlight=null,scheduled=null,lastAttemptedKey="";
 const section=document.createElement("section");
 section.className="panel";section.id="hsBookVIReadAhead";
 section.style.cssText="margin:12px 0;line-height:1.6";
@@ -15,6 +15,9 @@ section.innerHTML='<div class="hs-prep-heading"><strong>Playlists dos próximos 
  '<details class="hs-prep-log"><summary>Ver capítulos e pendências</summary>'+
  '<div id="hsReadAheadVerbose" class="small"></div>'+
  '<p class="small">A verificação confirma músicas, ordem e duração, não aprovação artística. O app não inicia a reprodução.</p>'+
+ '<button class="btn" id="hsPrepareWholeBook" type="button">Preparar todas as playlists restantes agora</button>'+
+ '<div class="small" id="hsWholeBookStatus" role="status" aria-live="polite"></div>'+
+ '<p class="small">Uma preparação única na sua sessão Spotify. As faixas futuras permanecem ocultas até a leitura. O aplicativo não inicia músicas.</p>'+
  '<button class="btn" id="hsRepairBookVITitles" type="button">Corrigir nomes das playlists antigas (Livro VI)</button>'+
  '<div class="small" id="hsTitleRepairStatus" role="status" aria-live="polite"></div></details>'+
  '<button class="btn" id="hsReadAheadRetry" type="button">Reverificar trilhas</button>';
@@ -24,6 +27,8 @@ const label=section.querySelector("#hsReadAheadStatus");
 const verbose=section.querySelector("#hsReadAheadVerbose");
 const retry=section.querySelector("#hsReadAheadRetry");
 const titleRepair=section.querySelector("#hsRepairBookVITitles");
+const wholeButton=section.querySelector("#hsPrepareWholeBook");
+const wholeStatus=section.querySelector("#hsWholeBookStatus");
 const titleStatus=section.querySelector("#hsTitleRepairStatus");
 if(titleRepair)titleRepair.onclick=async()=>{
  if(!window.HSBookVIQA?.repairExistingTitles)return;
@@ -68,12 +73,71 @@ function details(extra=""){
   (pending?" · "+pending+" pendente"+(pending===1?"":"s"):" · Prontas para abrir");
  if(verbose)verbose.textContent=content.join(" | ")+(extra?" | "+extra:"");
 }
+async function prepareAll(){
+ if(allInFlight)return allInFlight;
+ if(state.activeBookSlug!==BOOK||state.active||!spotifyConnected()||
+    document.visibilityState==="hidden"){
+  if(wholeStatus)wholeStatus.textContent="Abra o Livro VI com Spotify conectado, sem leitura ativa.";
+  return false;
+ }
+ if(inFlight){
+  if(wholeStatus)wholeStatus.textContent="Conclua a verificação das próximas três antes de preparar todas.";
+  return false;
+ }
+ const first=currentUnits()[0]?.number;
+ if(!first){if(wholeStatus)wholeStatus.textContent="Livro concluído.";return true}
+ const units=chapters.filter(c=>c.number>=first&&c.number<=25);
+ wholeButton.disabled=true;retry.disabled=true;
+ const previousId=state.spotify.playlistId,previousUrl=state.spotify.playlistUrl;
+ const task=(async()=>{
+  let verifiedCount=0;const failures=[];const currentBook=state.activeBookSlug;
+  try{
+   for(const unit of units){
+    if(state.activeBookSlug!==currentBook||state.active||document.visibilityState==="hidden"){
+     failures.push("Preparação interrompida por mudança de sessão.");break;
+    }
+    const n=unit.number;
+    if(!SCORES[n]||!reviewed(n)){
+     failures.push(HSBooks.unitLabel(BOOK,n)+": revisão editorial pendente");continue;
+    }
+    if(wholeStatus)wholeStatus.textContent="Confirmando "+(verifiedCount+failures.length+1)+
+      "/"+units.length+" playlists — nenhuma música será iniciada.";
+    try{
+     if(verified(n))await window.HSBookVIQA.repairTitle(n);
+     else await spotifySyncChapter(n);
+     if(!verified(n))throw Error("Spotify não confirmou faixa, ordem e duração");
+     verifiedCount++;
+    }catch(err){
+     failures.push(HSBooks.unitLabel(BOOK,n)+": "+String(err?.message||err).slice(0,110));
+    }
+   }
+  }finally{
+   if(state.activeBookSlug===currentBook&&!state.active){
+    state.spotify.playlistId=previousId||"";
+    state.spotify.playlistUrl=previousUrl||"";
+    save();
+   }
+   wholeButton.disabled=false;retry.disabled=false;details();
+   if(wholeStatus)wholeStatus.textContent=verifiedCount+"/"+units.length+
+    " playlists verificadas. "+(failures.length?
+    "Pendências: "+failures.join(" | "):"Todo o restante foi preparado tecnicamente.")+
+    " Nenhuma música foi reproduzida.";
+  }
+  return failures.length===0;
+ })();
+ allInFlight=task;
+ try{return await task}finally{allInFlight=null}
+}
+if(wholeButton)wholeButton.onclick=()=>prepareAll().catch(err=>{
+ if(wholeStatus)wholeStatus.textContent=String(err?.message||err);
+});
 async function prepare(force=false){
  if(state.activeBookSlug!==BOOK||state.active||!spotifyConnected()||
     typeof document!=="undefined"&&document.visibilityState==="hidden"){
   details(!spotifyConnected()?"Spotify desconectado: preparação automática indisponível.":"");
   return false;
  }
+ if(allInFlight){details("Preparação integral em andamento.");return false}
  if(inFlight)return inFlight;
  const windowUnits=currentUnits();
  const key=windowUnits.map(c=>c.number).join(",")+"|"+
@@ -152,7 +216,7 @@ document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible"){lastAttemptedKey="";queue()}
 });
 window.addEventListener("pageshow",()=>queue());
-window.HSBookVIReadAhead={prepare,details,version:"0.18.5",windowSize:WINDOW};
+window.HSBookVIReadAhead={prepare,prepareAll,details,version:"0.19.0",windowSize:WINDOW};
 details();
 queue();
 })();
