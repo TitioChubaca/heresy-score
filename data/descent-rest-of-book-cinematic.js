@@ -53,7 +53,7 @@ C("W:Weary the Weight of the Sun","disillusion","closing")],
 14:[
 C("K:Brotherhood of Bravery","oath","aftermath"),C("P:Oldsong","caliban","atmosphere"),
 C("K:From Dusk to Sunrise","caliban","atmosphere"),C("W:Little Did They Sleep","wonder","suspense"),
-C("P:Shadow of the Sun","wonder","transition"),C("M:Children of the Omnissiah","imperium","wonder"),
+C("P:Shadow of the Sun","wonder","transition"),C("M:Children of the Omnissiah","imperium","atmosphere"),
 C("P:Eora (Title Theme)","imperium","closing")],
 15:[
 C("K:People of the Land","caliban","atmosphere"),C("M:Lost Civilizations","imperium","transition"),
@@ -68,16 +68,16 @@ C("W:Little Did They Sleep","secrets","suspense"),C("W:An Uncertain Path","secre
 C("P:Burial Isle","secrets","dialogue"),C("A:Inquisition","dread","dialogue"),
 C("P:Shadow of the Sun","disillusion","closing")],
 17:[
-C("W:We Will Not Be Forgotten","oath","opening"),C("P:Defiance Bay","imperium","ceremony"),
-C("M:Children of the Omnissiah","imperium","wonder"),C("K:Brotherhood of Bravery","oath","ceremony"),
+C("W:We Will Not Be Forgotten","oath","atmosphere"),C("P:Defiance Bay","imperium","atmosphere"),
+C("M:Children of the Omnissiah","imperium","atmosphere"),C("K:Brotherhood of Bravery","oath","atmosphere"),
 C("W:Walls no Man has Seen","wonder","transition"),C("W:Thunder before Lightning","dread","suspense"),
-C("A:In Shock","dread","action"),C("P:Eora (Title Theme)","imperium","wonder"),
+C("A:In Shock","dread","action"),C("P:Eora (Title Theme)","imperium","atmosphere"),
 C("K:Things Worth Living For","wonder","closing")],
 18:[
 C("P:Burial Isle","dread","suspense"),C("A:Prisoners","dread","suspense"),
 C("P:Skaen","secrets","suspense"),C("M:Immortal Machine","imperium","transition"),
 C("A:Father","oath","dialogue"),C("W:Huddled in the Shadows","secrets","dialogue"),
-C("P:Their Hearts Grew Bold","oath","ceremony"),C("K:Brotherhood of Bravery","oath","ceremony"),
+C("P:Their Hearts Grew Bold","oath","atmosphere"),C("K:Brotherhood of Bravery","oath","atmosphere"),
 C("P:Eora (Title Theme)","imperium","closing")],
 19:[
 C("P:Eora (Title Theme)","imperium","atmosphere"),C("P:Encampment","oath","dialogue"),
@@ -93,7 +93,7 @@ C("W:Little Did They Sleep","wonder","dialogue"),C("P:Brackenbury","wonder","dia
 C("W:A Sunken City","secrets","transition"),C("A:Strangers","dread","suspense"),
 C("W:Huddled in the Shadows","dread","suspense"),C("A:In Shock","dread","closing")],
 21:[
-C("M:Children of the Omnissiah","imperium","ceremony"),C("P:Defiance Bay","imperium","dialogue"),
+C("M:Children of the Omnissiah","imperium","atmosphere"),C("P:Defiance Bay","imperium","dialogue"),
 C("A:Strangers","secrets","dialogue"),C("P:Woedica","secrets","suspense"),
 C("K:Good Luck, Son","oath","dialogue"),C("P:The Endless Paths I","secrets","suspense"),
 C("A:Prisoners","dread","dialogue"),C("W:Little Did They Sleep","dread","suspense"),
