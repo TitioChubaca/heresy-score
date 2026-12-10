@@ -8,6 +8,8 @@ vm.runInNewContext(read("data/descent-of-angels-future-scores.js"),ctx);
 vm.runInNewContext(read("data/descent-next-scene-review.js"),ctx);
 vm.runInNewContext(read("data/descent-ch09-ch11-cinematic.js"),ctx);
 vm.runInNewContext(read("data/descent-rest-of-book-cinematic.js"),ctx);
+vm.runInNewContext(read("scripts/score-alignment-qa.js"),ctx);
+vm.runInNewContext(read("data/descent-source-anchored-v0191.js"),ctx);
 const d=ctx.window.HS_DESCENT_DATA,full=ctx.window.HSBookVIFullDraft;
 assert.equal(d.chapters.length,25);
 assert.equal(Object.keys(d.scores).length,25);
@@ -17,7 +19,7 @@ const supported=new Set(["atmosphere","dialogue","suspense","action","aftermath"
 let total=0;
 for(let n=7;n<=25;n++){
  const unit=d.scoreMeta[n],refs=unit.recordingReferences;
- assert.equal(unit.editorialStatus,n<=9?"SCENE_MAPPED_AUDIO_UNVERIFIED":"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED","No plan is audio-approved");
+ assert.equal(unit.editorialStatus,n<=9?"SCENE_MAPPED_AUDIO_UNVERIFIED":n>=17?"SOURCE_ANCHORED_AUDIO_UNVERIFIED":"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED","No plan is audio-approved");
  assert(unit.sceneReview?.reviewed,"Every remaining chapter has its own private source review");
  assert(refs.length>=1&&refs.length<=18,"Reasonable cue count "+n);
  assert.equal(refs.length,d.scores[n].length);
@@ -37,7 +39,7 @@ assert(full.ranges[7].count>10&&full.ranges[25].count===1);
 assert.equal(ctx.window.HSBookVINextSceneReview.units.join(","),"7,8,9");
 assert.equal(ctx.window.HSBookVICinematic0911.units.join(","),"10,11,12");
 assert.equal(ctx.window.HSBookVIFullEditorial.units,14);
-assert.equal(ctx.window.HSBookVIFullEditorial.candidates,117);
+assert.equal(ctx.window.HSBookVIFullEditorial.candidates,113);
 assert(!read("data/descent-of-angels-future-scores.js").includes("Zahariel"),
  "Private narrative people and future story beats must not leak into public cue code");
 assert(read("styles/themes/horus-heresy.css").includes('data-hs-ui-series="warhammer-30k"'));
@@ -52,5 +54,5 @@ assert(html.indexOf('src="./data/descent-of-angels-future-scores.js"')>
 assert(html.indexOf('src="./data/descent-of-angels-future-scores.js"')<
  html.indexOf('src="./scripts/book-switch.js"'));
 assert(/version:"0\.19\.0"/.test(read("scripts/app-build.js")));
-assert(sw.includes('const CACHE="heresy-score-v0190"'));
+assert(sw.includes('const CACHE="heresy-score-v0191"'));
 console.log("PASS full 25 unit music-only draft ("+total+" new cues), timing budgets, soundtrack metadata, privacy and isolated Warhammer UI theme.");
