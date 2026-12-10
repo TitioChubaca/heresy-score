@@ -143,7 +143,7 @@ const critical={
  19:[{at:.763,index:9,mode:"cover"},{at:.906,index:10,mode:"cover"}],
  20:[{at:.708,index:5,mode:"cover"},{at:.907,index:7,mode:"cover"}],
  21:[{at:.704,index:6,mode:"cover"},{at:.834,index:8,mode:"cover"}],
- 22:[{at:.364,index:2,mode:"cover"},{at:.548,index:5,mode:"cover"},{at:.901,index:7,mode:"cover"}],
+ 22:[{at:.364,index:2,mode:"cover"},{at:.548,index:4,mode:"cover"},{at:.901,index:7,mode:"cover"}],
  23:[{at:.541,index:4,mode:"cover"},{at:.721,index:5,mode:"cover"},{at:.972,index:7,mode:"cover"}],
  24:[{at:.364,index:2,mode:"cover"},{at:.902,index:6,mode:"cover"}],
  25:[{at:.924,index:0,mode:"cover"}]
