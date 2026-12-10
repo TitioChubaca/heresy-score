@@ -128,6 +128,16 @@ const syncUnwrapped=async function(n){
   const plan={slots:refs.map((cue,i)=>({role:cue.role,at:positions[i],required:cue.required,
    anchorWeight:i===0||i===refs.length-1?3:1,
    choices:[{uri:verified[i].uri,role:cue.role,durationMs:verified[i].ms,intensity:cue.intensity}]}))};
+  // Spotify confirms titles and lengths; this second gate checks *when*
+  // cues will actually start relative to reviewed source-text positions.
+  // Do NOT confuse a correct total duration with cinematic alignment.
+  if(SCORE_META[n]?.sceneAnchorQA?.status==="SOURCE_POSITION_REVIEWED"){
+   const anchorAudit=window.HSScoreAlignment?.check?.(
+    SCORE_META[n],verified.map(t=>t.ms/1000));
+   if(!anchorAudit?.ok)
+    throw Error("Gravações confirmadas, mas o encaixe das entradas musicais "+
+      "não passou na auditoria por trecho. Nenhuma playlist foi alterada.");
+  }
   const editorial=window.HSEditorialScore?.fit?.(plan,targetMs);
   if(!editorial?.ok||!same(editorial.uris,desired))
    throw Error("A sequência de papéis musicais obrigatórios falhou na validação editorial. "+
@@ -164,7 +174,7 @@ const syncUnwrapped=async function(n){
   entry.finalCueIndex=confirmed.length-1;
   entry.trackCount=confirmed.length;
   entry.verifiedAt=time;
-  entry.sourceVerifiedBy="0.19.0";
+  entry.sourceVerifiedBy="0.19.1";
   entry.editorialStatus=SCORE_META[n].editorialStatus;
   entry.lastCorrection=needsWrite?"playlist-updated-and-verified":"existing-playlist-verified";
   state.spotify.chapterRuntime=state.spotify.chapterRuntime||{};
@@ -208,7 +218,7 @@ spotifySyncChapter=async function(n){
  try{return await promise}finally{activeChecks.delete(key)}
 };
 window.HSBookVIQA={
- version:"0.19.0",playlistTitle,repairTitle,repairExistingTitles,
+ version:"0.19.1",playlistTitle,repairTitle,repairExistingTitles,
  status:n=>state.spotify.chapterRuntime?.[n]||null,
  verified:n=>state.spotify.chapterRuntime?.[n]?.verified===true&&
   state.spotify.chapterRuntime?.[n]?.status==="WITHIN_RANGE"
