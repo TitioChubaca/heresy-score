@@ -53,6 +53,6 @@ assert(html.indexOf('src="./data/descent-of-angels-future-scores.js"')>
  html.indexOf('src="./data/descent-of-angels.js"'));
 assert(html.indexOf('src="./data/descent-of-angels-future-scores.js"')<
  html.indexOf('src="./scripts/book-switch.js"'));
-assert(/version:"0\.19\.0"/.test(read("scripts/app-build.js")));
+assert(/version:"0\.19\.1"/.test(read("scripts/app-build.js")));
 assert(sw.includes('const CACHE="heresy-score-v0191"'));
 console.log("PASS full 25 unit music-only draft ("+total+" new cues), timing budgets, soundtrack metadata, privacy and isolated Warhammer UI theme.");
