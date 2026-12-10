@@ -20,6 +20,8 @@ function makeScenario(problem){
  vm.runInNewContext(read("data/descent-next-scene-review.js"),ctx);
  vm.runInNewContext(read("data/descent-ch09-ch11-cinematic.js"),ctx);
  vm.runInNewContext(read("data/descent-rest-of-book-cinematic.js"),ctx);
+ vm.runInNewContext(read("scripts/score-alignment-qa.js"),ctx);
+ vm.runInNewContext(read("data/descent-source-anchored-v0191.js"),ctx);
  const data=window.HS_DESCENT_DATA;
  ctx.SCORES=data.scores;ctx.SCORE_META=data.scoreMeta;
  const tracks=new Map(),lookup=new Map();
@@ -105,7 +107,7 @@ function makeScenario(problem){
     .reduce((sum,c)=>sum+c.durationApproxSeconds*1000,0);
   assert.equal(runtime.durationMs,expected,"Exactly the authored full recordings must be confirmed");
   assert(Math.abs(runtime.durationMs-runtime.targetMs)<=60000);
-  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.19.0");
+  assert.equal(ok.ctx.state.spotify.playlists["descent-of-angels:"+n].sourceVerifiedBy,"0.19.1");
  }
  assert.equal(ok.metrics().writes,6);
  assert.equal(ok.metrics().created,6);
@@ -152,7 +154,7 @@ function makeScenario(problem){
   const status=ok.ctx.state.spotify.chapterRuntime[n];
   assert(status.verified,"Each independent full-book source map should preflight: "+n);
   assert.equal(status.trackCount,ok.data.scores[n].length);
-  assert.equal(status.editorialStatus,"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
+  assert.equal(status.editorialStatus,n>=17?"SOURCE_ANCHORED_AUDIO_UNVERIFIED":"SOURCE_SCENE_MAPPED_AUDIO_UNVERIFIED");
  }
  const beforeTracks=ok.metrics().writes;
  const beforeTitleWrites=ok.metrics().nameWrites;

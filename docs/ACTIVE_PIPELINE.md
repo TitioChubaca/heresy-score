@@ -1,5 +1,18 @@
 # Heresy Score — Active Product Pipeline
 
+## CHECKPOINT 09/12/2026 — v0.19.1 · Auditoria real de sincronização cena/música
+
+- **Teto narrativo:** o leitor concluiu o Capítulo XVI de *Descent of Angels* (17/25 unidades técnicas, contando Prelude); o próximo é o Capítulo XVII. Registros do Supabase consultados somente para leitura; nenhum log ou playlist foi alterado pela intervenção no GitHub.
+- **Motivação:** o usuário relatou que a última música do Capítulo XVI não acompanhou um acontecimento decisivo. Reauditoria independente verificou a falha: **11/14 unidades** do lote v0.19.0 tinham pelo menos uma entrada com deslocamento >5 pontos percentuais do texto, quatro >10 e um máximo ~19,7 pontos. Duração global aprovada NÃO equivale a alinhamento com a passagem.
+- **Nova política e código:** `scripts/score-alignment-qa.js` calcula o instante da primeira nota por soma cumulativa de durações e compara com marcadores numéricos derivados do MOBI privado. Marcos críticos usam regras explícitas para `entry` ou `cover`; o Spotify recalcula após confirmar as gravações, ANTES de escrever playlists.
+- **Nova passagem de curadoria:** `data/descent-source-anchored-v0191.js` revisa as unidades **17–25** (Capítulos XVI–XXIII e Aftermath). A unidade 17 é correção **retrospectiva**, usando os 19min observados; as futuras 18–25 usam referência conservadora ~215 palavras/minuto, baseada nos logs válidos recentes. A sequência das faixas foi reavaliada por texto e cumulativo temporal, com retornos de repertório deliberados e substituições para evitar transições excessivas ou repetição fácil.
+- **Leitmotifs:** nomes de categorias abstratas `imperium`/`oath` etc. representam paletas sonoras, NÃO comprovam que duas peças compartilhem um motivo melódico. A unidade 17 introduz **uma candidata a assinatura sonora própria**, sem chamar isso de leitmotif comprovado. Fonte oficial da gravação no catálogo Warhammer; audição integral NÃO realizada.
+- **Estados separados:** `SOURCE_ANCHORED_AUDIO_UNVERIFIED` = posições testadas por duração e texto, mas **áudio/dinâmica não certificados**. `SPOTIFY_VERIFIED` depende da sessão autenticada do leitor. `FULL_AUDIO_REVIEWED` só após escuta integral, picos, transições e autorização legal. Consultar `docs/SCORE_QA_PROTOCOL_V0191.md`.
+- **Segurança:** não publicar texto do MOBI, mapas de eventos, detalhes futuros ou nomes de cenas. Testes de regressão e marcadores públicos usam somente números, títulos de faixas e papéis genéricos. As playlists antigas e já lidas não são regravadas pelo commit; o leitor pode preparar o conjunto restante de uma só vez no aplicativo.
+- **Dívida restante declarada:** unidades históricas 12–16 não receberam nesta rodada a mesma certificação temporal; sua curadoria e feedback continuam preservados. Nunca apresentar toda a obra como sonoramente aprovada.
+
+---
+
 ## CHECKPOINT 02/12/2026 — v0.19.0 · Livro VI inteiramente mapeado e retratos do Dramatis
 
 - **Leitura real e teto de spoilers:** o Supabase registra Prelude e Capítulos I–X de *Descent of Angels*; último confirmado é Capítulo X (unidade interna 11). Próximo **Capítulo XI / unidade 12**. A conclusão anterior acidental do capítulo VI não deve ser usada como autorização para enredo futuro. Não exibir nomes/fatos/imagens das unidades 12–25 antes da leitura.
