@@ -1,6 +1,6 @@
 # HERESY SCORE — M01A HANDOFF
 Data: 10/12/2026
-Status: PARCIAL — execução de testes pendente; M01B não autorizado.
+Status: base isolada executada com sucesso; cobertura complementar ainda parcial; M01B não autorizado.
 Base: 39957fed7b6e1c581ec99cd89dc1fc5c4f74220a (0.19.1).
 Branch: m01a/safety-tests.
 Commit de testes: 33a036e3fdf34c73776ece44cd65eaa103402059.
@@ -41,3 +41,6 @@ Android real, cache/update PWA, sincronização autenticada e reprodução real:
 ## Ordem recomendada (proposta, não autorizada)
 Primeiro concluir M01A: recuperar M00, executar suíte offline e acrescentar cenários faltantes de falhas, timer, spoiler e preparação. Registrar resultados por teste.
 M01B, após aprovação: separar contratos de estado e persistência, catálogo, sincronização e adaptadores externos; depois leitura/timer, proteção narrativa e apresentação. Mudanças pequenas com testes antes/depois. Preservar compatibilidade e identidade visual. Não implementar expansão comunitária ou novas fontes narrativas ainda.
+
+## Atualização após conexão Desktop Commander
+Clone temporário isolado, Node 24.19.0. Os 19 scripts JS registrados no CI passaram (19/19); verificação de sintaxe JS sem falhas. Os quatro testes iniciais e o novo teste de preparação offline passaram (5/5), commit adicional 39f5985d0b2a22ec92383adb8ea095e1d393f289. O novo teste simula desconexão, rejeição, nova tentativa explícita, preservação de ponteiro e ausência de leitura iniciada. Nenhum arquivo EPUB/MOBI/private_extracted rastreado encontrado na cópia. Sem alterações funcionais. Os bloqueios de execução acima foram superados; resultados anteriores de pendência são históricos. Não foi executado CI remoto nem compilação Python; Node 22 do CI não foi reproduzido. Faltam relógio controlado, roundtrip completo, falhas de persistência/cloud, auditoria profunda de spoilers e segredos aninhados, recuperação do M00 e testes Android/autenticados. Nenhum defeito novo confirmado por execução. Recomenda-se concluir essas lacunas antes de iniciar M01B. O teste p2-regression.js não integra os 19 scripts do CI e não foi executado.
