@@ -1,49 +1,46 @@
-# HERESY SCORE — M01A HANDOFF
+# HERESY SCORE — M01A HANDOFF FINAL
 Data: 10/12/2026
-Status: base isolada executada com sucesso; cobertura complementar ainda parcial; M01B não autorizado.
+Status: M01A encerrado com duas falhas conhecidas reproduzíveis; M01B aguarda autorização do Hub.
 Base: 39957fed7b6e1c581ec99cd89dc1fc5c4f74220a (0.19.1).
 Branch: m01a/safety-tests.
-Commit de testes: 33a036e3fdf34c73776ece44cd65eaa103402059.
-Main conferida após o commit: permanece na base.
-Nenhum merge, deploy, acesso a Spotify/Supabase, mudança funcional ou dado real.
-Repositório público: novos arquivos usam somente dados sintéticos e não incluem fontes privadas, credenciais ou conteúdo narrativo.
+Último checkpoint antes desta consolidação: 617b5d995f2de81597a734a33accd5abcc50af70.
 
-## Evidência e cobertura
-CI existente: 19 scripts JS registrados, não executados nesta etapa.
-Novos testes: tests/m01a-safety.js (quatro casos): recarga e isolamento de livros/associações, sessão pausada persistida, rejeição de backups inválidos, cancelamento de importação e exclusão de credenciais de exemplo.
-Executar na branch isolada com Node 22: node --test tests/m01a-safety.js.
-Executar também os comandos existentes em .github/workflows/ci.yml, após revisão de ausência de serviços externos.
-Nenhum resultado aprovado ou reprovado nesta rodada; não confundir inspeção com execução.
-Bloqueios: clone no ambiente local falhou por DNS; dispositivo remoto offline; CI atual dispara em main ou pull_request, não na branch.
-M00 handoff não encontrado no caminho raiz consultado no commit base (404); recuperar localização antes de concluir.
+## Evidência e integridade
+- Main conferida no commit base. Comparação base/branch: 6 commits anteriores a esta consolidação, zero atraso, somente três arquivos de testes adicionados e este documento. Nenhum arquivo funcional alterado.
+- Nenhum merge, deploy, acesso autenticado ao Spotify/Supabase, dado real manipulado ou custo. Repositório público; fixtures exclusivamente sintéticas.
+- Execução anterior no clone temporário Windows, Node 24.19.0: 19/19 scripts JS registrados no CI aprovados, zero erros de sintaxe JS; 8/10 novos casos aprovados.
+- Consolidação: nova execução conjunta dos três arquivos M01A no commit 617b5d9 confirmou 8 aprovados, 2 reprovados, 0 ignorados/cancelados; código de saída Node 1. Os dois testes originais permanecem inalterados (blob 6a21a51f8392c8fdc358a2d944a81a889bf4672a).
+- Não houve nova execução dos 19 scripts nesta consolidação: resultados anteriores permanecem aplicáveis à mesma base funcional, mas não representam CI remoto aprovado.
+- Comando de reprodução: node --test tests/m01a-safety.js tests/m01a-offline-preparation.js tests/m01a-deep-safety.js
+- Suíte anterior: comandos node tests/... de .github/workflows/ci.yml. Não abrir PR ou disparar deploy para executar testes.
 
-## Matriz de proteção
-1. Progresso/histórico: book-state-v4, reading-recovery-v0183, novo teste de recarga.
-2. Isolamento: book-state-v4 e novo teste.
-3. Backup: backup-restore-v2 e dois novos testes; roundtrip completo ainda pendente.
-4. Playlists: reader-ux-v3, book-state-v4 e novo teste.
-5. Cronômetro: recuperação e persistência pausada cobertas parcialmente; relógio controlado, pausa/retomada real pendentes.
-6. Spoilers: CI inclui testes de arquivo visual, busca e segurança narrativa; cobertura de todos os caminhos não verificada.
-7. Preparação: bookvi-read-ahead existente usa simulações; falhas/retry e ausência de chamadas play precisam de teste explícito.
-8. Versões: app-integration e reader-ux-v3.
-9. Falha de conexão: cenários simulados específicos ainda pendentes.
-10. Regressões: suíte existente + novos casos, sem execução comprovada.
-Android real, cache/update PWA, sincronização autenticada e reprodução real: verificações posteriores, somente com autorização.
+## Defeitos confirmados (prioridade alta proposta)
+HS-001: exportação copia books amplamente e elimina apenas propriedades selecionadas no primeiro nível. O teste backup should exclude synthetic nested credential fields demonstra inclusão de marcador fictício aninhado. Não comprova exposição real.
+HS-002: importação modifica logs em memória antes de save. O teste failed backup save should leave in-memory history unchanged demonstra que uma falha simulada deixa registro importado apesar de mensagem de erro. Não comprova perda real de dados.
+Ambos em tests/m01a-deep-safety.js, sem skip, todo ou alteração de asserções.
 
-## Riscos observados por inspeção
-- Backup exporta cópia ampla de books e remove apenas algumas propriedades de primeiro nível por livro. Ausência de segredos aninhados não está demonstrada; testar com campos sintéticos antes de qualquer alteração.
-- Importação aceita registros com pelo menos um campo reconhecido e não valida todos os campos; testar valores inválidos e propriedades extras. Não afirmar defeito em execução.
-- Importação altera memória antes de save; comportamento em falha de persistência precisa de teste.
-- book-state.js possui catálogo fixo e migração com regras específicas de livros; separar catálogo e estado futuramente sem mudar chaves persistidas.
-- Testes existentes usam mocks e verificações textuais; complementar com testes comportamentais.
-- Nenhum defeito confirmado por execução nesta etapa.
+## Cobertura e limitações
+1. Histórico e separação entre livros: migração, troca, recarga e sessão pausada aprovadas.
+2. Backup: export/import de logs entre livros, preservação de registros existentes, cancelamento e rejeição de entradas inválidas aprovados; HS-001 e HS-002 reprovados.
+3. Playlists: associação por livro/unidade e ponteiro preservados nas simulações.
+4. Cronômetro: relógio controlado, pausa e retomada aprovados (15s + pausa 90s + 5s = 20s).
+5. Spoilers: testes existentes de busca e arquivo visual aprovados; auditoria de todos os caminhos não realizada.
+6. Preparação musical: simulações de desconexão, falha, tentativa explícita e preservação de leitura/ponteiro aprovadas; não demonstram comportamento de serviço real.
+7. Versões: integração, precache e sintaxe JS aprovados.
+8. Cloud: consulta rejeitada simulada preserva histórico; não cobre todos os cenários concorrentes ou de gravação.
+9. Node 22 do CI, compilação Python e p2-regression.js (fora dos 19 scripts CI) não executados. Android real, cache/atualização PWA e serviços autenticados pendentes.
+10. M00 handoff não encontrado na raiz do commit base (404); recuperar antes de reformas arquiteturais amplas. Clone anterior não encontrou EPUB/MOBI/private_extracted rastreados; não equivale a auditoria completa de segredos.
 
-## Ordem recomendada (proposta, não autorizada)
-Primeiro concluir M01A: recuperar M00, executar suíte offline e acrescentar cenários faltantes de falhas, timer, spoiler e preparação. Registrar resultados por teste.
-M01B, após aprovação: separar contratos de estado e persistência, catálogo, sincronização e adaptadores externos; depois leitura/timer, proteção narrativa e apresentação. Mudanças pequenas com testes antes/depois. Preservar compatibilidade e identidade visual. Não implementar expansão comunitária ou novas fontes narrativas ainda.
+## Revisão de prontidão
+Nenhum impedimento crítico adicional identificado para INICIAR correções locais e isoladas de HS-001/HS-002. Isso não certifica ausência de outros defeitos. Antes de modificar, revisar contrato de backup v3/v4, campos legítimos (notas, duração, feedback, telemetria, sessões/reabertura) e função save/persistActive; validar entradas e propriedades extras. Importação permissiva e falha de persistência exigem atenção no escopo de backup; evitar ampliar escopo para reescrever estado. Não tratar limitações de Android/CI/M00 como bloqueio de início, mas exigir validação compatível antes de qualquer proposta de integração/publicação. Não compartilhar backups reais em repositório público.
 
-## Atualização após conexão Desktop Commander
-Clone temporário isolado, Node 24.19.0. Os 19 scripts JS registrados no CI passaram (19/19); verificação de sintaxe JS sem falhas. Os quatro testes iniciais e o novo teste de preparação offline passaram (5/5), commit adicional 39f5985d0b2a22ec92383adb8ea095e1d393f289. O novo teste simula desconexão, rejeição, nova tentativa explícita, preservação de ponteiro e ausência de leitura iniciada. Nenhum arquivo EPUB/MOBI/private_extracted rastreado encontrado na cópia. Sem alterações funcionais. Os bloqueios de execução acima foram superados; resultados anteriores de pendência são históricos. Não foi executado CI remoto nem compilação Python; Node 22 do CI não foi reproduzido. Faltam relógio controlado, roundtrip completo, falhas de persistência/cloud, auditoria profunda de spoilers e segredos aninhados, recuperação do M00 e testes Android/autenticados. Nenhum defeito novo confirmado por execução. Recomenda-se concluir essas lacunas antes de iniciar M01B. O teste p2-regression.js não integra os 19 scripts do CI e não foi executado.
+## Plano M01B — proposta, NÃO autorizada
+1. Criar branch separada a partir do checkpoint final M01A; manter M01A e main congeladas. Reproduzir 2 falhas, usar dados sintéticos.
+2. HS-001: revisar formato exportado; adotar seleção explícita de campos portáveis e sanitização de estruturas aninhadas, preservando compatibilidade de logs v3/v4. Acrescentar testes de segredos fictícios em níveis diferentes e de preservação de conteúdo legítimo. Não remover dados do estado real.
+3. HS-002: preparar restauração em cópia isolada; definir commit/rollback consistente entre state.done, books e armazenamento; assegurar falha não deixa alteração parcial, e tentativa posterior não duplica nem sobrescreve logs. Testar falha e sucesso, múltiplos livros, reabertura, retry e preservação dos existentes.
+4. Executar os 10 casos originais sem flexibilização (10/10 esperado), todos os 19 scripts anteriores e novos casos; verificar sintaxe, Node 22 quando disponível e diff restrito. Documentar evidência e pendências. Se surgirem defeitos fora do escopo, registrar e não corrigir automaticamente.
+5. Entregar checkpoint M01B ao Hub, sem merge/deploy/serviços reais. Validação Android isolada com dados sintéticos somente mediante autorização apropriada. Não iniciar modularização antes da aprovação.
+Critério de aceite: HS-001 e HS-002 verdes por correção real, nenhuma regressão conhecida nos 19 scripts anteriores, compatibilidade de backup preservada, nenhuma mudança de produção. A aprovação de testes não autoriza publicação.
 
-## Rodada aprofundada — resultados executados
-Commit 3a2fae088b18adb8c6d955b54b359b4d8230b018: tests/m01a-deep-safety.js. Node 24.19.0, clone temporário. 3/5 aprovados: relógio controlado (15s + pausa 90s + 5s = 20s), roundtrip de logs entre livros preservando existentes, falha simulada de consulta cloud preservando histórico. 2/5 reprovados intencionalmente mantidos como contratos de segurança: HS-001 exportação inclui campo de credencial sintético aninhado (não comprova exposição real); HS-002 falha simulada de save após importação deixa registro novo em memória apesar de mensagem de erro. Nenhuma correção funcional. Sintaxe do novo arquivo aprovada. Consolidado: 19/19 scripts anteriores, 8/10 novos casos, 2 falhas conhecidas. Prioridade proposta alta para ambos antes de expansão. M01B recomendado inicialmente como correções pequenas de segurança, com autorização do Hub, antes de extrair estado/persistência; manter testes vermelhos como critérios de aceitação. Android, serviços autenticados, Node 22, auditoria profunda de spoilers e relatório M00 ainda pendentes. Não confundir testes de funções extraídas do HTML com execução integral no navegador.
+## Histórico de commits M01A
+33a036e: testes iniciais; e73f0ac: checkpoint parcial; 39f5985: simulação offline; e065b6c: resultados; 3a2fae0: testes aprofundados; 617b5d9: defeitos reproduzidos. Esta consolidação altera exclusivamente o handoff.
