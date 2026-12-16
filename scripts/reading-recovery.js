@@ -79,25 +79,9 @@ finishDialog.accept.onclick=()=>{
  finishDialog.dlg.close();
  finishingSession=null;
  if(!match)return;
- const slug=state.activeBookSlug,chapter=current.chapter,at=Date.now();
- const lastBook=state.books[slug];
- const snapshot={chapter,book:slug,active:copy(current),elapsedMs:elapsed(),
-  closedAt:at};
- lastBook.recentFinishSnapshot=snapshot;
+ /* Completion snapshot and reopened record merge are committed by finish(). */
  originalFinish.call(finish);
- // Keep the original record when reopening and then completing it properly.
- const suspended=lastBook.pendingReopens?.[chapter];
- if(suspended&&state.done?.[chapter]){
-  const old=suspended.record||{},fresh=state.done[chapter];
-  for(const k of ["notes","length","intensity","opening","peak","feedbackIssues"]){
-   if(fresh[k]===undefined||fresh[k]==="")if(old[k]!==undefined)fresh[k]=copy(old[k]);
-  }
-  delete lastBook.pendingReopens[chapter];
-  fresh.cloudSynced=false;
- }
- save();
 };
-
 const reopenDialog=addDialog("hsConfirmReopen","Reabrir capítulo?",
  "O registro anterior ficará guardado. O capítulo volta a ficar em andamento com o tempo já lido, mas pausado. O Spotify só tocará quando você pedir.",
  "Cancelar","Reabrir leitura");
@@ -116,14 +100,13 @@ reopenDialog.accept.onclick=()=>{
  const snapshot=b.recentFinishSnapshot?.book===book&&
   b.recentFinishSnapshot?.chapter===chapter?b.recentFinishSnapshot:null;
  const reopened=makePausedSession(chapter,record,snapshot);
- b.pendingReopens=b.pendingReopens||{};
- b.pendingReopens[chapter]={record,reopenedAt:new Date().toISOString()};
- delete state.done[chapter];
- state.active=reopened;
+ if(!tryReading(d=>{const bookState=d.books[book];bookState.pendingReopens=bookState.pendingReopens||{};
+ bookState.pendingReopens[chapter]={record,reopenedAt:new Date().toISOString()};
+ delete d.done[chapter];d.active=reopened;d.view="reading"}))return;
  // Cloud row, if any, is not deleted; restoring an old pull cannot silently
  // re-complete a deliberately reopened chapter (see cloudPullLogs guard).
  if(feedback.open)feedback.close();
- save();render();setView("reading");
+ render();applyView("reading");
  toast("Leitura reaberta e pausada. Toque em Retomar trilha no ponto.");
 };
 

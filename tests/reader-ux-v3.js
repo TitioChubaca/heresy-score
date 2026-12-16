@@ -47,11 +47,11 @@ assert(src.includes('hs-open-spotify')&&src.includes('window.open(href,"_blank",
  "Chapter card must offer direct playlist access inside an immediate click handler");
 assert(src.includes('controls.append(spotify,finish)'),
  "Spotify and Conclude buttons must stay in the player controls");
-assert(src.includes('originalOpen(n)')&&src.includes('originalSave?.apply(this,args)'),
+assert(src.includes('originalOpen(n)')&&src.includes('originalSave?.call(this,args[0],issues)'),
  "Existing log edit and persistence pathways must be preserved");
 assert(src.includes('laterBtn.onclick')&&src.includes('saveBtn.onclick?.call(saveBtn)'),
  "No-comment option must use normal archive and cloud push path");
-assert(src.includes('feedbackIssues')&&src.includes('advanced.open=false'),
+assert(src.includes('const issues=issueButtons.filter')&&html.includes('d.feedbackIssues=issues')&&src.includes('advanced.open=false'),
  "Structured optional issues persist and detailed ratings stay collapsed");
 assert(!src.includes("localStorage.clear("),"Never reset historical user data");
 assert(!src.includes("state.done={}"),"Never wipe read chapters");

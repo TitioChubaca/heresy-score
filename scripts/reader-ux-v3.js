@@ -135,11 +135,8 @@ if(notes && saveBtn && laterBtn && !document.getElementById("hsFeedbackIssues"))
  };
  const originalSave=saveBtn.onclick;
  saveBtn.onclick=async function(...args){
-  if(typeof target!=="undefined"&&state.done?.[target]){
-   state.done[target].feedbackIssues=issueButtons
-    .filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.issue);
-  }
-  return originalSave?.apply(this,args);
+  const issues=issueButtons.filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.issue);
+  return originalSave?.call(this,args[0],issues);
  };
  // Closing the feedback form does not roll back the already saved timer/log.
  laterBtn.title="Sem observações também salva e sincroniza o registro neutro";

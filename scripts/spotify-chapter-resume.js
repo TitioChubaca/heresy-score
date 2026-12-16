@@ -17,7 +17,7 @@ minus.textContent="−30s";plus.textContent="+30s";minus.disabled=plus.disabled=
 controls.append(b,minus,plus);now.append(controls,info);
 let lastTarget=null,busy=false;
 function clock(ms){const n=Math.max(0,Math.floor(ms/1000));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
-function mySession(){return state.activeBookSlug+"::"+state.active?.chapter}
+function mySession(){return state.activeBookSlug+"::"+state.active?.chapter+"::"+state.active?.startedAt}
 function currentPlaylist(){
  const chapter=state.active?.chapter,slug=state.activeBookSlug||HSBooks.IV;
  return state.spotify.playlists?.[slug+":"+chapter]||null;
@@ -92,22 +92,23 @@ async function restore(delta){
   });
   if(mySession()!==session)return;
   const elapsedBefore=tracks.slice(0,target.index).reduce((sum,t)=>sum+t.durationMs,0);
-  state.active.musicOffsetMs=fromSaved?elapsedBefore+target.positionMs-at:adjust;
-  state.active.resumeFromSavedPoint=false;
-  state.active.musicRestoredAt=new Date().toISOString();
-  state.active.musicRestoredTrack=target.index;
-  state.active.musicRestoredPositionMs=target.positionMs;
-  state.spotify.playlistId=entry.id;
-  state.spotify.playlistUrl=entry.url||"https://open.spotify.com/playlist/"+entry.id;
-  state.spotify.deviceActive=true;
+  commitReading(d=>{
+  d.active.musicOffsetMs=fromSaved?elapsedBefore+target.positionMs-at:adjust;
+  d.active.resumeFromSavedPoint=false;
+  d.active.musicRestoredAt=new Date().toISOString();
+  d.active.musicRestoredTrack=target.index;
+  d.active.musicRestoredPositionMs=target.positionMs;
+  d.spotify.playlistId=entry.id;
+  d.spotify.playlistUrl=entry.url||"https://open.spotify.com/playlist/"+entry.id;
+  d.spotify.deviceActive=true;
   // This is a deliberate resume action. If the reading timer is paused,
   // resume it only after Spotify accepts the command.
-  if(state.active.paused){
-   state.active.paused=false;state.active.resumedAt=Date.now();
-   state.active.pausedAt=null;
-  }
+  if(d.active.paused){
+   d.active.paused=false;d.active.resumedAt=Date.now();
+   d.active.pausedAt=null;
+  }});
   lastTarget={session,index:target.index,positionMs:target.positionMs};
-  save();renderNow();renderSpotify();refreshPlayer();
+  renderNow();renderSpotify();refreshPlayer();
   info.textContent="Retomada: faixa "+(target.index+1)+" aos "+clock(target.positionMs)+" · cronômetro "+clock(at)+(fromSaved?" · posição salva do Spotify.":" · posição estimada; ajuste ±30s se necessário.");
   minus.disabled=plus.disabled=false;
  }catch(e){
@@ -120,10 +121,7 @@ const originalToggle=toggleSessionPause;
 toggleSessionPause=async function(){
  if(!state.active)return;
  if(state.active.paused){
-  state.active.paused=false;
-  state.active.resumedAt=Date.now();
-  state.active.pausedAt=null;
-  save();renderNow();
+  if(!tryReading(d=>{d.active.paused=false;d.active.resumedAt=Date.now();d.active.pausedAt=null}))return;renderNow();
   if(spotifyConnected()){
    const ok=await spotifyResume();
    if(!ok){info.textContent="Cronômetro retomado. Spotify não respondeu: abra a playlist manualmente ou use Retomar trilha.";toast("Cronômetro ativo; Spotify não confirmado");}

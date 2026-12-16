@@ -65,7 +65,7 @@ const feedback=new Fake("dialog","feedbackDialog");
 const reading=new Fake("div","reading"),frame=new Fake("main","frame");
 const feedbackActions=new Fake("div","feedbackActions"),logActions=new Fake("div","logActions");
 const logHistory=new Fake("div","logHistory");
-let rendered=0,saved=0,view="settings",target=null;
+let rendered=0,saved=0,view="settings",target=null,fail=false;
 const dialogs={};
 const document={
  getElementById(id){return {now:player,finishBtn:finish,feedbackDialog:feedback,logHistory}[id]||null},
@@ -76,22 +76,21 @@ const document={
 const ctx={window:{},document,state,HSBooks:{
  unitLabel:(book,n)=>"Capítulo "+(n-1)
 },render(){rendered++},renderLogs(){},openLog(n){target=n;feedback.open=true},
- setView(n){view=n},toast(){},elapsed(){return state.active?.elapsedMs||0},
+ setView(n){view=n},applyView(n){view=n},tryReading(fn){if(fail)return false;fn(state);ctx.save();return true},toast(){},elapsed(){return state.active?.elapsedMs||0},
  save(){
   saved++;
   state.books[slug].done=structuredClone(state.done);
   state.books[slug].active=state.active?structuredClone(state.active):null;
  },target};
-finish.onclick=function(){
- const c=state.active.chapter;
- state.done[c]={minutes:Math.round(state.active.elapsedMs/60000),finishedAt:new Date().toISOString()};
- state.active=null;ctx.target=c;ctx.openLog(c);ctx.render();
-};
+const productionHtml=read("index.html");
+vm.createContext(ctx);vm.runInContext(productionHtml.slice(productionHtml.indexOf("function finish(){"),productionHtml.indexOf("function openLog(c)")),ctx);
+finish.onclick=ctx.finish;
 vm.runInNewContext(script,ctx);
 assert(ctx.window.HSReadingRecovery);
 ctx.window.HSReadingRecovery.offerReopen(7);
 assert(dialogs.hsConfirmReopen.open,"Recovery must ask before altering a chapter");
 assert(state.done[7],"No changes until user explicitly confirms reopening");
+fail=true;const beforeReopen=JSON.stringify(state);dialogs.hsConfirmReopen.children[2].children[1].onclick();assert.equal(JSON.stringify(state),beforeReopen);fail=false;ctx.window.HSReadingRecovery.offerReopen(7);
 dialogs.hsConfirmReopen.children[2].children[1].onclick();
 assert.equal(state.done[7],undefined,"Accidental log no longer counts as completed");
 assert.equal(state.active.chapter,7);

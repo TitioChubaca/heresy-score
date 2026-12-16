@@ -16,14 +16,13 @@ for(const [type,label] of choices){
  b.onclick=()=>{
   if(!state.active){status.textContent="Abra uma sessão antes de marcar a transição.";return}
   const active=state.active;
-  active.sceneMarkers=active.sceneMarkers||[];
-  if(active.sceneMarkers.length>=80){status.textContent="Limite de marcas nesta sessão.";return}
+  if((active.sceneMarkers||[]).length>=80){status.textContent="Limite de marcas nesta sessão.";return}
   const mark={kind:type,elapsedMs:Math.round(elapsed()),track:active.currentTrack?{
     title:active.currentTrack.title||null,artist:active.currentTrack.artist||null,
     uri:active.currentTrack.uri||null}:null,at:new Date().toISOString()};
-  active.sceneMarkers.push(mark);save();
+  if(!tryReading(d=>{d.active.sceneMarkers=d.active.sceneMarkers||[];d.active.sceneMarkers.push(mark)}))return;
   const t=Math.floor(mark.elapsedMs/60000)+":"+String(Math.floor(mark.elapsedMs/1000)%60).padStart(2,"0");
-  status.textContent="Marca "+active.sceneMarkers.length+" salva aos "+t+".";
+  status.textContent="Marca "+state.active.sceneMarkers.length+" salva aos "+t+".";
  };
  row.append(b);
 }
@@ -39,18 +38,6 @@ diagnosticLabel.textContent="Diagnóstico avançado de transições (não necess
 diagnostic.append(diagnosticLabel,panel);
 const controls=now.querySelector(".track-feedback");
 if(controls)controls.after(diagnostic);else now.append(diagnostic);
-const baseFinish=finish;
-finish=function(){
- const active=state.active;
- const chapter=active?.chapter;
- const markers=Array.isArray(active?.sceneMarkers)?[...active.sceneMarkers]:[];
- baseFinish();
- if(chapter&&state.done?.[chapter]){
-  state.done[chapter].sceneMarkers=markers;
-  save();
- }
-};
-document.getElementById("finishBtn").onclick=finish;
 const baseRenderLogs=renderLogs;
 renderLogs=function(){
  baseRenderLogs();

@@ -5,7 +5,7 @@ const html=read("index.html");
 function extract(start,end){const a=html.indexOf(start),b=html.indexOf(end,a+start.length);assert(a>=0&&b>a);return html.slice(a,b)}
 test("timer excludes paused duration and resumes with simulated clock",async()=>{
  let now=100000;const state={active:{chapter:1,startedAt:now,resumedAt:now,elapsedMs:0,paused:false},spotify:{}};
- const c={state,Date:{now:()=>now},save(){},renderNow(){},renderSpotify(){},refreshPlayer(){},toast(){},spotifyConnected:()=>false};
+ const c={state,tryReading(fn){fn(state);return true},Date:{now:()=>now},save(){},renderNow(){},renderSpotify(){},refreshPlayer(){},toast(){},spotifyConnected:()=>false};
  vm.createContext(c);vm.runInContext(extract("function elapsed(){","function toast(")+extract("async function toggleSessionPause(){","async function detectSpotifyDevice("),c);
  now+=15000;assert.equal(c.elapsed(),15000);await c.toggleSessionPause();now+=90000;assert.equal(c.elapsed(),15000);
  await c.toggleSessionPause();now+=5000;assert.equal(c.elapsed(),20000);await c.toggleSessionPause();assert.equal(state.active.elapsedMs,20000);
@@ -32,7 +32,7 @@ test("failed backup save should leave in-memory history unchanged",async()=>{
 });
 test("cloud pull rejection preserves local reading history",async()=>{
  const state={activeBookSlug:"fake-book",done:{1:{minutes:12,notes:"keep"}},cloud:{enabled:true,token:"fake-token"},books:{}};
- const c={state,HSBooks:{IV:"fake-book"},cloudConfigured:()=>true,sha256Hex:async()=>"fake-hash",cloudRequest:async()=>{throw Error("synthetic offline")},save(){},render(){},renderCloud(){},toast(){}};
+ const c={state,tryReading(fn){fn(state);return true},HSBooks:{IV:"fake-book"},cloudConfigured:()=>true,sha256Hex:async()=>"fake-hash",cloudRequest:async()=>{throw Error("synthetic offline")},save(){},render(){},renderCloud(){},toast(){}};
  vm.createContext(c);vm.runInContext(extract("async function cloudPullLogs(","async function cloudConnect("),c);
  assert.equal(await c.cloudPullLogs(false),false);assert.equal(state.done[1].notes,"keep");assert.equal(state.cloud.lastError,"synthetic offline");
 });

@@ -32,15 +32,15 @@ function setBanner(){
 }
 // Reader corrected an accidental "already read" click for chapter V.
 // Remove ONLY the artificial record created by the old bridge button.
-function restoreUnreadChapterV(){
- const book=state.books?.[v];
+function cleanUnreadChapterV(d){
+ const book=d.books?.[v];
  const fake=r=>r&&r.readingType==="read_outside_app"&&r.minutes==null;
  let dirty=false;
  if(fake(book?.done?.[5])){delete book.done[5];dirty=true}
- if(state.activeBookSlug===v&&fake(state.done?.[5])){delete state.done[5];dirty=true}
- if(dirty)save();
+ if(d.activeBookSlug===v&&fake(d.done?.[5])){delete d.done[5];dirty=true}
  return dirty;
 }
+function restoreUnreadChapterV(){const draft=JSON.parse(JSON.stringify(state));if(!cleanUnreadChapterV(draft))return false;return tryReading(cleanUnreadChapterV)}
 restoreUnreadChapterV();
 // An old artificial record may still exist in the cloud; never let a pull
 // restore it. Real finished reading logs (with measured time) remain untouched.
@@ -177,16 +177,14 @@ function change(slug){
  }
  if(state.activeBookSlug===slug)return;
  try{
-  HSBooks.switchBook(state,slug);
-  installData(slug);
-  restoreUnreadChapterV();
+  commitReading(d=>{HSBooks.switchBook(d,slug);cleanUnreadChapterV(d);
   // HSBooks.switchBook restores the book-specific audit snapshot; do not clear it.
   // Per-chapter playlists live in state.spotify.playlists. Clear the active
   // pointer on switches; do not let Open Spotify link to another book's score.
-  state.spotify.playlistId="";
-  state.spotify.playlistUrl="";
-  state.view="reading";
-  save();render();applyView("reading");
+  d.spotify.playlistId="";
+  d.spotify.playlistUrl="";
+  d.view="reading";});
+  installData(slug);render();applyView("reading");
   // Reapply any personal-only portraits that were imported before this book had a roster.
   window.dispatchEvent(new Event("hs-book-changed"));
   toast(slug===iv?"Eisenstein archive loaded":slug===v?"Fulgrim archive loaded":"Descent of Angels selected · spoiler-safe preparation");
