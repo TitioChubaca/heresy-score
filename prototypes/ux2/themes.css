@@ -1,0 +1,62 @@
+html{--bg:#15181c;--surface:#20252b;--raised:#292e35;--ink:#f0f1f2;--muted:#b3bdc7;--accent:#a9d1e5;--edge:#49515b;--on:#101820;--title:Georgia,serif;--radius:5px;--texture:transparent;--ornament:0px;--shelf:#404850}
+html[data-theme=archivum]{--bg:#0d1510;--surface:#17231a;--raised:#202e22;--ink:#e9e9d9;--muted:#b4c1aa;--accent:#b6d297;--edge:#425a40;--on:#101b0d;--radius:0px;--texture:#203b211f;--shelf:#354531}
+html[data-theme=gothic]{--bg:#191410;--surface:#2a2119;--raised:#36291e;--ink:#f0e4ce;--muted:#c6b49a;--accent:#e0b77c;--edge:#795b3b;--on:#25170c;--radius:2px;--texture:#b58b4720;--ornament:3px;--shelf:#664529}
+html[data-theme=gothic] .hero{background:linear-gradient(115deg,#2a2119eF,#36291ee8),url('../../assets/visuals/caliban-first-archive.webp') center/cover;outline:1px solid var(--edge);outline-offset:4px}
+html[data-theme=gothic] .hero:before{inset:8px;border:3px double #a17c47}
+html[data-theme=gothic] .mast{border-bottom:3px double var(--edge)}
+html[data-theme=gothic] .collection{border-bottom:3px double var(--edge)}
+html[data-theme=gothic] .highlight{box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px var(--edge)}
+html[data-theme=neutral] .hero{background:var(--surface)}
+html[data-theme=neutral] .hero:after{display:none}
+html[data-theme=gothic] .sigil img,html[data-theme=gothic] .cover-emblem{filter:grayscale(1) sepia(1) saturate(1.2) brightness(1.55)}
+html[data-theme=archivum] .hero{background-image:linear-gradient(90deg,var(--surface) 15%,color-mix(in srgb,var(--surface) 86%,transparent) 70%),url('../../assets/visuals/caliban-first-archive.webp');}
+html[data-theme=gothic] .hero{box-shadow:inset 0 0 38px #110c08aa,0 6px 20px #0004}
+html[data-theme=gothic] .hero:before{background:linear-gradient(135deg,#ad8751 0 2px,transparent 2px) top left/22px 22px no-repeat,linear-gradient(225deg,#ad8751 0 2px,transparent 2px) top right/22px 22px no-repeat}
+html{--ui:system-ui,sans-serif;--display:system-ui,sans-serif;--literary:Georgia,'Times New Roman',serif;--code:ui-monospace,Consolas,'Liberation Mono',monospace}
+html[data-theme=archivum]{--ui:ui-monospace,Consolas,'Liberation Mono',monospace;--display:ui-monospace,Consolas,'Liberation Mono',monospace}
+html[data-theme=gothic]{--ui:system-ui,sans-serif;--display:Georgia,'Palatino Linotype','Times New Roman',serif}
+html[data-theme=archivum] .brand strong{color:var(--accent);text-transform:uppercase;letter-spacing:.085em;font-size:clamp(17px,3vw,27px);text-shadow:0 0 12px #a8db7228}
+html[data-theme=archivum] h1,html[data-theme=archivum] h2,html[data-theme=archivum] h3{font-family:var(--display);letter-spacing:.035em;font-weight:650}
+html[data-theme=archivum] main>h1,html[data-theme=archivum] .sectionhead h2,html[data-theme=archivum] .collection h2{color:var(--accent);text-transform:uppercase;font-size:clamp(19px,3vw,29px);letter-spacing:.075em}
+html[data-theme=archivum] .hero h1,html[data-theme=archivum] .detail h2{font-family:var(--literary);font-weight:600;letter-spacing:0;color:var(--ink)}
+html[data-theme=archivum] .nav button,html[data-theme=archivum] .quick strong,html[data-theme=archivum] .primary{font-family:var(--code);font-weight:650}
+html[data-theme=archivum] .primary{text-transform:uppercase;font-size:13px;letter-spacing:.035em;background:#233b20;color:#d6f0bb;border-color:#8aa968}
+html[data-theme=archivum] .primary:hover{background:#2a4927}
+html[data-theme=archivum] .sigil{border:1px solid var(--edge);background:#091008}
+html[data-theme=archivum] .hero{background-color:#101a11}
+html[data-theme=archivum] .progress span{background:repeating-linear-gradient(90deg,#7d9f60 0 8px,#b6d297 8px 12px)}
+html[data-theme=archivum] .eyebrow{color:#d0b17b}
+html[data-theme=gothic] .brand strong{font-family:var(--display);font-variant:small-caps;letter-spacing:.07em;color:var(--accent);font-size:clamp(19px,3vw,28px)}
+html[data-theme=gothic] h1,html[data-theme=gothic] h2,html[data-theme=gothic] h3{font-family:var(--display);font-weight:600}
+html[data-theme=gothic] .sectionhead h2,html[data-theme=gothic] .collection h2{font-variant:small-caps;letter-spacing:.035em}
+html[data-theme=gothic] .eyebrow{font-family:var(--display);font-variant:small-caps;font-size:12px;letter-spacing:.12em}
+html[data-theme=gothic] .hero .primary{font-family:var(--display);font-size:16px;font-weight:700}
+html[data-theme=archivum] .book .info strong{font-family:var(--literary);font-size:17px}
+html[data-theme=gothic] .book .info strong{font-family:var(--literary);font-size:17px}
+html[data-theme=archivum] .note,html[data-theme=archivum] .demo,html[data-theme=archivum] .muted,html[data-theme=archivum] .archive-credit{font-family:system-ui,sans-serif}
+@media(max-width:700px){html[data-theme=archivum] .brand strong{font-size:clamp(15px,4.4vw,19px);letter-spacing:.035em}
+html[data-theme=archivum] .nav button{font-size:10px}
+html[data-theme=archivum] .quick strong{font-size:13px}
+html[data-theme=archivum] .sectionhead h2{font-size:19px}}
+@media(max-width:350px){html[data-theme=archivum] .brand strong{font-size:14px}}
+html[data-theme=archivum] body{background:repeating-linear-gradient(0deg,#a8db7204 0 1px,transparent 1px 5px),radial-gradient(ellipse at 65% 0,#243d2350,transparent 65%),var(--bg)}
+html[data-theme=gothic] body{background:repeating-linear-gradient(112deg,#c3a16a03 0 1px,transparent 1px 7px),radial-gradient(ellipse at 65% 0,#63492b35,transparent 65%),var(--bg)}
+html[data-theme=archivum] .ambient{filter:grayscale(1) sepia(.7) hue-rotate(35deg)}
+html[data-theme=neutral] .ambient{display:none}
+html[data-theme=gothic] .cover{border-color:#a58b60;box-shadow:inset 4px 0 0 #0007,inset 8px 0 0 #b89a6433,4px 8px 12px #0008}
+html[data-theme=gothic] .cover:before{border:3px double #c1a06b9c}
+html[data-theme=archivum] .highlight .symbol{border:3px double #617d50;box-shadow:0 0 9px #0007}
+html[data-theme=gothic] .highlight .symbol{border:4px double #a17c47;box-shadow:0 0 9px #0009}
+html[data-theme=archivum] .books.shelf .book .info:before{background:linear-gradient(#72836b,#293a2c 30%,#152119 80%);border-top:1px solid #8a9c79}
+html[data-theme=gothic] .books.shelf .book .info:before{background:repeating-linear-gradient(2deg,#6b482a 0 2px,#785334 2px 4px);border-top:2px solid #aa8151}
+html[data-theme=neutral] .hero[data-book]{background:var(--surface)}
+html[data-theme=gothic] .highlight.art-card{box-shadow:none;border:3px double var(--edge)}
+html[data-theme=archivum] .highlight.art-card .symbol.atlas{filter:saturate(.8) contrast(1.05)}
+html[data-theme=archivum] .cover[data-book=v] .cover-emblem{opacity:.45}
+/* UX2 visual contract: additional themes override these tokens and optional ornaments. */
+html{--focus:#c4e7ff;--edge:#72808e}
+html[data-theme=archivum]{--focus:#d1f0a9;--edge:#69845b;--muted:#becbb4}
+html[data-theme=gothic]{--focus:#ffe0a6;--edge:#a38256;--muted:#d3c1a7}
+html[data-theme=archivum] .primary{color:#d6f0bb;background:#233b20;border-color:#8aa968}
+html[data-theme=gothic] .primary{color:#25170c;background:#e0b77c}
+html[data-theme=neutral] .hero{background:var(--surface)}
