@@ -15,7 +15,7 @@ section.innerHTML='<h2>Backup e recuperação dos livros</h2>'+
 panel.append(section);
 const out=section.querySelector("#hsImportPreview"),fileInput=section.querySelector("#hsImportLogs"),apply=section.querySelector("#hsImportApply");
 let preview=null;
-const slugMap=()=>({[HSBooks.IV]:17,[HSBooks.V]:25,[HSBooks.VI]:25});
+const slugMap=()=>HSBooks.unitLimits();
 const goodRecord=r=>r&&typeof r==="object"&&!Array.isArray(r)&&
  (typeof r.notes==="string"||Number.isFinite(r.minutes)||typeof r.finishedAt==="string"||Array.isArray(r.trackFeedback));
 // Project only known reading fields; never export arbitrary nested objects.

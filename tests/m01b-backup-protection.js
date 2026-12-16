@@ -2,7 +2,7 @@
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 function setup(){
- const w={};vm.runInNewContext(read("scripts/book-state.js"),{window:w});const HS=w.HSBooks,state=HS.migrate({spotify:{playlists:{fake:{id:"fake-id"}}},cloud:{token:"SYNTH_GLOBAL"}});
+ const w={};vm.runInNewContext(read("scripts/book-registry.js")+read("scripts/book-state.js"),{window:w});const HS=w.HSBooks,state=HS.migrate({spotify:{playlists:{fake:{id:"fake-id"}}},cloud:{token:"SYNTH_GLOBAL"}});
  const elements={},el=k=>elements[k]||(elements[k]={disabled:true,files:[],textContent:""});
  const document={querySelector:()=>({append(){}}),createElement:t=>t==="a"?{click(){}}:{querySelector:el}};
  let blob,stored,fail=false,renderFail=false,writes=0;

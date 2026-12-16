@@ -9,12 +9,12 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-m01c-")),downloads=path.join(
 const browser=process.env.HS_BROWSER||"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 assert(fs.existsSync(browser),"Set HS_BROWSER to installed Chromium/Edge");
 const fixture=String.raw`<!doctype html><meta charset="utf-8"><div data-view-panel="settings"></div>
-<script src="/state.js"></script><script src="/persistence.js"></script><script>
+<script src="/registry.js"></script><script src="/state.js"></script><script src="/persistence.js"></script><script>
 const KEY="hs-m01c-synthetic";
 let state=HSPersistence.load(localStorage,KEY,{spotify:{accessToken:"SYNTH_GLOBAL",playlists:{fake:{id:"fake-id"}}},cloud:{token:"SYNTH_CLOUD"}},HSBooks);
 let failRender=false;function render(){if(failRender)throw Error("synthetic render error")}
 </script><script src="/save.js"></script><script src="/backup.js"></script>`;
-const routes={"/":fixture,"/state.js":read("scripts/book-state.js"),"/persistence.js":read("scripts/local-persistence.js"),"/save.js":save,"/backup.js":read("scripts/book-backup.js")};
+const routes={"/":fixture,"/registry.js":read("scripts/book-registry.js"),"/state.js":read("scripts/book-state.js"),"/persistence.js":read("scripts/local-persistence.js"),"/save.js":save,"/backup.js":read("scripts/book-backup.js")};
 const server=http.createServer((req,res)=>{const body=routes[req.url];res.writeHead(body===undefined?404:200,{"Content-Type":req.url==="/"?"text/html; charset=utf-8":"application/javascript; charset=utf-8","Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'"});res.end(body||"")});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let i=0;i<150;i++){const v=await fn();if(v)return v;await sleep(100)}throw Error("timeout: "+label)}

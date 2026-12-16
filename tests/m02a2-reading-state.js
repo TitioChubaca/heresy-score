@@ -3,7 +3,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),fs=requir
 const read=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8"),html=read("index.html");
 function extract(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i);return html.slice(i,j)}
 function setup(){
- const w={};vm.runInNewContext(read("scripts/book-state.js")+read("scripts/local-persistence.js"),{window:w});
+ const w={};vm.runInNewContext(read("scripts/book-registry.js")+read("scripts/book-state.js")+read("scripts/local-persistence.js"),{window:w});
  const B=w.HSBooks,P=w.HSPersistence,state=B.migrate({activeBookSlug:B.V,books:{[B.V]:{done:{1:{minutes:20,notes:"keep"}}},[B.VI]:{done:{1:{minutes:8}}}},spotify:{playlists:{[B.V+":2"]:{id:"fake-v"},[B.VI+":2"]:{id:"fake-vi"}},playlistId:"fake-v"},cloud:{token:"fake"},unknown:{preserve:true}});
  let now=1000000,disk,writes=0,fail=false,opened=0,rendered=0;
  const storage={setItem(k,v){if(fail)throw Error("quota");disk=v;writes++},getItem(){return disk}};

@@ -5,7 +5,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 function setup(){
- const ctx={window:{}};vm.runInNewContext(read("scripts/book-state.js"),ctx);
+ const ctx={window:{}};vm.runInNewContext(read("scripts/book-registry.js")+read("scripts/book-state.js"),ctx);
  const HS=ctx.window.HSBooks;
  const state=HS.migrate({activeBookSlug:HS.V,books:{[HS.V]:{done:{1:{minutes:20,notes:"synthetic"}}}},spotify:{playlists:{[HS.V+":1"]:{id:"fake-a"},[HS.VI+":1"]:{id:"fake-b"}}}});
  return {HS,state};

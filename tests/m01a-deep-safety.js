@@ -11,7 +11,7 @@ test("timer excludes paused duration and resumes with simulated clock",async()=>
  await c.toggleSessionPause();now+=5000;assert.equal(c.elapsed(),20000);await c.toggleSessionPause();assert.equal(state.active.elapsedMs,20000);
 });
 function backup(initial={},fail=false){
- const w={};vm.runInNewContext(read("scripts/book-state.js"),{window:w});const HS=w.HSBooks,state=HS.migrate(initial);
+ const w={};vm.runInNewContext(read("scripts/book-registry.js")+read("scripts/book-state.js"),{window:w});const HS=w.HSBooks,state=HS.migrate(initial);
  const els={},el=k=>els[k]||(els[k]={textContent:"",disabled:true,files:[]});let blob;
  const doc={querySelector:()=>({append(){}}),createElement:t=>t==="a"?{click(){}}:{querySelector:el}};
  vm.runInNewContext(read("scripts/book-backup.js"),{document:doc,state,HSBooks:HS,window:{confirm:()=>true},save(){if(fail)throw Error("synthetic storage failure");HS.persistActive(state)},render(){},Blob,URL:{createObjectURL(b){blob=b;return "blob:fake"},revokeObjectURL(){}},setTimeout(){}});

@@ -2,7 +2,12 @@
 (function(root){
 "use strict";
 const IV="flight-of-the-eisenstein",V="fulgrim",VI="descent-of-angels",VERSION=4;
-const VALID_BOOKS=new Set([IV,V,VI]);
+function createBookState(registry){
+ const metadata=registry.list();
+ const VALID_BOOKS=new Set(metadata.map(b=>b.slug));
+ const defaults=new Map([[IV,"completed"],[V,"completed"],[VI,"not-started"]]);
+ const fallback=VALID_BOOKS.has(IV)?IV:metadata[0]?.slug;
+ if(!fallback)throw Error("Empty book registry");
 const copy=x=>JSON.parse(JSON.stringify(x===undefined?{}:x));
 function ensureBook(books,slug,title,chapterCount,status){
  if(!books[slug] || typeof books[slug]!=="object")books[slug]={};
@@ -15,16 +20,17 @@ function ensureBook(books,slug,title,chapterCount,status){
 function migrate(raw){
  const state=raw&&typeof raw==="object"?raw:{};
  if(!state.books||typeof state.books!=="object")state.books={};
- const active=VALID_BOOKS.has(state.activeBookSlug)?state.activeBookSlug:IV;
+ const active=VALID_BOOKS.has(state.activeBookSlug)?state.activeBookSlug:fallback;
  const legacyDone=state.done&&typeof state.done==="object"?state.done:{};
- const iv=ensureBook(state.books,IV,"The Flight of the Eisenstein",17,"completed");
- const v=ensureBook(state.books,V,"Fulgrim",25,"completed");
- const vi=ensureBook(state.books,VI,"Descent of Angels",25,"not-started");
- if(v.chapterCount==null)v.chapterCount=25;
- if(!v.rating)v.rating={value:3,max:5,unit:"Dreadnoughts",source:"reader-confirmed 2026-11-20"};
- if(Object.keys(v.done||{}).filter(k=>v.done[k]&&+k>=1&&+k<=25).length>=25)v.status="completed";
- iv.chapterCount=17;
- vi.chapterCount=25;
+ for(const meta of metadata){
+  const b=ensureBook(state.books,meta.slug,meta.title,meta.unitCount,defaults.get(meta.slug)||"not-started");
+  if(meta.slug===V){
+   if(b.chapterCount==null)b.chapterCount=meta.unitCount;
+   if(!b.rating)b.rating={value:3,max:5,unit:"Dreadnoughts",source:"reader-confirmed 2026-11-20"};
+   if(Object.keys(b.done||{}).filter(k=>b.done[k]&&+k>=1&&+k<=meta.unitCount).length>=meta.unitCount)b.status="completed";
+  }else b.chapterCount=meta.unitCount;
+ }
+ const iv=state.books[IV];
  // Only the currently selected Book IV may replenish Book IV from legacy state.done.
  // This guards against a Book V reload polluting historical IV logs.
  if(active===IV){
@@ -52,7 +58,7 @@ function migrate(raw){
 }
 function persistActive(state){
  if(!state.books)state.books={};
- const slug=state.activeBookSlug||IV;
+ const slug=state.activeBookSlug||fallback;
  const b=state.books[slug];
  if(!b)throw Error("Unknown book "+slug);
  b.done=copy(state.done||{});
@@ -66,7 +72,7 @@ function persistActive(state){
  return state;
 }
 function switchBook(state,slug){
- if(!state.books || !state.books[slug])throw Error("Book not in archive: "+slug);
+ if(!VALID_BOOKS.has(slug)||!state.books || !state.books[slug])throw Error("Book not in archive: "+slug);
  if(state.active)throw Error("Finish or cancel the current reading session before switching books");
  if(slug===state.activeBookSlug)return state;
  persistActive(state);
@@ -82,7 +88,8 @@ function switchBook(state,slug){
  return state;
 }
 function unitLabel(slug,sequenceIndex){
- const n=Number(sequenceIndex);
+ const n=Number(sequenceIndex),unit=registry.unit(slug,n);
+ if(unit)return unit.label;
  if(slug===VI){
   if(n===1)return "Prelude";
   if(n===25)return "Aftermath";
@@ -90,5 +97,8 @@ function unitLabel(slug,sequenceIndex){
  }
  return "Capítulo "+String(n).padStart(2,"0");
 }
-root.HSBooks={IV,V,VI,VERSION,migrate,persistActive,switchBook,unitLabel,validSlugs:[IV,V,VI]};
+return {IV,V,VI,VERSION,migrate,persistActive,switchBook,unitLabel,validSlugs:[...VALID_BOOKS],metadata:slug=>registry.get(slug),unitLimits:()=>Object.fromEntries(metadata.map(b=>[b.slug,b.unitCount]))};
+}
+root.HSBooks=createBookState(root.HSBookRegistry);
+root.HSBooks.createBookState=createBookState;
 })(typeof window!=="undefined"?window:globalThis);

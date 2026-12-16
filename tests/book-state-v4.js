@@ -6,7 +6,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const load=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const ctx={window:{}};vm.runInNewContext(load("scripts/book-state.js"),ctx);
+const ctx={window:{}};vm.runInNewContext(load("scripts/book-registry.js")+load("scripts/book-state.js"),ctx);
 const HS=ctx.window.HSBooks;
 assert.equal(HS.VERSION,4);
 assert.equal(HS.VI,"descent-of-angels");

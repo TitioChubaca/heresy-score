@@ -14,7 +14,7 @@ function installData(slug){
 function setBanner(){
  const slug=state.activeBookSlug||iv,title=state.books[slug]?.title||"";
  const head=document.querySelector(".bookhead .title");if(head)head.textContent=title;
- const eyebrow=document.querySelector(".bookhead .eyebrow");if(eyebrow)eyebrow.textContent="ARCHIVE "+(slug===iv?"IV":slug===v?"V":"VI")+" // THE HORUS HERESY";
+ const eyebrow=document.querySelector(".bookhead .eyebrow");if(eyebrow)eyebrow.textContent="ARCHIVE "+(HSBooks.metadata(slug)?.volumeLabel||"VI")+" // THE HORUS HERESY";
  const cards=document.querySelectorAll(".book-record");
  if(cards[3]){cards[3].classList.toggle("active-book",slug===iv);cards[3].querySelector(".book-state").textContent=slug===iv?"selected":"completed"}
  if(cards[4]){cards[4].classList.toggle("sealed",false);cards[4].classList.toggle("active-book",slug===v);cards[4].querySelector(".btitle").textContent="Fulgrim";cards[4].querySelector(".book-state").textContent=slug===v?"selected":"completed";
@@ -169,7 +169,7 @@ const oldRender=render;render=function(){
  }
 };
 function change(slug){
- if(![iv,v,vi].includes(slug))return;
+ if(!HSBooks.validSlugs.includes(slug))return;
  if(typeof beginPending!=="undefined"&&beginPending){
   toast("Aguarde o preparo da sessao atual");
   const p=document.getElementById("hsBookSwitch");if(p)p.value=state.activeBookSlug;

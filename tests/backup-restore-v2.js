@@ -6,7 +6,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const ctx={window:{}};vm.runInNewContext(read("scripts/book-state.js"),ctx);
+const ctx={window:{}};vm.runInNewContext(read("scripts/book-registry.js")+read("scripts/book-state.js"),ctx);
 const HS=ctx.window.HSBooks;
 const state=HS.migrate({activeBookSlug:HS.V,books:{
  [HS.V]:{done:{"1":{minutes:25,notes:"KEEP ORIGINAL"}}},
