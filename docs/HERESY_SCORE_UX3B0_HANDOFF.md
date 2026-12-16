@@ -1,0 +1,22 @@
+# Heresy Score — UX3B0 handoff final
+Data: 2026-12-16
+Branch: ux3b0/book-compatibility
+Base UX3A: c237bc65e5f625c447d73848a8e29e1c8b3c565f
+Código validado: 3ecf5a473601b241d74c471d0ef27ea716cfff55
+Referência M02B2 somente leitura: 0b770eb09b7a3a16de2e767eca7cfae08b2f6ec4.
+Status: checkpoint técnico de compatibilidade isolada; integração real não autorizada.
+
+## Contrato e implementação
+adapter.js aceita estado v4 e HSBookRegistry via registry.list(), series(), playlistKey(); usa slug como id, order, título, autor, nome da série e units.length como totalUnits. Preserva index, id, kind, chapterNumber, label, seriesId, universeId, themeId, volumeLabel e chave slug:índice em details. Snapshot visual v1 mantém progresso inteiro, completedUnits, currentUnit, activeId, lastCompletedId e capabilities. Estado selecionado não equivale necessariamente a sessão ativa. Progresso deriva de registros válidos, não do status histórico; conclusões históricas sem logs exigem política explícita antes da integração. Espelhos legados ignorados na projeção; motor deve fornecer estado consolidado. Sync permanece unverified.
+VI: 25 unidades, 23 capítulos numerados; Prelude índice 1, Aftermath 25. Nenhuma renumeração ou alteração de playlists.
+Arquivo: projeção por livro, autorização conservadora pelo prefixo contínuo concluído, exclui pendingReopens. Permissões negadas por padrão, arte com autorização independente; não envia nomes bloqueados, registros completos, notas ou credenciais. Motor real deve fornecer projeção já autorizada; regra conservadora requer aprovação conjunta e não substitui proteção na origem.
+UI: mantém três temas/modos, prioriza coleção ativa, singular/plural, fallback de capas, recorte Caliban, fundo genérico, resolução de registros por livro e bloqueio de ações de demo start/continue/reset após injeção. Nenhum comando real conectado.
+
+## Evidências
+Node: processo 8480 exit 0; 11/11 compatibility.test.js e m02b2.test.js aprovado. O segundo executa scripts reais book-registry.js e book-state.js via git show do commit fixado em VM isolada, com estado sintético: comparação de 67 unidades (17/25/25), identificadores, tipos, números e rótulos; chaves de playlist conferidas; conclusão, sessão pausada, progresso, lacunas, personagens/lugares bloqueados, permissão negada e ausência de mutação.
+Browser Edge/Playwright: processo 10852 exit 0, 9.01s, 320/390/430/1440 px, 3 temas x 3 modos em cada largura, 7 cards demo, overflow horizontal não detectado, troca de tema mantém snapshot, coleção ativa primeiro, injeção de catálogo sintético sem capa, descarte de registro bloqueado, tentativa de início fictício não substitui snapshot; zero pageerror, HTTP >=400 e requisições externas observadas. Script local validate_browser.py refeito com seletores data-*; tentativas anteriores falharam por caixa alta CSS e mojibake em texto português, não consideradas aprovação. Script será mantido no repositório para reprodução.
+## Limites
+Não é teste integral do aplicativo, Android físico, WCAG, auditoria XSS ou verificação de dados reais. Testes Node e browser complementares: browser injeta snapshot sintético diretamente, não executa pipeline completo do adaptador. Não há teste de Spotify, sincronização, leitura real, concorrência, migração ou histórico real. Ainda falta contrato de comandos, revisão de autorização narrativa do motor e mapeamento completo de artes (allowlist atual limitada), política para status histórico sem logs, identidade de coleção por ID na UI e tradução de themeId para tema visual. Aprovação artística não presumida. M02B2 mantém particularidades editoriais específicas e não é publicação.
+## Plano condicionado à autorização do Hub
+Revisar conjuntamente política de progresso histórico, permissões e identidade; depois conectar projeção somente leitura ao controlador existente; validar regressões de leitura, Dramatis Personae, Universo, histórico, backups e Spotify sem duplicar sistemas. Comandos de seleção/start/resume/finish devem usar controladores existentes com guardas e confirmações; ações de navegação mapeadas a setView(personae/archive/logs); troca de livro por fluxo existente HSBooks.switchBook e instalação editorial. Não executar comandos diretamente a partir de metadados. Somente depois validar Android, cache, offline, rollback e publicação em gate próprio.
+Nenhuma alteração em main, M02, Supabase, Spotify ou registros reais; sem merge/deploy. UX3B1 não iniciado.
