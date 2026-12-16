@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="archivum"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Heresy Score — UX1</title><style>
+<html lang="pt-BR" data-theme="archivum"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Heresy Score — UX1</title><link rel="icon" href="../../assets/ui/icons/app-icon-192.png"><style>
 *{box-sizing:border-box}html{--bg:#15181c;--surface:#20252b;--raised:#292e35;--ink:#f0f1f2;--muted:#b3bdc7;--accent:#a9d1e5;--edge:#49515b;--on:#101820;--title:Georgia,serif;--radius:5px;--texture:transparent;--ornament:0px;--shelf:#404850}
 html[data-theme=archivum]{--bg:#0d1510;--surface:#17231a;--raised:#202e22;--ink:#e9e9d9;--muted:#b4c1aa;--accent:#b6d297;--edge:#425a40;--on:#101b0d;--radius:0px;--texture:#203b211f;--shelf:#354531}
 html[data-theme=gothic]{--bg:#191410;--surface:#2a2119;--raised:#36291e;--ink:#f0e4ce;--muted:#c6b49a;--accent:#e0b77c;--edge:#795b3b;--on:#25170c;--radius:2px;--texture:#b58b4720;--ornament:3px;--shelf:#664529}
@@ -24,6 +24,18 @@ html[data-theme=neutral] .hero{background:var(--surface)}html[data-theme=neutral
 .archive-credit{font-size:12px;color:var(--muted);margin-top:9px}
 @media(max-width:700px){.sigil{width:40px;height:40px}.highlight .symbol{width:62px;height:70px}.highlight{min-height:90px}.hero:after{width:95px;height:95px}}
 @media(prefers-reduced-motion:reduce){.ambient{display:none}}
+/* UX1.2 — finish original assets without altering source files */
+.sigil img,.cover-emblem{filter:grayscale(1) sepia(1) saturate(.65) hue-rotate(35deg) brightness(1.45)}
+html[data-theme=gothic] .sigil img,html[data-theme=gothic] .cover-emblem{filter:grayscale(1) sepia(1) saturate(1.2) brightness(1.55)}
+.cover-emblem{mix-blend-mode:screen}
+html[data-theme=archivum] .hero{background-image:linear-gradient(90deg,var(--surface) 15%,color-mix(in srgb,var(--surface) 86%,transparent) 70%),url('../../assets/visuals/caliban-first-archive.webp');}
+html[data-theme=gothic] .hero{box-shadow:inset 0 0 38px #110c08aa,0 6px 20px #0004}
+html[data-theme=gothic] .hero:before{background:linear-gradient(135deg,#ad8751 0 2px,transparent 2px) top left/22px 22px no-repeat,linear-gradient(225deg,#ad8751 0 2px,transparent 2px) top right/22px 22px no-repeat}
+.cover{box-shadow:inset 4px 0 0 #0006,inset 7px 0 0 #ffffff18,4px 7px 12px #0005}
+.books.shelf{column-gap:10px}.books.shelf .book .info:before{left:-6px;right:-6px;height:10px}
+@media(min-width:1300px){.books{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:701px){.hero .actions{grid-column:1/-1}}
+@media(max-width:700px){.hero .actions button:first-child{flex-basis:100%}.hero .actions button:last-child{flex-basis:100%}.hero h1{font-size:clamp(22px,6vw,30px)}}
 </style></head><body><a class="skip" href="#main">Ir para conteúdo</a><div class="shell"><header class="mast"><div class="brand"><span class="sigil" aria-hidden="true" id="logo"></span><div><strong>Heresy Score</strong><small id="collectionName">Horus Heresy · Biblioteca</small></div></div><select class="theme" id="theme" aria-label="Tema"><option value="archivum">Archivum</option><option value="gothic">Gótico</option><option value="neutral">Neutro</option></select></header><p class="demo">UX1 · Demonstração local · sem conexão com serviços</p><main id="main" tabindex="-1"></main></div><nav class="nav" aria-label="Navegação principal" id="nav"></nav><dialog id="modal" aria-labelledby="modalTitle"></dialog><script>
 'use strict';
 const icons={home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',library:'<path d="M3 4h5v16H3zM10 4h5v16h-5zM17 5l4-1 3 15-4 1z"/>',archive:'<path d="M3 5h18v4H3zM5 9v12h14V9M9 13h6"/>',history:'<path d="M3 12a9 9 0 1 0 2-6M3 3v5h5M12 7v6l4 2"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',music:'<path d="M9 18V5l12-3v13M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/>',people:'<circle cx="10" cy="7" r="4"/><path d="M2 21v-3a8 8 0 0 1 16 0v3M19 4a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-3-5"/>',world:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',mark:'<path d="M12 3 16 8 12 21 8 8zM7 8 2 5l2 7 4 2M17 8l5-3-2 7-4 2"/>'};
@@ -41,7 +53,7 @@ function applyTheme(){document.documentElement.dataset.theme=prefs.theme;theme.v
 theme.onchange=()=>{prefs.theme=theme.value;persist();applyTheme();if(page==='settings')render()};
 const data=()=>scenario==='empty'?[]:scenario==='reading'?[...books,{...fictional,status:'reading',progress:40,units:10}]:[...books,fictional];
 const active=()=>scenario==='reading'?data().find(b=>b.status==='reading'):scenario==='empty'?null:books[5];
-const cover=b=>'<div class="cover" aria-hidden="true" style="--c1:'+b.colors[0]+';--c2:'+b.colors[1]+'"><span class="series">'+(b.id==='demo'?'DEMO':'HORUS HERESY · '+roman[b.order])+'</span>'+(b.id==='demo'?icon('world'):'<img class="cover-emblem" src="../../assets/ui/symbols/'+(b.id==='vi'?'aquila':b.id==='v'?'skull-bw-1':b.id==='iv'?'navigator':'administratum')+'.png" alt="">')+'<span class="covername">'+b.title+'</span><span class="author">'+b.author+'</span></div>';
+const cover=b=>'<div class="cover" aria-hidden="true" style="--c1:'+b.colors[0]+';--c2:'+b.colors[1]+'"><span class="series">'+(b.id==='demo'?'DEMO':'HORUS HERESY · '+roman[b.order])+'</span>'+(b.id==='demo'?icon('world'):'<img class="cover-emblem" src="../../assets/ui/symbols/'+(b.id==='vi'?'aquila':b.id==='v'?'skull-bw-1':b.id==='iv'?'navigator':b.id==='iii'?'mechanicus':b.id==='ii'?'skull-bw-2':'administratum')+'.png" alt="">')+'<span class="covername">'+b.title+'</span><span class="author">'+b.author+'</span></div>';
 const tile=(name,k)=>{const pos={Zahariel:'0% 0%',Nemiel:'100% 0%',Caliban:'0% 100%'}[name];return pos?'<span aria-hidden="true" class="symbol atlas" style="--tile:'+pos+'"></span>':'<span class="symbol">'+icon(k)+'</span>'};
 const progress=b=>'<div class="progressline"><span>'+status[b.status]+'</span><strong>'+b.progress+'%</strong></div><div class="progress" role="progressbar" aria-label="Progresso de '+b.title+'" aria-valuenow="'+b.progress+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+b.progress+'%"></span></div>';
 const navs=[['home','Início'],['library','Biblioteca'],['archive','Arquivo'],['history','Histórico'],['settings','Ajustes']];
