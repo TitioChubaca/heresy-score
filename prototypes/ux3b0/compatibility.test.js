@@ -4,7 +4,7 @@ require('../ux3a/contract.js');require('./adapter.js');
 const A=globalThis.HSBookCompatibility,V='fulgrim',VI='descent-of-angels',IV='flight-of-the-eisenstein';
 let n=0;function test(name,fn){fn();n++;console.log('PASS '+name)}
 const state=()=>({schemaVersion:4,activeBookSlug:VI,books:{[IV]:{done:{}},[V]:{done:{}},[VI]:{done:{}}},done:{25:{notes:'PRIVATE'}},spotify:{refreshToken:'SECRET'},cloud:{token:'SECRET'}});
-const project=(s,extra={})=>A.project({state:s,...extra});
+const project=(s,extra={})=>A.project({state:s,capabilitiesByBook:{[VI]:{archive:true}},...extra});
 test('real slugs and unit labels',()=>{let p=project(state());assert.equal(p.snapshot.books.length,3);assert.equal(p.details[VI].units[0].label,'Prelude');assert.equal(p.details[VI].units[1].label,'Capítulo 1');assert.equal(p.details[VI].units[23].label,'Capítulo 23');assert.equal(p.details[VI].units[24].label,'Aftermath')});
 test('legacy mirror ignored and no private fields',()=>{let p=project(state());assert.equal(p.details[VI].clearance,0);assert(!JSON.stringify(p).includes('SECRET'));assert(!JSON.stringify(p).includes('PRIVATE'))});
 test('gaps do not unlock narrative or images',()=>{let s=state();s.books[VI].done={1:{},2:{},4:{},26:{},3:false};let p=project(s,{archiveByBook:{[VI]:[{id:'known',name:'Known',kind:'people',unlock:2,tile:'zahariel',artUnlock:4},{id:'blocked',name:'BLOCKED',kind:'world',unlock:4},{id:'invalid',name:'INVALID',kind:'people'}]}});assert.equal(p.details[VI].clearance,2);assert.equal(p.snapshot.books[2].progress,12);assert.equal(p.snapshot.books[2].archive.length,1);assert.equal(p.snapshot.books[2].archive[0].tile,null);assert(!JSON.stringify(p).includes('BLOCKED'))});
