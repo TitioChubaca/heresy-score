@@ -25,20 +25,20 @@ function project({state,catalog=defaults,archiveByBook={},capabilitiesByBook={}}
  const books=catalog.map(m=>{
   if(!m||!safeId(m.slug)||seen.has(m.slug)||!Number.isInteger(m.number)||m.number<1)throw Error('Invalid catalog identity');
   seen.add(m.slug);const us=units(m),b=own(state.books,m.slug)?state.books[m.slug]:{},done=record(b?.done)?b.done:{};
-  const complete=us.filter(u=>own(done,String(u.index))&&record(done[u.index]));
+  const complete=us.filter(u=>own(done,String(u.index))&&record(done[u.index])&&!own(b?.pendingReopens,u.index));
   const completed=new Set(complete.map(u=>u.index));let clearance=0;
   while(completed.has(clearance+1))clearance++;
   const session=record(b?.active)&&Number.isInteger(b.active.chapter)&&us.some(u=>u.index===b.active.chapter)&&!completed.has(b.active.chapter)?b.active:null;
   const next=session?us.find(u=>u.index===session.chapter):us.find(u=>!completed.has(u.index));
   const status=complete.length===us.length?'done':complete.length||session?'reading':'new';
   const source=own(archiveByBook,m.slug)&&Array.isArray(archiveByBook[m.slug])?archiveByBook[m.slug]:[];
-  const archive=source.filter(e=>e&&safeId(e.id)&&typeof e.name==='string'&&['people','world'].includes(e.kind)&&Number.isInteger(e.unlock)&&e.unlock>=1&&e.unlock<=clearance).map(e=>({id:e.id,name:e.name,kind:e.kind,caption:'Registro desbloqueado',unlocked:true}));
+  const archive=source.filter(e=>e&&safeId(e.id)&&typeof e.name==='string'&&['people','world'].includes(e.kind)&&Number.isInteger(e.unlock)&&e.unlock>=1&&e.unlock<=clearance).map(e=>({id:e.id,name:e.name,kind:e.kind,caption:'Registro desbloqueado',unlocked:true,...(e.artUnlock!==undefined&&Number.isInteger(e.artUnlock)&&e.artUnlock>=1&&e.artUnlock<=clearance&&['zahariel','nemiel','caliban'].includes(e.tile)?{tile:e.tile}:{})}));
   const caps=own(capabilitiesByBook,m.slug)?capabilitiesByBook[m.slug]:{};
   details[m.slug]=Object.freeze({units:Object.freeze(us.map(u=>Object.freeze({...u,completed:completed.has(u.index)}))),clearance,activeUnit:session?.chapter??null,nextUnit:next?.index??null});
-  return {id:m.slug,title:m.title,author:m.author||'',series:m.series||'Horus Heresy',order:m.number,status,progress:Math.floor(100*complete.length/us.length),totalUnits:us.length,completedUnits:complete.length,currentUnit:status==='reading'?next?.label||'':'',updatedAt:Math.max(0,...complete.map(u=>{const t=Date.parse(done[u.index].finishedAt||'');return Number.isFinite(t)?Math.max(0,t):0})),capabilities:{reading:caps?.reading===true,music:caps?.music===true,history:caps?.history===true,archive:caps?.archive===true},archive,imperialNumeral:false};
+  return {id:m.slug,title:m.title,author:m.author||'',series:m.series||'Horus Heresy',order:m.number,status,progress:Math.floor(100*complete.length/us.length),totalUnits:us.length,completedUnits:complete.length,currentUnit:status==='reading'?next?.label||'':'',updatedAt:Math.max(0,...complete.map(u=>{const t=Date.parse(done[u.index].finishedAt||'');return Number.isFinite(t)?Math.max(0,t):0})),capabilities:{reading:caps?.reading===true,music:caps?.music===true,history:caps?.history===true,archive:caps?.archive===true},archive,imperialNumeral:false,artApproved:m.artApproved===true,art:m.art};
  });
  const selected=books.find(b=>b.id===state.activeBookSlug&&b.status==='reading');
- const active=selected||books.find(b=>details[b.id].activeUnit!==null)||books.filter(b=>b.status==='reading').sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+ const active=books.find(b=>details[b.id].activeUnit!==null)||selected||books.filter(b=>b.status==='reading').sort((a,b)=>b.updatedAt-a.updatedAt)[0];
  const snapshot=root.HSInterface.normalize({version:1,collectionLabel:'Heresy Score · Biblioteca',sync:'unverified',books,activeId:active?.id});
  return Object.freeze({snapshot,details:Object.freeze(details)});
 }
