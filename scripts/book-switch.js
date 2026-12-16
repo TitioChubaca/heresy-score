@@ -184,10 +184,10 @@ function change(slug){
   d.spotify.playlistId="";
   d.spotify.playlistUrl="";
   d.view="reading";});
-  installData(slug);render();applyView("reading");
+  afterSaved(()=>{installData(slug);render();applyView("reading");
   // Reapply any personal-only portraits that were imported before this book had a roster.
   window.dispatchEvent(new Event("hs-book-changed"));
-  toast(slug===iv?"Eisenstein archive loaded":slug===v?"Fulgrim archive loaded":"Descent of Angels selected · spoiler-safe preparation");
+  toast(slug===iv?"Eisenstein archive loaded":slug===v?"Fulgrim archive loaded":"Descent of Angels selected · spoiler-safe preparation");});
  }catch(e){toast(e.message);const p=document.getElementById("hsBookSwitch");if(p)p.value=state.activeBookSlug}
 }
 const nav=document.querySelector('[data-view-panel="books"]');

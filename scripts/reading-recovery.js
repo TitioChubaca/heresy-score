@@ -106,7 +106,7 @@ reopenDialog.accept.onclick=()=>{
  // Cloud row, if any, is not deleted; restoring an old pull cannot silently
  // re-complete a deliberately reopened chapter (see cloudPullLogs guard).
  if(feedback.open)feedback.close();
- render();applyView("reading");
+ afterSaved(()=>{render();applyView("reading")});
  toast("Leitura reaberta e pausada. Toque em Retomar trilha no ponto.");
 };
 

@@ -76,7 +76,7 @@ const document={
 const ctx={window:{},document,state,HSBooks:{
  unitLabel:(book,n)=>"Capítulo "+(n-1)
 },render(){rendered++},renderLogs(){},openLog(n){target=n;feedback.open=true},
- setView(n){view=n},applyView(n){view=n},tryReading(fn){if(fail)return false;fn(state);ctx.save();return true},toast(){},elapsed(){return state.active?.elapsedMs||0},
+ setView(n){view=n},applyView(n){view=n},afterSaved(fn){fn()},tryReading(fn){if(fail)return false;fn(state);ctx.save();return true},toast(){},elapsed(){return state.active?.elapsedMs||0},
  save(){
   saved++;
   state.books[slug].done=structuredClone(state.done);

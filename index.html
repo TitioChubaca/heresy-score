@@ -102,6 +102,9 @@ else if(state.activeBookSlug===HSBooks.IV){state.done[2].length=state.done[2].le
 let tick=null,target=null,prompt=null,playerPoll=null;
 const $=x=>document.getElementById(x);function save(){HSPersistence.save(localStorage,KEY,state,HSBooks)}function status(c){if(state.done[c.number])return"done";let prev=c.number===1||!!state.done[c.number-1];if(SCORES[c.number]&&prev)return"ready";if(SCORES[c.number])return"staged";return"locked"}function fmt(ms){let s=Math.floor(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}function commitReading(mutate){return HSPersistence.transact(localStorage,KEY,state,HSBooks,mutate)}
 function tryReading(mutate){try{commitReading(mutate);return true}catch(e){toast("Falha ao salvar leitura: "+e.message);return false}}
+function stateScope(kind){return HSPersistence.capture(state,kind)}
+function scopeCurrent(token){return HSPersistence.current(state,token)}
+function afterSaved(fn){try{fn()}catch(e){console.error("Saved locally; display refresh failed",e);toast("Dados salvos. Reabra a tela para atualizar.")}}
 function elapsed(){if(!state.active)return 0;let base=state.active.elapsedMs||0;if(state.active.paused)return base;return base+(Date.now()-(state.active.resumedAt||state.active.startedAt||Date.now()))}function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1000)}
 function maxClearance(){let done=Object.keys(state.done||{}).map(Number).filter(Boolean);return Math.max(0,...done)}
 function label(v,map){return map[v]||"—"}
@@ -133,21 +136,25 @@ function render(){let box=$("chapters");box.innerHTML="";let clearance=maxCleara
    st==="staged"?"staged":"sealed";
  a.className="chapter "+st;a.innerHTML='<span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span><div class="row"><div class="chname">'+c.title+'</div><div class="tag '+st+'">'+cardTag+'</div></div><div class="details">'+(targetClock?'<span>'+(calibrated?'alvo calibrado':'estimativa')+' <strong>≈ '+targetClock+'</strong></span>':"")+(c.startCue?'<span>entry <strong>'+c.startCue+'</strong></span>':"")+(d?'<span>logged <strong>'+d.minutes+' min</strong></span>':"")+'</div><div class="actions"></div>';let ac=a.querySelector(".actions"),b=document.createElement("button");b.className="btn "+(st==="ready"?"primary":"");if(st==="ready"){b.textContent="Begin Chapter";b.onclick=()=>begin(c)}else if(st==="done"){b.textContent="Open Log";b.onclick=()=>openLog(c.number)}else if(st==="staged"){b.textContent="Score Staged";b.disabled=true}else{b.textContent="Score Sealed";b.disabled=true}ac.appendChild(b);box.appendChild(a)});let n=Object.keys(state.done).length;$("progress").style.width=n/20*100+"%";$("progressText").textContent=n+" / 20 logged";let v=Object.values(state.done).map(x=>x.minutes).filter(Boolean);if(v.length)$("paceText").textContent="avg "+Math.round(v.reduce((a,b)=>a+b,0)/v.length)+" min";$("playlistUrl").value=state.playlistUrl||PLAYLIST;if($("bookArchiveProgress"))$("bookArchiveProgress").textContent=n+" / 20 chapters logged";renderDirective();renderDebrief();renderRoster();renderArchive();renderLogs();renderSpotify();renderCloud();renderNow();if($("playbackDatum"))$("playbackDatum").textContent=spotifyConnected()?"Spotify linked":"manual fallback";if($("archiveDatum"))$("archiveDatum").textContent=state.cloud.enabled?"cloud mirrored":"local-first";$("chapterArchiveToggle").textContent=state.showAllChapters?"Show Reading Window":"Show Full Chapter Archive";applyView(state.view||"reading");save()}
 function applyView(name){let valid=["reading","books","personae","archive","logs","settings"];if(!valid.includes(name))name="reading";document.querySelectorAll("[data-view-panel]").forEach(x=>x.classList.toggle("active",x.dataset.viewPanel===name));document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x.dataset.view===name));state.view=name}
-function setView(name){applyView(name);save();$("navMenu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
+function setView(name){const valid=["reading","books","personae","archive","logs","settings"];if(!valid.includes(name))name="reading";if(!tryReading(d=>{d.view=name}))return;applyView(name);$("navMenu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
 async function sha256Hex(s){let b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function cloudConfigured(){return !!(state.cloud&&state.cloud.url&&state.cloud.anonKey)}
 function cleanCloudUrl(u){return (u||"").trim().replace(/\/$/,"")}
 async function cloudRequest(path,opt={}){if(!cloudConfigured())throw new Error("Cloud archive not configured");let headers={apikey:state.cloud.anonKey,"x-sync-token":state.cloud.token,...(opt.headers||{})};if(!String(state.cloud.anonKey).startsWith("sb_publishable_"))headers.Authorization="Bearer "+state.cloud.anonKey;if(opt.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";let r=await fetch(cleanCloudUrl(state.cloud.url)+"/rest/v1/"+path,{...opt,headers});let t=await r.text(),j=t?(()=>{try{return JSON.parse(t)}catch{return t}})():null;if(!r.ok)throw new Error((j&&j.message)||("Cloud "+r.status));return j}
+const cloudPushSequence=new Map();let cloudPullSequence=0;
 async function cloudPushChapter(chapter,loud=false){
  const slug=state.activeBookSlug||HSBooks.IV,token=state.cloud.token;
  const record=state.done&&state.done[chapter];
  if(!record){if(loud)toast("no log for chapter");return false}
  if(!cloudConfigured()||!state.cloud.enabled){if(loud)toast("cloud not connected");return false}
+ const bookScope=stateScope("book"),cloudScope=stateScope("cloud");
+ const key=slug+":"+chapter,attempt=(cloudPushSequence.get(key)||0)+1;cloudPushSequence.set(key,attempt);
  const snapshot=JSON.parse(JSON.stringify(record));
  const stable=x=>JSON.stringify({...x,cloudSynced:undefined,cloudSyncedAt:undefined});
+ const matches=()=>cloudPushSequence.get(key)===attempt&&scopeCurrent(bookScope)&&scopeCurrent(cloudScope)&&state.activeBookSlug===slug&&state.cloud.token===token&&!!state.done[chapter]&&stable(state.done[chapter])===stable(snapshot);
  try{
   const owner=await sha256Hex(token);
-  if(state.activeBookSlug!==slug||state.cloud.token!==token||state.done[chapter]!==record)return false;
+  if(!matches())return false;
   const row={owner_hash:owner,book_slug:slug,chapter,minutes:snapshot.minutes??null,
    length:snapshot.length||null,intensity:snapshot.intensity||null,opening:snapshot.opening||null,
    peak:snapshot.peak||null,notes:snapshot.notes||"",started_at:snapshot.startedAt||null,
@@ -155,13 +162,12 @@ async function cloudPushChapter(chapter,loud=false){
   await cloudRequest("reading_logs?on_conflict=owner_hash,book_slug,chapter",
    {method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
   // A response from an old book or changed log must not mutate the new book's state.
-  if(state.activeBookSlug!==slug||state.cloud.token!==token||state.done[chapter]!==record||stable(record)!==stable(snapshot))return false;
-  record.cloudSynced=true;record.cloudSyncedAt=new Date().toISOString();
-  state.cloud.lastSync=record.cloudSyncedAt;state.cloud.lastError="";
-  save();renderCloud();if(loud)toast("field log synced");return true;
+  if(!matches())return false;
+  if(!tryReading(d=>{const r=d.done[chapter];r.cloudSynced=true;r.cloudSyncedAt=new Date().toISOString();d.cloud.lastSync=r.cloudSyncedAt;d.cloud.lastError=""}))return false;
+  afterSaved(()=>{renderCloud();if(loud)toast("field log synced")});return true;
  }catch(e){
-  if(state.activeBookSlug===slug&&state.cloud.token===token&&state.done[chapter]===record){
-   record.cloudSynced=false;state.cloud.lastError=e.message;save();renderCloud();
+  if(matches()){
+   if(tryReading(d=>{d.done[chapter].cloudSynced=false;d.cloud.lastError=e.message}))afterSaved(renderCloud);
    if(loud)toast("cloud: "+e.message);
   }
   return false;
@@ -170,13 +176,14 @@ async function cloudPushChapter(chapter,loud=false){
 async function cloudSyncAll(loud=false){
  if(!cloudConfigured()||!state.cloud.enabled)return;
  const slug=state.activeBookSlug||HSBooks.IV;
+ const bookScope=stateScope("book"),cloudScope=stateScope("cloud");
  const nums=Object.keys(state.done||{}).map(Number).filter(Boolean).sort((a,b)=>a-b);
  let ok=true;
  for(const n of nums){
-  if(state.activeBookSlug!==slug){ok=false;break}
+  if(!scopeCurrent(bookScope)||!scopeCurrent(cloudScope)||state.activeBookSlug!==slug){ok=false;break}
   const result=await cloudPushChapter(n,false);
   ok=result&&ok;
-  if(state.activeBookSlug!==slug){ok=false;break}
+  if(!scopeCurrent(bookScope)||!scopeCurrent(cloudScope)||state.activeBookSlug!==slug){ok=false;break}
  }
  if(loud)toast(ok?"all logs synced":"cloud sync incomplete");
  if(state.activeBookSlug===slug)render();
@@ -184,15 +191,18 @@ async function cloudSyncAll(loud=false){
 async function cloudPullLogs(loud=true){
  if(!cloudConfigured()||!state.cloud.enabled){if(loud)toast("cloud not connected");return false}
  const slug=state.activeBookSlug||HSBooks.IV,token=state.cloud.token;
+ const bookScope=stateScope("book"),cloudScope=stateScope("cloud");
+ const attempt=++cloudPullSequence;
+ const matches=()=>attempt===cloudPullSequence&&scopeCurrent(bookScope)&&scopeCurrent(cloudScope)&&state.activeBookSlug===slug&&state.cloud.token===token;
  try{
   const owner=await sha256Hex(token);
-  if(state.activeBookSlug!==slug||state.cloud.token!==token)return false;
+  if(!matches())return false;
   const rows=await cloudRequest("reading_logs?owner_hash=eq."+encodeURIComponent(owner)+
    "&book_slug=eq."+encodeURIComponent(slug)+"&select=*&order=chapter.asc");
-  if(state.activeBookSlug!==slug||state.cloud.token!==token)return false;
+  if(!matches())return false;
   commitReading(d=>{
   for(const r of (rows||[])){
-   if(r.book_slug!==slug||!Number.isInteger(r.chapter)||r.chapter<1)continue;
+   if(r.book_slug!==slug||!Number.isInteger(r.chapter)||r.chapter<1||r.chapter>(d.books[slug]?.chapterCount||0)||d.active?.chapter===r.chapter)continue;
    // Reopened books must not silently resurrect an archived cloud completion.
    if(state.books?.[slug]?.pendingReopens?.[r.chapter]&&!state.done?.[r.chapter])continue;
    const local=state.done[r.chapter]||{},payload=r.payload&&typeof r.payload==="object"?r.payload:{};
@@ -200,18 +210,24 @@ async function cloudPullLogs(loud=true){
     minutes:local.minutes??r.minutes,length:local.length??r.length,
     intensity:local.intensity??r.intensity,opening:local.opening??r.opening,
     peak:local.peak??r.peak,notes:local.notes??r.notes,
-    cloudSynced:true,cloudSyncedAt:r.updated_at};
+    cloudSynced:state.done[r.chapter]?local.cloudSynced===true:true,cloudSyncedAt:local.cloudSyncedAt??r.updated_at};
   }
   d.cloud.lastSync=new Date().toISOString();d.cloud.lastError="";
-  });render();if(loud)toast("cloud logs pulled");return true;
+  });afterSaved(()=>{render();if(loud)toast("cloud logs pulled")});return true;
  }catch(e){
-  if(state.activeBookSlug===slug&&state.cloud.token===token){
+  if(matches()){
    tryReading(d=>{d.cloud.lastError=e.message});renderCloud();if(loud)toast("cloud: "+e.message)
   }
   return false;
  }
 }
-async function cloudConnect(){state.cloud.url=cleanCloudUrl($("supabaseUrl").value)||DEFAULT_SUPABASE_URL;state.cloud.anonKey=$("supabaseKey").value.trim()||DEFAULT_SUPABASE_KEY;state.cloud.userDisabled=false;state.cloud.enabled=!!(state.cloud.url&&state.cloud.anonKey);save();if(!state.cloud.enabled){toast("cloud credentials missing");renderCloud();return}try{await cloudRequest("reading_logs?select=chapter&limit=1");state.cloud.lastError="";save();await cloudSyncAll(false);await cloudPullLogs(false);toast("cloud archive linked")}catch(e){state.cloud.enabled=false;state.cloud.lastError=e.message;save();renderCloud();toast("cloud: "+e.message)}}
+async function cloudConnect(){
+ if(!tryReading(d=>{d.cloud.url=cleanCloudUrl($("supabaseUrl").value)||DEFAULT_SUPABASE_URL;d.cloud.anonKey=$("supabaseKey").value.trim()||DEFAULT_SUPABASE_KEY;d.cloud.userDisabled=false;d.cloud.enabled=!!(d.cloud.url&&d.cloud.anonKey)}))return;
+ if(!state.cloud.enabled){toast("cloud credentials missing");renderCloud();return}
+ const scope=stateScope("cloud"),book=stateScope("book");const valid=()=>scopeCurrent(scope)&&scopeCurrent(book);
+ try{await cloudRequest("reading_logs?select=chapter&limit=1");if(!valid())return;if(!tryReading(d=>{d.cloud.lastError=""}))return;await cloudSyncAll(false);if(!valid())return;await cloudPullLogs(false);if(valid())toast("cloud archive linked")}
+ catch(e){if(valid()&&tryReading(d=>{d.cloud.enabled=false;d.cloud.lastError=e.message})){afterSaved(renderCloud);toast("cloud: "+e.message)}}
+}
 function renderCloud(){let configured=cloudConfigured(),on=configured&&state.cloud.enabled,el=$("cloudState");if(!el)return;el.classList.toggle("on",on&&!state.cloud.lastError);el.classList.toggle("error",!!state.cloud.lastError);$("cloudStateText").textContent=state.cloud.lastError?"cloud error // "+state.cloud.lastError:on?"cloud archive linked":"cloud archive not configured";$("supabaseUrl").value=state.cloud.url||"";$("supabaseKey").value=state.cloud.anonKey||"";$("cloudPull").disabled=!on;$("cloudDisconnect").disabled=!configured;$("cloudMeta").textContent=state.cloud.lastSync?"last sync // "+new Date(state.cloud.lastSync).toLocaleString():"Local archive remains authoritative until cloud link is established.";$("archiveRecoveryCode").value=state.cloud.token||""}
 function debriefText(n){let d=state.done[n]||{};return["Heresy Score // "+(state.books?.[state.activeBookSlug]?.title||"The Flight of the Eisenstein"),HSBooks.unitLabel(state.activeBookSlug,n),"Time: "+(d.minutes||"?")+" min","Length: "+(d.length||"—"),"Intensity: "+(d.intensity||"—"),"Opening: "+(d.opening||"—"),"Peak: "+(d.peak||"—"),"Notes: "+(d.notes||"—"),"Track marks: "+((d.trackFeedback||[]).map(t=>(t.verdict==="mismatch"?"MISMATCH ":"FIT ")+(t.title||"track")+" — "+(t.artist||"")).join(" | ")||"—")].join("\n")}
 async function copyDebrief(n){let t=debriefText(n);try{await navigator.clipboard.writeText(t);toast("debrief copied")}catch(e){toast("copy unavailable")}}
@@ -300,7 +316,7 @@ async function spotifyDevices(){try{let d=await spotifyApi("/me/player/devices")
 async function spotifyResolveDevice(){let devices=await spotifyDevices();if(!devices.length){state.spotify.deviceActive=false;state.spotify.deviceId="";state.spotify.deviceName="";save();return null}let preferred=devices.find(d=>d.is_active)||devices.find(d=>d.id===state.spotify.deviceId)||devices.find(d=>String(d.type||"").toLowerCase()==="smartphone")||devices.find(d=>String(d.type||"").toLowerCase()==="computer")||devices[0];state.spotify.deviceId=preferred.id;state.spotify.deviceName=preferred.name||preferred.type||"Spotify device";state.spotify.deviceActive=!!preferred.is_active;save();return preferred}
 async function spotifyStartPlaylist(id){try{let d=await spotifyResolveDevice(),suffix=d?"?device_id="+encodeURIComponent(d.id):"";if(!d)return false;await spotifyApi("/me/player/play"+suffix,{method:"PUT",body:JSON.stringify({context_uri:"spotify:playlist:"+id,offset:{position:0},position_ms:0})});state.spotify.deviceActive=true;save();return true}catch(e){state.spotify.lastDeviceError=e.message||"Playback device unavailable";save();return false}}
 async function spotifyPlayback(){try{return await spotifyApi("/me/player")}catch(e){return null}}
-async function refreshPlayer(){if(!state.active||!spotifyConnected())return;const session=state.active,slug=state.activeBookSlug,startedAt=session.startedAt,chapter=session.chapter;let p=await spotifyPlayback();if(!p||!p.item||!state.active||state.activeBookSlug!==slug||state.active.startedAt!==startedAt||state.active.chapter!==chapter)return;const expectedPlaylist=state.spotify.playlists?.[(state.activeBookSlug||HSBooks.IV)+":"+state.active.chapter]?.id;if(expectedPlaylist&&p.context?.uri&&p.context.uri!=="spotify:playlist:"+expectedPlaylist){$("playbackState").textContent="outra música no Spotify — retome a trilha do capítulo";return}let artist=(p.item.artists||[]).map(a=>a.name).join(", ")||"Heresy Score";$("trackTitle").textContent=p.item.name||"Spotify";$("trackArtist").textContent=artist;$("playbackState").textContent=p.is_playing?"playing":"paused";let next={uri:p.item.uri||"",title:p.item.name||"Spotify",artist};
+async function refreshPlayer(){if(!state.active||!spotifyConnected())return;const session=state.active,sessionScope=stateScope("session"),spotifyScope=stateScope("spotify"),slug=state.activeBookSlug,startedAt=session.startedAt,chapter=session.chapter;let p=await spotifyPlayback();if(!p||!p.item||!scopeCurrent(sessionScope)||!scopeCurrent(spotifyScope)||!state.active||state.activeBookSlug!==slug||state.active.startedAt!==startedAt||state.active.chapter!==chapter)return;const expectedPlaylist=state.spotify.playlists?.[(state.activeBookSlug||HSBooks.IV)+":"+state.active.chapter]?.id;if(expectedPlaylist&&p.context?.uri&&p.context.uri!=="spotify:playlist:"+expectedPlaylist){$("playbackState").textContent="outra música no Spotify — retome a trilha do capítulo";return}let artist=(p.item.artists||[]).map(a=>a.name).join(", ")||"Heresy Score";$("trackTitle").textContent=p.item.name||"Spotify";$("trackArtist").textContent=artist;$("playbackState").textContent=p.is_playing?"playing":"paused";let next={uri:p.item.uri||"",title:p.item.name||"Spotify",artist};
 if(!tryReading(d=>{if(Number.isFinite(p.progress_ms)&&expectedPlaylist&&
    p.context?.uri==="spotify:playlist:"+expectedPlaylist){
  d.active.lastSpotifyProgress={
@@ -393,12 +409,13 @@ function finish(){
  const suspended=b.pendingReopens?.[c];
  if(suspended){const old=suspended.record||{},fresh=d.done[c];for(const k of ["notes","length","intensity","opening","peak","feedbackIssues"]){if(fresh[k]===undefined||fresh[k]==="")if(old[k]!==undefined)fresh[k]=JSON.parse(JSON.stringify(old[k]))}delete b.pendingReopens[c];fresh.cloudSynced=false}
  d.active=null;
- }))return;target=c;openLog(c);render();
+ }))return;target=c;afterSaved(()=>{openLog(c);render()});
 }
-function openLog(c){target=c;let d=state.done[c]||{};$("fbChapter").textContent=HSBooks.unitLabel(state.activeBookSlug,c)+" // "+(d.minutes||"?")+" MIN";$("fbNotes").value=d.notes||"";document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[s.dataset.key]===b.dataset.value)));$("feedbackDialog").showModal()}
+let feedbackBookScope=null;
+function openLog(c){target=c;feedbackBookScope=stateScope("book");let d=state.done[c]||{};$("fbChapter").textContent=HSBooks.unitLabel(state.activeBookSlug,c)+" // "+(d.minutes||"?")+" MIN";$("fbNotes").value=d.notes||"";document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[s.dataset.key]===b.dataset.value)));$("feedbackDialog").showModal()}
 document.querySelectorAll(".seg").forEach(s=>s.onclick=e=>{let b=e.target.closest("button[data-value]");if(!b)return;s.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
-$("finishBtn").onclick=finish;$("trackFitBtn").onclick=()=>markCurrentTrack("fit");$("trackMismatchBtn").onclick=()=>markCurrentTrack("mismatch");$("pauseBtn").onclick=toggleSessionPause;$("nextTrackBtn").onclick=spotifyNext;$("prevTrackBtn").onclick=spotifyPrev;$("finalCueBtn").onclick=spotifyFinalCue;$("openSpotifyBtn").onclick=()=>{let u=state.spotify.playlistUrl||state.playlistUrl||PLAYLIST;window.open(u,"_blank")};$("cancelBtn").onclick=()=>{if(tryReading(d=>{d.active=null}))render()};$("closeFb").onclick=()=>$("feedbackDialog").close();$("savePlaylist").onclick=()=>{state.playlistUrl=$("playlistUrl").value.trim()||PLAYLIST;save();toast("link archived")};$("copyRedirect").onclick=async()=>{try{await navigator.clipboard.writeText(spotifyRedirectUri());toast("redirect URI copied")}catch(e){$("spotifyRedirect").select()}};$("spotifyConnect").onclick=spotifyLogin;$("spotifyDisconnect").onclick=()=>{state.spotify.accessToken="";state.spotify.refreshToken="";state.spotify.expiresAt=0;save();renderSpotify();toast("Spotify disconnected")};$("cloudConnect").onclick=cloudConnect;$("cloudPull").onclick=()=>cloudPullLogs(true);$("cloudDisconnect").onclick=()=>{state.cloud.enabled=false;state.cloud.userDisabled=true;state.cloud.lastError="";save();renderCloud();toast("cloud disconnected")};$("closePerson").onclick=()=>$("personDialog").close();$("saveFeedback").onclick=async(event,issues)=>{if(!target)return;if(!tryReading(s=>{let d=s.done[target]||{};if(Array.isArray(issues))d.feedbackIssues=issues;document.querySelectorAll(".seg").forEach(s=>{let o=s.querySelector(".on");if(o)d[s.dataset.key]=o.dataset.value});d.notes=$("fbNotes").value.trim();d.cloudSynced=false;s.done[target]=d}))return;$("feedbackDialog").close();render();if(state.cloud.enabled)await cloudPushChapter(target,false);toast(state.done[target].cloudSynced?"field log archived // cloud":"field log archived")};
-document.querySelectorAll("[data-archive-filter]").forEach(b=>b.onclick=()=>{state.archiveFilter=b.dataset.archiveFilter;save();renderArchive()});$("closeArchive").onclick=()=>$("archiveDialog").close();$("copyArchiveCode").onclick=async()=>{try{await navigator.clipboard.writeText(state.cloud.token||"");toast("archive recovery code copied")}catch(e){toast("copy unavailable")}};$("importArchiveCode").onclick=async()=>{let code=$("archiveImportCode").value.trim();if(code.length<12){toast("invalid recovery code");return}state.cloud.token=code;state.cloud.userDisabled=false;state.cloud.enabled=true;state.cloud.lastError="";save();renderCloud();await cloudPullLogs(true);$("archiveImportCode").value=""};$("chapterArchiveToggle").onclick=()=>{state.showAllChapters=!state.showAllChapters;save();render()};$("menuBtn").onclick=()=>{let m=$("navMenu"),open=!m.classList.contains("open");m.classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",String(open))};document.querySelectorAll(".navitem").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.addEventListener("click",e=>{if(!e.target.closest(".mast")){$("navMenu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false")}});
+$("finishBtn").onclick=finish;$("trackFitBtn").onclick=()=>markCurrentTrack("fit");$("trackMismatchBtn").onclick=()=>markCurrentTrack("mismatch");$("pauseBtn").onclick=toggleSessionPause;$("nextTrackBtn").onclick=spotifyNext;$("prevTrackBtn").onclick=spotifyPrev;$("finalCueBtn").onclick=spotifyFinalCue;$("openSpotifyBtn").onclick=()=>{let u=state.spotify.playlistUrl||state.playlistUrl||PLAYLIST;window.open(u,"_blank")};$("cancelBtn").onclick=()=>{if(tryReading(d=>{d.active=null}))render()};$("closeFb").onclick=()=>$("feedbackDialog").close();$("savePlaylist").onclick=()=>{if(!tryReading(d=>{d.playlistUrl=$("playlistUrl").value.trim()||PLAYLIST}))return;toast("link archived")};$("copyRedirect").onclick=async()=>{try{await navigator.clipboard.writeText(spotifyRedirectUri());toast("redirect URI copied")}catch(e){$("spotifyRedirect").select()}};$("spotifyConnect").onclick=spotifyLogin;$("spotifyDisconnect").onclick=()=>{if(!tryReading(d=>{d.spotify.accessToken="";d.spotify.refreshToken="";d.spotify.expiresAt=0}))return;renderSpotify();toast("Spotify disconnected")};$("cloudConnect").onclick=cloudConnect;$("cloudPull").onclick=()=>cloudPullLogs(true);$("cloudDisconnect").onclick=()=>{if(!tryReading(d=>{d.cloud.enabled=false;d.cloud.userDisabled=true;d.cloud.lastError=""}))return;renderCloud();toast("cloud disconnected")};$("closePerson").onclick=()=>$("personDialog").close();$("saveFeedback").onclick=async(event,issues)=>{if(!target||!scopeCurrent(feedbackBookScope)||!state.done[target])return;if(!tryReading(s=>{let d=s.done[target]||{};if(Array.isArray(issues))d.feedbackIssues=issues;document.querySelectorAll(".seg").forEach(s=>{let o=s.querySelector(".on");if(o)d[s.dataset.key]=o.dataset.value});d.notes=$("fbNotes").value.trim();d.cloudSynced=false;s.done[target]=d}))return;$("feedbackDialog").close();render();const logChapter=target,bookScope=stateScope("book");if(state.cloud.enabled)await cloudPushChapter(logChapter,false);if(!scopeCurrent(bookScope)||!state.done[logChapter])return;toast(state.done[logChapter].cloudSynced?"field log archived // cloud":"field log archived")};
+document.querySelectorAll("[data-archive-filter]").forEach(b=>b.onclick=()=>{if(tryReading(d=>{d.archiveFilter=b.dataset.archiveFilter}))renderArchive()});$("closeArchive").onclick=()=>$("archiveDialog").close();$("copyArchiveCode").onclick=async()=>{try{await navigator.clipboard.writeText(state.cloud.token||"");toast("archive recovery code copied")}catch(e){toast("copy unavailable")}};$("importArchiveCode").onclick=async()=>{let code=$("archiveImportCode").value.trim();if(code.length<12){toast("invalid recovery code");return}if(!tryReading(d=>{d.cloud.token=code;d.cloud.userDisabled=false;d.cloud.enabled=true;d.cloud.lastError=""}))return;renderCloud();await cloudPullLogs(true);$("archiveImportCode").value=""};$("chapterArchiveToggle").onclick=()=>{if(tryReading(d=>{d.showAllChapters=!d.showAllChapters}))render()};$("menuBtn").onclick=()=>{let m=$("navMenu"),open=!m.classList.contains("open");m.classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",String(open))};document.querySelectorAll(".navitem").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.addEventListener("click",e=>{if(!e.target.closest(".mast")){$("navMenu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false")}});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt=e;$("install").classList.add("show")});$("installBtn").onclick=async()=>{if(!prompt)return;prompt.prompt();await prompt.userChoice;prompt=null;$("install").classList.remove("show")};window.addEventListener("appinstalled",()=>toast("app installed"));
 window.addEventListener("load",async()=>{let stand=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;$("mode").textContent=stand?"APP SHELL":"WEB LINK";if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});$("spotifyRedirect").value=spotifyRedirectUri();await handleSpotifyCallback();render();if(spotifyConnected())detectSpotifyDevice();if(state.cloud.enabled){cloudSyncAll(false).then(()=>cloudPullLogs(false)).catch(()=>{})}});window.addEventListener("focus",()=>{if(spotifyConnected())detectSpotifyDevice()});if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!state.active&&!window.__hsReloadAfterSW){window.__hsReloadAfterSW=true;location.reload()}else if(state.active)toast("Atualização disponível; reinicie o app depois da leitura")});
 </script><script src="./patch-v0102.js"></script><script src="./scripts/private-art.js"></script><script src="./scripts/book-backup.js"></script><script src="./data/fulgrim-score.js"></script><script src="./data/fulgrim-future-scores.js"></script><script src="./data/descent-of-angels.js"></script><script src="./data/descent-of-angels-future-scores.js"></script><script src="./data/descent-next-scene-review.js"></script><script src="./data/descent-ch09-ch11-cinematic.js"></script><script src="./data/descent-rest-of-book-cinematic.js"></script><script src="./scripts/score-alignment-qa.js"></script><script src="./data/descent-source-anchored-v0191.js"></script><script src="./data/visual-registry.js"></script><script src="./data/fulgrim-ch09-bridge.js"></script><script src="./data/fulgrim-curated-art.js"></script><script src="./scripts/app-build.js"></script><script src="./scripts/book-switch.js"></script><script src="./scripts/spotify-resilient.js"></script><script src="./scripts/score-readiness.js"></script><script src="./scripts/editorial-score-engine.js"></script><script src="./scripts/spotify-runtime-fit.js"></script><script src="./scripts/spotify-bookvi-pilot.js"></script><script src="./scripts/fulgrim-archive-curated.js"></script><script src="./scripts/portrait-crop.js"></script><script src="./scripts/portrait-pack.js"></script><script src="./scripts/feedback-direction.js"></script><script src="./scripts/p2-diagnostics.js"></script><script src="./scripts/scene-transition-markers.js"></script><script src="./scripts/spotify-chapter-resume.js"></script><script src="./scripts/portrait-compendium-help.js"></script><script src="./scripts/compact-reader.js"></script><script src="./scripts/spotify-audit-panel.js"></script><script src="./scripts/chapter-deck.js"></script><script src="./scripts/music-quality-gate.js"></script><script src="./scripts/bookvi-prelude-panel.js"></script><script src="./scripts/bookvi-read-ahead.js"></script><script src="./scripts/dramatis-personae-v2.js"></script><script src="./scripts/archive-search-v2.js"></script><script src="./scripts/reader-design-v2.js"></script><script src="./scripts/spotify-folder-guide.js"></script><script src="./scripts/reader-ux-v3.js"></script><script src="./scripts/visual-archive-ui.js"></script><script src="./scripts/reader-foundation.js"></script><script src="./scripts/reading-recovery.js"></script></body></html>

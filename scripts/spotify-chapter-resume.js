@@ -52,17 +52,20 @@ async function restore(delta){
  if(busy||!state.active)return;
  if(!spotifyConnected()){info.textContent="Spotify desconectado. O cronômetro pode continuar sem música.";return}
  const session=mySession(),chapter=state.active.chapter,at=elapsed();
+ const sessionScope=stateScope("session"),spotifyScope=stateScope("spotify");
+ const valid=()=>scopeCurrent(sessionScope)&&scopeCurrent(spotifyScope)&&mySession()===session;
  busy=true;b.disabled=minus.disabled=plus.disabled=true;b.textContent="Sincronizando...";
  try{
   let entry=currentPlaylist();
   if(!entry?.id){
    const id=await spotifySyncChapter(chapter);
+   if(!valid())return;
    entry=currentPlaylist()||{id};
   }
   if(!entry?.id)throw Error("Playlist deste capítulo não encontrada");
   const tracks=await playlistTracks(entry.id);
   if(!tracks.length)throw Error("A playlist está vazia ou não informou durações");
-  if(mySession()!==session)throw Error("Sessão alterada");
+  if(!valid())throw Error("Sessão alterada");
   // User-adjusted delta persists only within the current reading session.
   const previous=Number(state.active.musicOffsetMs)||0;
   const adjust=delta?previous+delta:previous;
@@ -83,14 +86,14 @@ async function restore(delta){
   }
   const device=await spotifyResolveDevice();
   if(!device?.id)throw Error("Nenhum dispositivo Spotify ativo. Abra o aplicativo Spotify e reproduza uma faixa primeiro");
-  if(mySession()!==session)throw Error("Sessão alterada");
+  if(!valid())throw Error("Sessão alterada");
   await spotifyApi("/me/player/play?device_id="+encodeURIComponent(device.id),{
    method:"PUT",body:JSON.stringify({
     context_uri:"spotify:playlist:"+entry.id,
     offset:{position:target.index},position_ms:target.positionMs
    })
   });
-  if(mySession()!==session)return;
+  if(!valid())return;
   const elapsedBefore=tracks.slice(0,target.index).reduce((sum,t)=>sum+t.durationMs,0);
   commitReading(d=>{
   d.active.musicOffsetMs=fromSaved?elapsedBefore+target.positionMs-at:adjust;
@@ -108,7 +111,7 @@ async function restore(delta){
    d.active.pausedAt=null;
   }});
   lastTarget={session,index:target.index,positionMs:target.positionMs};
-  renderNow();renderSpotify();refreshPlayer();
+  afterSaved(()=>{renderNow();renderSpotify();refreshPlayer()});
   info.textContent="Retomada: faixa "+(target.index+1)+" aos "+clock(target.positionMs)+" · cronômetro "+clock(at)+(fromSaved?" · posição salva do Spotify.":" · posição estimada; ajuste ±30s se necessário.");
   minus.disabled=plus.disabled=false;
  }catch(e){
@@ -123,7 +126,9 @@ toggleSessionPause=async function(){
  if(state.active.paused){
   if(!tryReading(d=>{d.active.paused=false;d.active.resumedAt=Date.now();d.active.pausedAt=null}))return;renderNow();
   if(spotifyConnected()){
+   const scope=stateScope("session"),account=stateScope("spotify");
    const ok=await spotifyResume();
+   if(!scopeCurrent(scope)||!scopeCurrent(account))return;
    if(!ok){info.textContent="Cronômetro retomado. Spotify não respondeu: abra a playlist manualmente ou use Retomar trilha.";toast("Cronômetro ativo; Spotify não confirmado");}
    else refreshPlayer();
   }

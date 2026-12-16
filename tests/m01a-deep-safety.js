@@ -32,7 +32,7 @@ test("failed backup save should leave in-memory history unchanged",async()=>{
 });
 test("cloud pull rejection preserves local reading history",async()=>{
  const state={activeBookSlug:"fake-book",done:{1:{minutes:12,notes:"keep"}},cloud:{enabled:true,token:"fake-token"},books:{}};
- const c={state,tryReading(fn){fn(state);return true},HSBooks:{IV:"fake-book"},cloudConfigured:()=>true,sha256Hex:async()=>"fake-hash",cloudRequest:async()=>{throw Error("synthetic offline")},save(){},render(){},renderCloud(){},toast(){}};
+ const c={state,cloudPullSequence:0,stateScope:()=>({}),scopeCurrent:()=>true,tryReading(fn){fn(state);return true},HSBooks:{IV:"fake-book"},cloudConfigured:()=>true,sha256Hex:async()=>"fake-hash",cloudRequest:async()=>{throw Error("synthetic offline")},save(){},render(){},renderCloud(){},toast(){}};
  vm.createContext(c);vm.runInContext(extract("async function cloudPullLogs(","async function cloudConnect("),c);
  assert.equal(await c.cloudPullLogs(false),false);assert.equal(state.done[1].notes,"keep");assert.equal(state.cloud.lastError,"synthetic offline");
 });
