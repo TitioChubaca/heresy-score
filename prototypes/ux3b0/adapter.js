@@ -12,14 +12,14 @@ const defaults=[
 function units(book){
  if(Array.isArray(book.units)){
   if(!book.units.length||book.units.some((u,i)=>!u||u.index!==i+1||typeof u.label!=='string'||!u.label.trim()))throw Error('Invalid unit manifest');
-  return book.units.map(u=>({index:u.index,label:u.label}));
+  return book.units.map(u=>({index:u.index,label:u.label,id:u.id||null,kind:u.kind||null,chapterNumber:u.chapterNumber??null}));
  }
  const count=book.chapterCount;
  if(!Number.isInteger(count)||count<1||count>10000)throw Error('Invalid chapter count');
  if(book.slug===VI&&count!==25)throw Error('Invalid Book VI sequence');
  return Array.from({length:count},(_,i)=>({index:i+1,label:book.slug===VI?(i===0?'Prelude':i===24?'Aftermath':'Capítulo '+i):'Capítulo '+String(i+1).padStart(2,'0')}));
 }
-function project({state,catalog=defaults,archiveByBook={},capabilitiesByBook={}}){
+function project({state,registry,catalog=registry?registry.list().map(b=>({...b,number:b.order,series:registry.series(b.seriesId)?.title,universeId:registry.series(b.seriesId)?.universeId})):defaults,archiveByBook={},capabilitiesByBook={}}){
  if(!record(state)||!record(state.books)||!Array.isArray(catalog))throw Error('Invalid state/catalog');
  const seen=new Set(),details=Object.create(null);
  const books=catalog.map(m=>{
@@ -34,8 +34,8 @@ function project({state,catalog=defaults,archiveByBook={},capabilitiesByBook={}}
   const source=own(archiveByBook,m.slug)&&Array.isArray(archiveByBook[m.slug])?archiveByBook[m.slug]:[];
   const archive=source.filter(e=>e&&safeId(e.id)&&typeof e.name==='string'&&['people','world'].includes(e.kind)&&Number.isInteger(e.unlock)&&e.unlock>=1&&e.unlock<=clearance).map(e=>({id:e.id,name:e.name,kind:e.kind,caption:'Registro desbloqueado',unlocked:true,...(e.artUnlock!==undefined&&Number.isInteger(e.artUnlock)&&e.artUnlock>=1&&e.artUnlock<=clearance&&['zahariel','nemiel','caliban'].includes(e.tile)?{tile:e.tile}:{})}));
   const caps=own(capabilitiesByBook,m.slug)?capabilitiesByBook[m.slug]:{};
-  details[m.slug]=Object.freeze({units:Object.freeze(us.map(u=>Object.freeze({...u,completed:completed.has(u.index)}))),clearance,activeUnit:session?.chapter??null,nextUnit:next?.index??null});
-  return {id:m.slug,title:m.title,author:m.author||'',series:m.series||'Horus Heresy',order:m.number,status,progress:Math.floor(100*complete.length/us.length),totalUnits:us.length,completedUnits:complete.length,currentUnit:status==='reading'?next?.label||'':'',updatedAt:Math.max(0,...complete.map(u=>{const t=Date.parse(done[u.index].finishedAt||'');return Number.isFinite(t)?Math.max(0,t):0})),capabilities:{reading:caps?.reading===true,music:caps?.music===true,history:caps?.history===true,archive:caps?.archive===true},archive,imperialNumeral:false,artApproved:m.artApproved===true,art:m.art};
+  details[m.slug]=Object.freeze({units:Object.freeze(us.map(u=>Object.freeze({...u,completed:completed.has(u.index)}))),clearance,seriesId:m.seriesId||null,universeId:m.universeId||null,themeId:m.themeId||null,volumeLabel:m.volumeLabel||null,activeUnit:session?.chapter??null,nextUnit:next?.index??null,playlistKey:next?(registry?registry.playlistKey(m.slug,next.index):m.slug+':'+next.index):null});
+  return {id:m.slug,title:m.title,author:m.author||'',series:m.series||'Horus Heresy',order:m.number,status,progress:Math.floor(100*complete.length/us.length),totalUnits:us.length,completedUnits:complete.length,currentUnit:status==='reading'?next?.label||'':'',updatedAt:Math.max(0,...complete.map(u=>{const t=Date.parse(done[u.index].finishedAt||'');return Number.isFinite(t)?Math.max(0,t):0})),capabilities:{reading:caps?.reading===true,music:caps?.music===true,history:caps?.history===true,archive:caps?.archive===true},archive:caps?.archive===true?archive:[],imperialNumeral:false,artApproved:m.artApproved===true,art:m.art};
  });
  const selected=books.find(b=>b.id===state.activeBookSlug&&b.status==='reading');
  const active=books.find(b=>details[b.id].activeUnit!==null)||selected||books.filter(b=>b.status==='reading').sort((a,b)=>b.updatedAt-a.updatedAt)[0];
