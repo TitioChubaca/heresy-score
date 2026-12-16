@@ -4,17 +4,17 @@
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),http=require("node:http"),{spawn}=require("node:child_process"),assert=require("node:assert/strict");
 const root=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(root,f),"utf8");
 const html=read("index.html"),save=html.slice(html.indexOf("function save(){"),html.indexOf("function status(c)"));
-assert.match(save,/localStorage\.setItem/);
+assert.match(save,/HSPersistence\.save/);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-m01c-")),downloads=path.join(tmp,"downloads");fs.mkdirSync(downloads);
 const browser=process.env.HS_BROWSER||"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 assert(fs.existsSync(browser),"Set HS_BROWSER to installed Chromium/Edge");
 const fixture=String.raw`<!doctype html><meta charset="utf-8"><div data-view-panel="settings"></div>
-<script src="/state.js"></script><script>
+<script src="/state.js"></script><script src="/persistence.js"></script><script>
 const KEY="hs-m01c-synthetic";
-let state=HSBooks.migrate(JSON.parse(localStorage.getItem(KEY)||"null")||{spotify:{accessToken:"SYNTH_GLOBAL",playlists:{fake:{id:"fake-id"}}},cloud:{token:"SYNTH_CLOUD"}});
+let state=HSPersistence.load(localStorage,KEY,{spotify:{accessToken:"SYNTH_GLOBAL",playlists:{fake:{id:"fake-id"}}},cloud:{token:"SYNTH_CLOUD"}},HSBooks);
 let failRender=false;function render(){if(failRender)throw Error("synthetic render error")}
 </script><script src="/save.js"></script><script src="/backup.js"></script>`;
-const routes={"/":fixture,"/state.js":read("scripts/book-state.js"),"/save.js":save,"/backup.js":read("scripts/book-backup.js")};
+const routes={"/":fixture,"/state.js":read("scripts/book-state.js"),"/persistence.js":read("scripts/local-persistence.js"),"/save.js":save,"/backup.js":read("scripts/book-backup.js")};
 const server=http.createServer((req,res)=>{const body=routes[req.url];res.writeHead(body===undefined?404:200,{"Content-Type":req.url==="/"?"text/html; charset=utf-8":"application/javascript; charset=utf-8","Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'"});res.end(body||"")});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let i=0;i<150;i++){const v=await fn();if(v)return v;await sleep(100)}throw Error("timeout: "+label)}

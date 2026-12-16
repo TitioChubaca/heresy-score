@@ -7,9 +7,9 @@ function setup(){
  const document={querySelector:()=>({append(){}}),createElement:t=>t==="a"?{click(){}}:{querySelector:el}};
  let blob,stored,fail=false,renderFail=false,writes=0;
  const html=read("index.html"),saveSource=html.slice(html.indexOf("function save(){"),html.indexOf("function status(c)"));
- assert.match(saveSource,/localStorage.setItem/);
+ assert.match(saveSource,/HSPersistence\.save/);
  const ctx={HSBooks:HS,state,document,window:{confirm:()=>true},KEY:"fake",localStorage:{setItem(k,v){if(fail)throw Error("quota");stored=v;writes++}},render(){if(renderFail)throw Error("render")},Blob,URL:{createObjectURL(b){blob=b;return "blob:fake"},revokeObjectURL(){}},setTimeout(){}};
- vm.createContext(ctx);vm.runInContext(saveSource+read("scripts/book-backup.js"),ctx);ctx.save();
+ vm.createContext(ctx);vm.runInContext(read("scripts/local-persistence.js"),ctx);ctx.HSPersistence=ctx.window.HSPersistence;vm.runInContext(saveSource+read("scripts/book-backup.js"),ctx);ctx.save();
  return {HS,state,el,save:ctx.save,stored:()=>stored,writes:()=>writes,fail:v=>fail=v,renderFail:v=>renderFail=v,export:async()=>{el("#hsExportLogs").onclick();return blob.text()},preview:async obj=>{const raw=JSON.stringify(obj);el("#hsImportLogs").files=[{size:raw.length,text:async()=>raw}];await el("#hsImportLogs").onchange()},apply:()=>el("#hsImportApply").onclick()};
 }
 test("allowlist retains reading fields and excludes secrets at every nested level without mutating state",async()=>{
