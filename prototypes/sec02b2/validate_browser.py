@@ -43,7 +43,7 @@ try:
   print('PASS multi-tab logout, identity switch, concurrent grant revocation, stale response, signed corruption',flush=True)
   b.evaluate("""()=>{window.savedSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('test','QuotaExceededError')}}""")
   status(b,1,'music',507,'synthetic-b')
-  b.evaluate('Storage.prototype.setItem=window.savedSet')
+  b.evaluate('()=>{Storage.prototype.setItem=window.savedSet}')
   control(configure={'shell':2,'broken':True})
   b.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
   b.wait_for_timeout(700);assert b.evaluate("async()=> (await caches.keys()).includes('sec02b2-shell-1') && !(await caches.keys()).includes('sec02b2-shell-2')")
