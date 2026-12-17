@@ -9,6 +9,7 @@ function create({assets}){
  const signer=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey;
  const cert=wrap({schema:1,kind:"signer",key:crypto.createPublicKey(signer).export({format:"jwk"}),expires:Date.now()+86400000},root);
  const sign=v=>({...wrap(v,signer),cert});
+ const mock=require("./arq01b3-mock-spotify").create();
  const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0;
  const routes=["/demo","/demo.js","/view","/view.js","/theme.css","/manifest.json"];
  const nonce=()=>crypto.randomUUID();
@@ -37,11 +38,11 @@ function create({assets}){
     if(d.shell===1||d.shell===2)shell=d.shell;
     if(d.revoke==="synthetic-a"||d.revoke==="synthetic-b")generations.set(d.revoke,(generations.get(d.revoke)||0)+1);
     if(d.delay===1000)delay=1000;
-    if(d.editorial==="e2")editorial="e2";
-    reply(200,{ok:true});return true
+    if(d.editorial==="e2")editorial="e2";mock.configure(d);
+    reply(200,{ok:true,music:mock.stats()});return true
    }catch{reply(400,{});return true}
   }
-  if(!["/grant","/package","/reconcile"].includes(u.pathname))return false;
+  if(!["/grant","/package","/reconcile","/mock-spotify","/mock-spotify-observe"].includes(u.pathname))return false;
   if(req.method!=="POST"||u.search){reply(404,{});return true}
   try{
    let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>150000){reply(413,{});return true}}
@@ -55,6 +56,13 @@ function create({assets}){
    }
    if(!id||id.role==="hs_a_legacy"){reply(401,{});return true}
    const g=await grants(query,registry,id),now=Date.now();
+   if(u.pathname==="/mock-spotify"||u.pathname==="/mock-spotify-observe"){
+    const p=data.payload,operation=data.operation;
+    const authorized=async()=>{const current=await grants(query,registry,id),b=current.books[p?.book];return !!b&&(p.unit<=b.prefix||p.unit===b.music)};
+    if(!await authorized()){reply(403,{});return true}
+    const r=u.pathname==="/mock-spotify"?await mock.execute({id,operation,p,registry,authorized}):mock.observe({id,operation,p,registry});
+    if(r.drop){req.socket.destroy();return true}reply(r.status,r.data);return true
+   }
    if(u.pathname==="/grant"){reply(200,sign({schema:1,kind:"lease",readerId:id.owner,editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+120000}));return true}
    const {book,index,kind,epoch}=data,unit=registry.unit(book,index),b=g.books[book];
    if(!unit||!b||epoch!==g.epoch||!["music","narrative","image"].includes(kind)||(kind==="music"?!(index<=b.prefix||index===b.music):index>b.prefix)){reply(403,{});return true}

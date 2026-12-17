@@ -4,7 +4,7 @@ let snapshot=null,seq=0,page="home",prefs=Object.create(null),mode="covers",quer
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
 function safe(raw){
  const base=HSInterface.normalize(raw);if(raw.books.length!==base.books.length)throw Error("catalog");
- const books=base.books.map((b,i)=>{const x=raw.books[i],n=b.totalUnits;const ok=v=>Number.isInteger(v)&&v>=0&&v<=n;if(!n||!ok(x.prefix)||x.confirmed!==null&&(!ok(x.confirmed)||x.confirmed<x.prefix)||x.prepared!==null&&(!ok(x.prepared)||x.prepared!==x.prefix+1))throw Error("availability");
+ const books=base.books.map((b,i)=>{const x=raw.books[i],n=b.totalUnits;const ok=v=>Number.isInteger(v)&&v>=0&&v<=n;if(!n||!ok(x.prefix)||x.confirmed!==null&&(!ok(x.confirmed)||x.confirmed<x.prefix)||x.prepared!==null&&(!ok(x.prepared)||x.prepared<x.prefix+1))throw Error("availability");
   return {...b,confirmed:x.confirmed,prefix:x.prefix,prepared:x.prepared,archive:[],capabilities:{reading:false,music:false,archive:false,history:false}}});
  return {...base,books};
 }

@@ -2,8 +2,8 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8").replace(/^\uFEFF/,"").replace(/\r\n/g,"\n");
 const src=n=>fs.readFileSync(path.join(__dirname,"../../../scripts",n+".js"),"utf8");
-const modules=["book-registry","book-state","local-persistence","reading-engine","integration-contracts","sync-conflict-recovery","consolidated-sync","arq-contracts"];
-const source=modules.map(n=>src(n)).join("\n");
+const modules=["book-registry","book-state","local-persistence","reading-engine","integration-contracts","sync-conflict-recovery","consolidated-sync","arq-contracts","spotify-operation-safety"];
+const source=modules.map(n=>src(n)).join("\n")+"\n"+read("arq01b3-policy.js")+"\n"+read("arq01b2-backup.js");
 function world(){const w={};vm.runInNewContext(source,{window:w,AbortController,setTimeout,clearTimeout});return w}
 function memory(initial={}){const m=new Map(Object.entries(initial));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}}
 const book="flight-of-the-eisenstein";
@@ -70,5 +70,6 @@ module.exports=async({query,tmp,q})=>{
   fs.mkdirSync(config.captures,{recursive:true});
   await new Promise((resolve,reject)=>{const child=require("node:child_process").spawn("python",[path.join(__dirname,"arq01b2-browser.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});const timer=setTimeout(()=>{child.kill();reject(Error("browser timeout"))},180000);child.on("error",e=>{clearTimeout(timer);reject(e)});child.on("exit",code=>{clearTimeout(timer);code===0?resolve():reject(Error("browser exit "+code))});child.stdin.end(JSON.stringify(config));});
   pass("integrated browser tests");
+  if(process.env.HS_ARQ01B3==="1")await require("./arq01b3-run")({w,device,memory,h,authority,token,tokenB,tmp,source,book});
  }finally{await h.close()}
 };

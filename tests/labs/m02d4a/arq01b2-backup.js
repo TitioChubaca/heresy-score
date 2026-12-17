@@ -16,7 +16,14 @@ function create({registry,projectRecord,validateJournal}){
    if(x.recentFinishSnapshot){const v=x.recentFinishSnapshot;r.recentFinishSnapshot={...fields(v,["chapter","book","elapsedMs","closedAt"]),active:session(v.active)}}
    books[b.slug]=r;
   }
-  const active=books[state.activeBookSlug];return {schemaVersion:4,activeBookSlug:state.activeBookSlug,books,done:clone(active.done),active:clone(active.active)};
+  const active=books[state.activeBookSlug],out={schemaVersion:4,activeBookSlug:state.activeBookSlug,books,done:clone(active.done),active:clone(active.active)};
+  // Preserve synthetic playlist associations by the original registry keys. Never copy OAuth fields.
+  if(state.spotify?.playlists!==undefined){
+   const valid=new Set(registry.list().flatMap(b=>b.units.map(u=>registry.playlistKey(b.slug,u.index)))),playlists={};
+   for(const [key,value] of Object.entries(state.spotify.playlists)){if(!valid.has(key)||!value||typeof value.id!=="string"||!/^MockPlaylist[A-Za-z0-9]+$/.test(value.id))throw Error("Unsupported playlist association in synthetic backup");playlists[key]={id:value.id}}
+   out.spotify={playlists};
+  }
+  return out;
  }
  function exportSnapshot(owner,state,journal){if(!/^synthetic-[ab]$/.test(owner))throw Error("synthetic owner required");return {version:1,owner,reading:project(state),journal:validateJournal(journal,owner)}}
  function restoreSnapshot(raw,owner,{read,replace}){
@@ -28,4 +35,4 @@ function create({registry,projectRecord,validateJournal}){
  }
  return {exportSnapshot,restoreSnapshot};
 }
-module.exports={create};
+if(typeof module!=="undefined"&&module.exports)module.exports={create};else globalThis.HSArqLabBackup=Object.freeze({create});
