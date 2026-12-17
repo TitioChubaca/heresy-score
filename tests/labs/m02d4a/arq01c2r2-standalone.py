@@ -14,7 +14,7 @@ def network(ctx,op):
 def resource(page,n,kind):return page.evaluate("([b,n,k])=>arq.resource(b,n,k)",[book,n,kind])
 def snapshot(page):return page.evaluate("()=>arq.exportProfile()")
 with sync_playwright() as p:
- ctx=None;installed=False;cdp=None;cut=False;result={"default":False,"explicit":False,"offline":False,"state":False,"authorization":False,"uninstalled":False}
+ ctx=None;installed=False;cdp=None;cut=False;result={"default":False,"explicit":False,"offline":False,"state":False,"authorization":False,"uninstalled":False,"browserOffline":False,"networkProof":False,"cacheClean":False}
  try:
   ctx=launch(p)
   page=ctx.new_page();page.goto(origin+"/demo",wait_until="load");page.wait_for_function("()=>!!window.arq&&navigator.serviceWorker.controller!==null")
@@ -92,20 +92,26 @@ with sync_playwright() as p:
    if app:
     result["offline"]=True
     app.wait_for_function("()=>arq.offlineReady()",timeout=10000)
-    assert app.evaluate("()=>navigator.onLine") is False
-    assert app.evaluate("()=>arq.build")=="1"
-    assert snapshot(app)==before
-    result["state"]=True;out("state-preserved",profile=True,receipt=True,localRecord=True)
+    online=app.evaluate("()=>navigator.onLine")
+    result["browserOffline"]=online is False
+    out("navigator-status",online=online)
+    build=app.evaluate("()=>arq.build");out("build",actual=build)
+    assert build=="1","unexpected shell generation"
+    after=snapshot(app)
+    result["state"]=after==before
+    out("state-comparison",identical=result["state"],changedSections=[k for k in before if before[k]!=after.get(k)])
     n=resource(app,1,"narrative");m=resource(app,2,"music");denied=resource(app,2,"narrative")
-    assert n["ok"] and n["source"]=="offline" and m["ok"] and m["source"]=="offline" and not denied["ok"]
-    assert app.evaluate("()=>arq.snapshot().sync")=="offline"
-    result["authorization"]=True;out("authorization-preserved",confirmedNarrative=True,nextMusic=True,nextNarrativeDenied=True,source="offline")
+    sync=app.evaluate("()=>arq.snapshot().sync")
+    result["authorization"]=bool(n.get("ok") and n.get("source")=="offline" and m.get("ok") and m.get("source")=="offline" and not denied.get("ok") and sync=="offline")
+    out("authorization-comparison",confirmedNarrative=bool(n.get("ok")),narrativeSource=n.get("source"),nextMusic=bool(m.get("ok")),musicSource=m.get("source"),nextNarrativeDenied=not denied.get("ok"),sync=sync,passed=result["authorization"])
     clean=app.evaluate("""async()=>{const c=await caches.open('arq-b2-shell-1'),keys=await c.keys();if(keys.length!==9)return false;for(const k of keys)if((await(await c.match(k)).text()).includes('SYNTH_NARRATIVE_'))return false;return true}""")
-    assert clean
-   end=network(ctx,"status");assert end["offline"] and end["passed"]==net["passed"] and end["blocked"]>=net["blocked"]+1
-   out("network-proof",**end,passedUnchanged=True)
+    result["cacheClean"]=bool(clean);out("cache-clean",passed=bool(clean))
+   end=network(ctx,"status");result["networkProof"]=bool(end["offline"] and end["passed"]==net["passed"] and end["blocked"]>=net["blocked"]+1)
+   out("network-proof",**end,passedUnchanged=end["passed"]==net["passed"],verified=result["networkProof"])
   elif auth:out("offline-not-executed",reason="explicit standalone not demonstrated")
- except Exception as e:out("not-verified",error=str(e)[:250])
+ except Exception as e:
+  import traceback
+  out("not-verified",error=type(e).__name__+": "+str(e)[:250],line=traceback.extract_tb(e.__traceback__)[-1].lineno)
  finally:
   if cut and ctx:
    try:network(ctx,"on");ctx.set_offline(False)
@@ -115,4 +121,4 @@ with sync_playwright() as p:
    except Exception as e:out("uninstall-failed",error=str(e)[:200])
   if ctx:ctx.close()
   if auth:out("final",**result)
-if auth:sys.exit(0 if all(result[k] for k in ["explicit","offline","state","authorization","uninstalled"]) else 1)
+if auth:sys.exit(0 if all(result[k] for k in ["explicit","offline","state","authorization","uninstalled","browserOffline","networkProof","cacheClean"]) else 1)
