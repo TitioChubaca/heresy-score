@@ -172,7 +172,7 @@ function create({storage,storageKey,lock,transport,state,registry,persistence,co
  }
  async function reopen(n,rev=null){const c=ctx();if(strict||!eligible(c,n)||!(rev===null||revision(rev)))return fail("invalid-unit");return exclusive(c,()=>{edit(j=>{j.reopened[id(c,n)]={revision:rev}});return {ok:true}})}
  async function review(n){const c=ctx();if(!eligible(c,n))return null;return exclusive(c,()=>{const j=load(),k=id(c,n);return copy({current:j.conflicts[k]??null,previous:j.archive[k]??[],pending:!!j.pending[k]})})}
- return Object.freeze({push,verify,pull,reopen,review,disconnect,reconnect,cancel});
+ return Object.freeze({push,verify,pull,reopen,review,disconnect,reconnect,cancel,inspectJournal:()=>copy(load())});
 }
 root.HSConsolidatedSync=Object.freeze({create});
 })(typeof window!=="undefined"?window:globalThis);

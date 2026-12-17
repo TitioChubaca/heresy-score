@@ -6,7 +6,7 @@ const rev=x=>typeof x==="string"&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=92233
 const op=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
 const rowExpr="to_jsonb(r)||jsonb_build_object('revision',r.revision::text)";
 const receiptExpr="response||jsonb_build_object('row',(response->'row')||jsonb_build_object('revision',response->'row'->>'revision'),'intent',intent||jsonb_build_object('expected',intent->>'expected'))";
-async function create({query,registry,validateRecord,labBundle}){
+async function create({query,registry,validateRecord,labBundle,narrative}){
  const identities=new Map(),calls=[];let drop=false,delay=0;
  function issue(role){if(!["hs_a","hs_b","hs_a_legacy"].includes(role))throw Error("role");const token=crypto.randomBytes(32).toString("hex");identities.set(token,{role,owner:role==="hs_b"?"synthetic-b":"synthetic-a"});return token}
  async function get(sql,role){const s=await query(sql,role);return s?JSON.parse(s):null}
@@ -19,6 +19,7 @@ async function create({query,registry,validateRecord,labBundle}){
    return res.end(req.url==="/lab"?'<!doctype html><meta charset="utf-8"><title>ARQ lab</title><script src="/lab.js" defer></script>':labBundle)
   }
   const id=identities.get((req.headers.authorization||"").replace(/^Bearer /,""));
+  if(narrative&&await narrative({req,res,id,reply,query,registry}))return;
   if(!id)return reply(401,{error:"identity"});
   if(req.method!=="POST"||req.url!=="/sync")return reply(403,{error:"route"});
   try{
