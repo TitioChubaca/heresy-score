@@ -3,8 +3,8 @@
 const crypto=require("node:crypto"),fs=require("node:fs"),path=require("node:path");
 const lit=x=>"'"+String(x).replaceAll("'","''")+"'";
 const wrap=(v,key)=>{const body=Buffer.from(JSON.stringify(v)).toString("base64url");return {body,signature:crypto.sign("sha256",Buffer.from(body),{key,dsaEncoding:"ieee-p1363"}).toString("base64url")}};
-function create({assets}){
- const root=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey;
+function create({assets,rootPrivateKey=null,readerBinding=null}){
+ const root=rootPrivateKey??crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey;
  const jwk=crypto.createPublicKey(root).export({format:"jwk"});
  const signer=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey;
  const cert=wrap({schema:1,kind:"signer",key:crypto.createPublicKey(signer).export({format:"jwk"}),expires:Date.now()+86400000},root);
@@ -69,7 +69,7 @@ function create({assets}){
     trace("mock-start",mock.stats());const r=u.pathname==="/mock-spotify"?await mock.execute({id,operation,p,registry,authorized}):mock.observe({id,operation,p,registry});trace("mock-end",{status:r.status,drop:!!r.drop,...mock.stats()});
     if(r.drop){req.socket.destroy();return true}reply(r.status,r.data);return true
    }
-   if(u.pathname==="/grant"){reply(200,sign({schema:1,kind:"lease",readerId:id.owner,editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+leaseMs}));return true}
+   if(u.pathname==="/grant"){const binding=readerBinding?readerBinding(id.owner):null;if(readerBinding&&!binding){reply(403,{});return true}reply(200,sign({schema:1,kind:"lease",readerId:id.owner,...(binding?{stableReaderId:binding}:{}),editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+leaseMs}));return true}
    const {book,index,kind,epoch}=data,unit=registry.unit(book,index),b=g.books[book];
    if(!unit||!b||epoch!==g.epoch||!["music","narrative","image"].includes(kind)||(kind==="music"?!(index<=b.prefix||index===b.music):index>b.prefix)){reply(403,{});return true}
    const wait=delay;delay=0;if(wait)await new Promise(r=>setTimeout(r,wait));
