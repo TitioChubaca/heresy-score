@@ -1,0 +1,960 @@
+{
+  "source": "process 18068; instrumented unmodified worker",
+  "cycles": [
+    {
+      "node": "v22.22.0",
+      "assets": {
+        "1:/demo": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6",
+        "1:/theme.css": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9",
+        "1:/demo.js": "6f242176f52aefcfbf7d43f142ad25dfb6874af5be4298a4b4199bcf74ca07b4",
+        "1:/app.webmanifest": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8",
+        "1:/demo-sw.js": "840bf4e9c83c0d20be20a0ed959f307e55220eca881030252704f189ba52550a",
+        "1:/icon-192.png": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5",
+        "1:/view": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de",
+        "1:/view.js": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3",
+        "1:/manifest.json": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b",
+        "1:/icon-512.png": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a",
+        "2:/demo-sw.js": "286f92d0e5aaef1fd4ba7ea30e94232fad2a1a37ed08dcb9bc32b2754e5f247c",
+        "2:/demo": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16",
+        "2:/demo.js": "49835fb4e233a8acc7e9443bba644616c8c84edede925fd48a1cf8eb32777cb1",
+        "2:/view": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de",
+        "2:/view.js": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3",
+        "2:/theme.css": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9",
+        "2:/manifest.json": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b",
+        "2:/app.webmanifest": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8",
+        "2:/icon-192.png": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5",
+        "2:/icon-512.png": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+      },
+      "snapshots": [
+        {
+          "label": "B2 before",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "6f242176f52aefcfbf7d43f142ad25dfb6874af5be4298a4b4199bcf74ca07b4"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "controllerVersion": 1,
+          "events": [
+            [
+              "active",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "B2 after",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "6f242176f52aefcfbf7d43f142ad25dfb6874af5be4298a4b4199bcf74ca07b4"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            },
+            "arq-b2-shell-2": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "49835fb4e233a8acc7e9443bba644616c8c84edede925fd48a1cf8eb32777cb1"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "controllerVersion": 2,
+          "events": [
+            [
+              "active",
+              "activated"
+            ],
+            [
+              "updatefound",
+              "installing"
+            ],
+            [
+              "updatefound",
+              "installed"
+            ],
+            [
+              "active",
+              "redundant"
+            ],
+            [
+              "updatefound",
+              "activating"
+            ],
+            [
+              "controllerchange",
+              "activating"
+            ],
+            [
+              "updatefound",
+              "activated"
+            ],
+            [
+              "controllerchange",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            },
+            {
+              "cache": "arq-b2-shell-2",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "C2 before",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "6f242176f52aefcfbf7d43f142ad25dfb6874af5be4298a4b4199bcf74ca07b4"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "controllerVersion": 1,
+          "events": [
+            [
+              "active",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "C2 after",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "6f242176f52aefcfbf7d43f142ad25dfb6874af5be4298a4b4199bcf74ca07b4"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            },
+            "arq-b2-shell-2": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "49835fb4e233a8acc7e9443bba644616c8c84edede925fd48a1cf8eb32777cb1"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:55378/demo-sw.js"
+          },
+          "controllerVersion": 2,
+          "events": [
+            [
+              "active",
+              "activated"
+            ],
+            [
+              "updatefound",
+              "installing"
+            ],
+            [
+              "updatefound",
+              "installed"
+            ],
+            [
+              "active",
+              "redundant"
+            ],
+            [
+              "updatefound",
+              "activating"
+            ],
+            [
+              "controllerchange",
+              "activating"
+            ],
+            [
+              "updatefound",
+              "activated"
+            ],
+            [
+              "controllerchange",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            },
+            {
+              "cache": "arq-b2-shell-2",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        }
+      ],
+      "events": [
+        "B2 [\"registration\", [{\"registrationId\": \"0\", \"scopeURL\": \"http://127.0.0.1:55378/\", \"isDeleted\": false}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installed\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopping\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"redundant\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"24CA4745F984B7E82C05C75389E63C26\"]}]]",
+        "C2 [\"registration\", [{\"registrationId\": \"0\", \"scopeURL\": \"http://127.0.0.1:55378/\", \"isDeleted\": false}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installed\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopping\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"redundant\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:55378/demo-sw.js\", \"controlledClients\": [\"6C835CC3FEB3174579DAC11B5E1A59B9\"]}]]"
+      ],
+      "results": [
+        "M02D4A POSTGRES PASS 12/12",
+        "ARQ01B1 HTTP POSTGRES PASS 16/16",
+        "UPDATE build 2 worker 2",
+        "ROLLBACK build 1 worker 2",
+        "ARQ01B2 BROWSER PASS 4/4",
+        "ARQ01B3 BROWSER PASS 3/3",
+        "ARQ01B3 NODE PG PASS 2/2",
+        "ARQ01C1 BROWSER PASS 3/3",
+        "ARQ01C1 SERVER PASS: no duplicate reading effects after restore",
+        "C2 PASS actual legacy recovery/marker handlers, wrapper and stale dialog; denied writer stubs; no state/network mutation",
+        "C2 PASS v4 rich migration, preserved legacy bytes/history/session/rating/marker/conflict/archive/music, occupied review without overwrite",
+        "C2 PASS functional shell1/2 update and rollback: review capability removed, active state/review preserved",
+        "C2 PASS legacy HTTP denied, offline expiry, missing cache fail-closed, full localStorage loss no writer/grant",
+        "C2 PASS rich v3 migration equals v4, original bytes unchanged",
+        "C2 standalone install success",
+        "C2 standalone launch verified: False target: True",
+        "C2 standalone uninstall success",
+        "ARQ01C2 BROWSER PASS 2/2 (standalone reported separately)",
+        "BASELINE LAB EXIT 0"
+      ]
+    },
+    {
+      "node": "v24.19.0",
+      "assets": {
+        "1:/demo": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6",
+        "1:/theme.css": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9",
+        "1:/demo.js": "89be8e0ada2691a78865c4977b0fbb5290404c37fa964ed709a83ffca5c6e08e",
+        "1:/app.webmanifest": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8",
+        "1:/icon-192.png": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5",
+        "1:/demo-sw.js": "8b64f4f988cd92d740c142a31363d91f9b3fe814fa32463b14809d2ec1977d80",
+        "1:/view": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de",
+        "1:/view.js": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3",
+        "1:/manifest.json": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b",
+        "1:/icon-512.png": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a",
+        "2:/demo-sw.js": "4fb29033932340fbe45518d67febb15ef97b431a76f4c7a52becf55ec20ec7c5",
+        "2:/demo": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16",
+        "2:/demo.js": "43d8760e43206cbd1f0168f41eb567a3a1cbf144414d4ad5d8402f81435c1016",
+        "2:/view": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de",
+        "2:/view.js": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3",
+        "2:/theme.css": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9",
+        "2:/manifest.json": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b",
+        "2:/app.webmanifest": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8",
+        "2:/icon-192.png": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5",
+        "2:/icon-512.png": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+      },
+      "snapshots": [
+        {
+          "label": "B2 before",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "89be8e0ada2691a78865c4977b0fbb5290404c37fa964ed709a83ffca5c6e08e"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "controllerVersion": 1,
+          "events": [
+            [
+              "active",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "B2 after",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "89be8e0ada2691a78865c4977b0fbb5290404c37fa964ed709a83ffca5c6e08e"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            },
+            "arq-b2-shell-2": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "43d8760e43206cbd1f0168f41eb567a3a1cbf144414d4ad5d8402f81435c1016"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "controllerVersion": 2,
+          "events": [
+            [
+              "active",
+              "activated"
+            ],
+            [
+              "updatefound",
+              "installing"
+            ],
+            [
+              "updatefound",
+              "installed"
+            ],
+            [
+              "active",
+              "redundant"
+            ],
+            [
+              "updatefound",
+              "activating"
+            ],
+            [
+              "controllerchange",
+              "activating"
+            ],
+            [
+              "updatefound",
+              "activated"
+            ],
+            [
+              "controllerchange",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            },
+            {
+              "cache": "arq-b2-shell-2",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "C2 before",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "89be8e0ada2691a78865c4977b0fbb5290404c37fa964ed709a83ffca5c6e08e"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "controllerVersion": 1,
+          "events": [
+            [
+              "active",
+              "activated"
+            ]
+          ],
+          "installing": null,
+          "waiting": null,
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        },
+        {
+          "label": "C2 after",
+          "active": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "caches": {
+            "arq-b2-shell-1": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "d7957a9c733601d5f696cff1252e299a89b9a82f219672e92c810084739c0bc6"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "89be8e0ada2691a78865c4977b0fbb5290404c37fa964ed709a83ffca5c6e08e"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            },
+            "arq-b2-shell-2": {
+              "/app.webmanifest": {
+                "bytes": 363,
+                "sha256": "e7923c717f3e8c76b36053307e139458a08b5c995d0390c61b032702aeda1ee8"
+              },
+              "/demo": {
+                "bytes": 769,
+                "sha256": "dc82d9b5f424781c81060d92c8cf5a29c984be8c733f84bcef2d925ddedf6e16"
+              },
+              "/demo.js": {
+                "bytes": 92891,
+                "sha256": "43d8760e43206cbd1f0168f41eb567a3a1cbf144414d4ad5d8402f81435c1016"
+              },
+              "/icon-192.png": {
+                "bytes": 908,
+                "sha256": "ed29529dd763a110f67d9aaca8869fb154315fce22f3113e904ee63c054977b5"
+              },
+              "/icon-512.png": {
+                "bytes": 2759,
+                "sha256": "123a87d9ce5b132f1f905462c5ef075eec97c4f3d2529b0e6449bd1ce75cbc8a"
+              },
+              "/manifest.json": {
+                "bytes": 2164,
+                "sha256": "7aef07354283dd59789e5611cefc9c8193831b81adec29e613741c53b38a014b"
+              },
+              "/theme.css": {
+                "bytes": 3659,
+                "sha256": "a29f81f3b0436ee70eb8ea7c426a2d1282dfcb0dc2d340fbc5ff251a2797c6d9"
+              },
+              "/view": {
+                "bytes": 803,
+                "sha256": "afa9356018fbea013a71459dac3c5ea4ebb60737ccb805205af965723e8ec6de"
+              },
+              "/view.js": {
+                "bytes": 8474,
+                "sha256": "4054ed582b26fc77fa792ea2477606ca4fa119cb444910a95b15d2fb6b8841a3"
+              }
+            }
+          },
+          "controller": {
+            "state": "activated",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "controllerVersion": 1,
+          "events": [
+            [
+              "active",
+              "activated"
+            ],
+            [
+              "updatefound",
+              "installing"
+            ],
+            [
+              "updatefound",
+              "installed"
+            ]
+          ],
+          "installing": null,
+          "waiting": {
+            "state": "installed",
+            "url": "http://127.0.0.1:58520/demo-sw.js"
+          },
+          "checks": [
+            {
+              "cache": "arq-b2-shell-1",
+              "entries": 9,
+              "matches": 9
+            },
+            {
+              "cache": "arq-b2-shell-2",
+              "entries": 9,
+              "matches": 9
+            }
+          ]
+        }
+      ],
+      "events": [
+        "B2 [\"registration\", [{\"registrationId\": \"0\", \"scopeURL\": \"http://127.0.0.1:58520/\", \"isDeleted\": false}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installed\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopping\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"redundant\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activating\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "B2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"A89ED7E4683B7F922490971123099312\"]}]]",
+        "C2 [\"registration\", [{\"registrationId\": \"0\", \"scopeURL\": \"http://127.0.0.1:58520/\", \"isDeleted\": false}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"new\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installing\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"1\", \"status\": \"installed\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": []}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopping\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"stopped\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"starting\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]",
+        "C2 [\"versions\", [{\"versionId\": \"0\", \"status\": \"activated\", \"runningStatus\": \"running\", \"scriptURL\": \"http://127.0.0.1:58520/demo-sw.js\", \"controlledClients\": [\"1787CA8995956ECBBC4BED6D93A6875F\"]}]]"
+      ],
+      "results": [
+        "M02D4A POSTGRES PASS 12/12",
+        "ARQ01B1 HTTP POSTGRES PASS 16/16",
+        "UPDATE build 2 worker 2",
+        "ROLLBACK build 1 worker 2",
+        "ARQ01B2 BROWSER PASS 4/4",
+        "ARQ01B3 BROWSER PASS 3/3",
+        "ARQ01B3 NODE PG PASS 2/2",
+        "ARQ01C1 BROWSER PASS 3/3",
+        "ARQ01C1 SERVER PASS: no duplicate reading effects after restore",
+        "C2 PASS actual legacy recovery/marker handlers, wrapper and stale dialog; denied writer stubs; no state/network mutation",
+        "BASELINE LAB EXIT 1"
+      ]
+    }
+  ]
+}

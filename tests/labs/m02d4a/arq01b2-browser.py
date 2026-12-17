@@ -2,6 +2,7 @@
 import json, sys, time, base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from arq01c2r1_diag import attach, snapshot, await_activation, verify_caches
 
 c = json.load(sys.stdin)
 origin, profile, captures = c["origin"], c["profile"], Path(c["captures"])
@@ -125,13 +126,14 @@ with sync_playwright() as p:
         ctx.set_offline(False)
         connect(page,"synthetic-b",c["tokenB"])
         check(package(page,1,"narrative")["ok"],"recache")
+        diag=attach(page,"B2")
+        snapshot(page,"B2 before",sw_version(page))
         control(ctx,{"shell":2})
         page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-        deadline=time.monotonic()+40
-        while time.monotonic()<deadline:
-            if sw_version(page)==2 and page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),c=await caches.open('arq-b2-shell-2');return r.active?.state==='activated'&&(await c.keys()).length===9}"""):
-                break
-            page.wait_for_timeout(100)
+        activated=await_activation(page,40)
+        observed=snapshot(page,"B2 after",sw_version(page))
+        assert activated, "controllerchange and activation not observed"
+        verify_caches(ctx,origin,observed,"B2")
         check(sw_version(page)==2 and page.evaluate("async()=> (await navigator.serviceWorker.getRegistration()).active?.state==='activated'"),"worker 2 active")
         check(page.evaluate("""async()=>{const c=await caches.open('arq-b2-shell-2');const r=await c.match('/demo.js');return !!r&&(await r.text()).includes('build="2"')}"""),"candidate cache shell2")
         page.close()

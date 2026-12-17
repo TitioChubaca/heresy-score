@@ -1,6 +1,7 @@
 """C2 disposable profiles: no real account, network or editorial data."""
 import json,sys,time
 from playwright.sync_api import sync_playwright
+from arq01c2r1_diag import attach, snapshot, await_activation, verify_caches
 c=json.load(sys.stdin);origin=c["origin"];owner="synthetic-b";book="fulgrim"
 with sync_playwright() as p:
  def launch(profile,headless=True):
@@ -51,12 +52,14 @@ with sync_playwright() as p:
   incoming=json.loads(json.dumps(old));incoming["reading"]["books"]["flight-of-the-eisenstein"]["done"]["1"]["notes"]="older alternative"
   assert page.evaluate("s=>arq.reviewRecovery(s,'synthetic-b')",incoming)["code"]=="feature-unavailable"
   page.wait_for_function("()=>navigator.serviceWorker.controller!==null")
+  diag=attach(page,"C2")
+  snapshot(page,"C2 before",sw_version(page))
   ctl(ctx,{"shell":2})
   page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-  deadline=time.monotonic()+45
-  while time.monotonic()<deadline:
-   if sw_version(page)==2 and page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();const c=await caches.open('arq-b2-shell-2');return r.active?.state==='activated'&&(await c.keys()).length===9}"""):break
-   page.wait_for_timeout(100)
+  activated=await_activation(page,45)
+  observed=snapshot(page,"C2 after",sw_version(page))
+  assert activated, "controllerchange and activation not observed"
+  verify_caches(ctx,origin,observed,"C2")
   assert sw_version(page)==2 and page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();const c=await caches.open('arq-b2-shell-2');return r.active?.state==='activated'&&(await c.keys()).length===9}""")
   page.close();page=page_open(ctx);page.wait_for_function("()=>arq.build==='2'");connect(page)
   res=page.evaluate("s=>arq.reviewRecovery(s,'synthetic-b')",incoming)

@@ -32,6 +32,7 @@ function create({assets}){
    if(u.pathname==="/demo.js"||u.pathname==="/demo-sw.js")console.log("B2 shell asset",u.pathname,v);
    const file=assets[u.pathname];if(!file){reply(404,{});return true}
    let body=render(file,v);if(u.pathname==="/demo-sw.js")body=body.replace("__SHELL_HASHES__",JSON.stringify(hashes));
+   console.log("R1 ASSET",u.pathname,v,crypto.createHash("sha256").update(body).digest("hex"),req.headers["sec-fetch-dest"]||"-");
    serve(res,200,file.type,body);return true
   }
   if(u.pathname==="/test-control"){
