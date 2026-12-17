@@ -7,7 +7,7 @@ const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const script=read("scripts/reading-recovery.js");
 const modelWindow={};
-vm.runInNewContext(script,{window:modelWindow});
+vm.runInNewContext(read("scripts/reading-engine.js")+script,{window:modelWindow});
 const model=modelWindow.HSReadingRecoveryModel;
 assert(model);
 const justFinished=new Date(Date.now()-5*60000).toISOString();
@@ -83,7 +83,7 @@ const ctx={window:{},document,state,HSBooks:{
   state.books[slug].active=state.active?structuredClone(state.active):null;
  },target};
 const productionHtml=read("index.html");
-vm.createContext(ctx);vm.runInContext(productionHtml.slice(productionHtml.indexOf("function finish(){"),productionHtml.indexOf("function openLog(c)")),ctx);
+vm.createContext(ctx);vm.runInContext(read("scripts/reading-engine.js"),ctx);ctx.HSReadingEngine=ctx.window.HSReadingEngine;vm.runInContext(productionHtml.slice(productionHtml.indexOf("function finish(){"),productionHtml.indexOf("function openLog(c)")),ctx);
 finish.onclick=ctx.finish;
 vm.runInNewContext(script,ctx);
 assert(ctx.window.HSReadingRecovery);

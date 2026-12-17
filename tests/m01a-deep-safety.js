@@ -6,7 +6,7 @@ function extract(start,end){const a=html.indexOf(start),b=html.indexOf(end,a+sta
 test("timer excludes paused duration and resumes with simulated clock",async()=>{
  let now=100000;const state={active:{chapter:1,startedAt:now,resumedAt:now,elapsedMs:0,paused:false},spotify:{}};
  const c={state,tryReading(fn){fn(state);return true},Date:{now:()=>now},save(){},renderNow(){},renderSpotify(){},refreshPlayer(){},toast(){},spotifyConnected:()=>false};
- vm.createContext(c);vm.runInContext(extract("function elapsed(){","function toast(")+extract("async function toggleSessionPause(){","async function detectSpotifyDevice("),c);
+ vm.createContext(c);vm.runInContext(read("scripts/reading-engine.js"),c);vm.runInContext(extract("function elapsed(){","function toast(")+extract("async function toggleSessionPause(){","async function detectSpotifyDevice("),c);
  now+=15000;assert.equal(c.elapsed(),15000);await c.toggleSessionPause();now+=90000;assert.equal(c.elapsed(),15000);
  await c.toggleSessionPause();now+=5000;assert.equal(c.elapsed(),20000);await c.toggleSessionPause();assert.equal(state.active.elapsedMs,20000);
 });

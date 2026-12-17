@@ -107,8 +107,7 @@ async function restore(delta){
   // This is a deliberate resume action. If the reading timer is paused,
   // resume it only after Spotify accepts the command.
   if(d.active.paused){
-   d.active.paused=false;d.active.resumedAt=Date.now();
-   d.active.pausedAt=null;
+   HSReadingEngine.resume(d,Date.now());
   }});
   lastTarget={session,index:target.index,positionMs:target.positionMs};
   afterSaved(()=>{renderNow();renderSpotify();refreshPlayer()});
@@ -124,7 +123,7 @@ const originalToggle=toggleSessionPause;
 toggleSessionPause=async function(){
  if(!state.active)return;
  if(state.active.paused){
-  if(!tryReading(d=>{d.active.paused=false;d.active.resumedAt=Date.now();d.active.pausedAt=null}))return;renderNow();
+  if(!tryReading(d=>{HSReadingEngine.resume(d,Date.now())}))return;renderNow();
   if(spotifyConnected()){
    const scope=stateScope("session"),account=stateScope("spotify");
    const ok=await spotifyResume();

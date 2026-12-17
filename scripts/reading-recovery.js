@@ -3,39 +3,7 @@
    authoritative. Never delete an archived record without keeping a copy. */
 (()=>{
 "use strict";
-const copy=value=>JSON.parse(JSON.stringify(value));
-const parseTime=x=>Number.isFinite(Date.parse(x||""))?Date.parse(x):null;
-function makePausedSession(chapter,record,snapshot,now=Date.now()){
- const previous=snapshot?.active||null;
- let ms=Number(record?.musicTelemetry?.readDurationMs);
- if(!Number.isFinite(ms)||ms<0)ms=Number(record?.minutes)*60000;
- if(previous){
-  const precise=Number(snapshot?.elapsedMs);
-  if(Number.isFinite(precise)&&precise>=0)ms=precise;
- }
- ms=Number.isFinite(ms)&&ms>=0?Math.round(ms):0;
- const started=parseTime(record?.startedAt)||
-  parseTime(previous?.startedAt)||(now-ms);
- const observed=record?.musicTelemetry?.lastSpotifyProgress||
-  previous?.lastSpotifyProgress||null;
- return {
-  chapter,startedAt:started,resumedAt:now,elapsedMs:ms,paused:true,
-  pausedAt:now,currentTrack:previous?.currentTrack||null,
-  trackFeedback:copy(previous?.trackFeedback||record?.trackFeedback||[]),
-  musicOffsetMs:Number.isFinite(Number(previous?.musicOffsetMs))?
-   Number(previous.musicOffsetMs):0,
-  lastSpotifyProgress:observed?copy(observed):null,
-  resumeFromSavedPoint:!!observed
- };
-}
-function latestDone(done){
- return Object.keys(done||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0&&done[n])
-  .sort((a,b)=>b-a)[0]||null;
-}
-function recentlyFinished(done,n,now=Date.now()){
- const at=parseTime(done?.[n]?.finishedAt);
- return at!==null&&now>=at&&now-at<=48*60*60*1000;
-}
+const {makePausedSession,latestDone,recentlyFinished}=window.HSReadingEngine;
 window.HSReadingRecoveryModel={makePausedSession,latestDone,recentlyFinished};
 if(typeof document==="undefined")return;
 
@@ -96,13 +64,7 @@ reopenDialog.accept.onclick=()=>{
  const request=reopenTarget;reopenTarget=null;reopenDialog.dlg.close();
  if(!request||state.active||request.book!==state.activeBookSlug||
   request.chapter!==latestDone(state.done)||!state.done[request.chapter])return;
- const {book,chapter}=request,b=state.books[book],record=copy(state.done[chapter]);
- const snapshot=b.recentFinishSnapshot?.book===book&&
-  b.recentFinishSnapshot?.chapter===chapter?b.recentFinishSnapshot:null;
- const reopened=makePausedSession(chapter,record,snapshot);
- if(!tryReading(d=>{const bookState=d.books[book];bookState.pendingReopens=bookState.pendingReopens||{};
- bookState.pendingReopens[chapter]={record,reopenedAt:new Date().toISOString()};
- delete d.done[chapter];d.active=reopened;d.view="reading"}))return;
+ if(!tryReading(d=>{HSReadingEngine.reopen(d,request.chapter,Date.now());d.view="reading"}))return;
  // Cloud row, if any, is not deleted; restoring an old pull cannot silently
  // re-complete a deliberately reopened chapter (see cloudPullLogs guard).
  if(feedback.open)feedback.close();

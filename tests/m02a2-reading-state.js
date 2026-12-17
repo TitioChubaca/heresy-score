@@ -8,7 +8,7 @@ function setup(){
  let now=1000000,disk,writes=0,fail=false,opened=0,rendered=0;
  const storage={setItem(k,v){if(fail)throw Error("quota");disk=v;writes++},getItem(){return disk}};
  const c={state,HSBooks:B,HSPersistence:P,localStorage:storage,KEY:"synthetic",Date:class extends Date{static now(){return now}constructor(...a){super(...(a.length?a:[now]))}},toast(){},render(){rendered++},openLog(){opened++},renderNow(){},renderSpotify(){},refreshPlayer(){},renderTrackFeedbackState(){},spotifyConnected:()=>false};
- vm.createContext(c);vm.runInContext(extract("function commitReading(","function toast(")+extract("async function toggleSessionPause(){","async function detectSpotifyDevice(")+extract("function finish(){","function openLog(c)")+extract("function markCurrentTrack(","async function spotifyPause("),c);
+ vm.createContext(c);vm.runInContext(read("scripts/reading-engine.js"),c);vm.runInContext(extract("function commitReading(","function toast(")+extract("async function toggleSessionPause(){","async function detectSpotifyDevice(")+extract("function finish(){","function openLog(c)")+extract("function markCurrentTrack(","async function spotifyPause("),c);
  P.save(storage,"synthetic",state,B);
  return {B,P,state,c,storage,fail:v=>fail=v,advance:v=>now+=v,writes:()=>writes,disk:()=>disk,opened:()=>opened,rendered:()=>rendered};
 }

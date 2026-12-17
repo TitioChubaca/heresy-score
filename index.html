@@ -88,6 +88,7 @@ dialog{border:1px solid #536c49;background:#0a100a;color:var(--bone);width:calc(
 <dialog id="archiveDialog"><div class="eyebrow" id="archiveDialogType">Archive Dossier</div><div id="archiveDialogName" class="title" style="font-size:19px;margin:5px 0 4px"></div><div id="archiveDialogMeta" class="small"></div><div id="archiveDialogVisual" class="archive-dialog-visual"></div><div id="archiveDialogNote" class="small" style="margin-top:9px"></div><div class="actions"><button class="btn primary" id="closeArchive">Close Dossier</button></div></dialog><dialog id="personDialog"><div class="eyebrow">Spoiler-Safe Visual Dossier</div><div id="personDialogName" class="title" style="font-size:19px;margin:5px 0 4px"></div><div id="personDialogRole" class="small"></div><img id="personDialogImg" class="person-dialog-img" alt=""><div id="personDialogNote" class="small" style="margin-top:9px"></div><div class="actions"><button class="btn primary" id="closePerson">Close Dossier</button></div></dialog><dialog id="feedbackDialog"><div class="eyebrow">Post-Reading Log</div><div id="fbChapter" class="title" style="font-size:19px;margin:5px 0 14px">Chapter</div><div class="seg-label">Duração da trilha</div><div class="seg" data-key="length"><button data-value="short">Curta</button><button data-value="good">Boa</button><button data-value="long">Longa</button></div><div class="seg-label">Intensidade geral</div><div class="seg" data-key="intensity"><button data-value="low">Baixa</button><button data-value="good">Boa</button><button data-value="high">Alta</button></div><div class="seg-label">Abertura / build-up</div><div class="seg" data-key="opening"><button data-value="low">Baixa</button><button data-value="good">Boa</button><button data-value="high">Épica demais</button></div><div class="seg-label">Pico de ação</div><div class="seg" data-key="peak"><button data-value="low">Fraco</button><button data-value="good">Bom</button><button data-value="high">Forte demais</button></div><textarea id="fbNotes" placeholder="Momentos, faixas e encaixes..."></textarea><div class="actions"><button class="btn" id="closeFb">Later</button><button class="btn primary" id="saveFeedback">Archive Log</button></div></dialog><div id="toast" class="toast">saved</div>
 <script src="./scripts/book-registry.js"></script>
 <script src="./scripts/book-state.js"></script>
+<script src="./scripts/reading-engine.js"></script>
 <script src="./scripts/local-persistence.js"></script>
 <script src="./data/eisenstein-score.js"></script>
 <script src="./data/eisenstein-compendium.js"></script>
@@ -106,7 +107,7 @@ function tryReading(mutate){try{commitReading(mutate);return true}catch(e){toast
 function stateScope(kind){return HSPersistence.capture(state,kind)}
 function scopeCurrent(token){return HSPersistence.current(state,token)}
 function afterSaved(fn){try{fn()}catch(e){console.error("Saved locally; display refresh failed",e);toast("Dados salvos. Reabra a tela para atualizar.")}}
-function elapsed(){if(!state.active)return 0;let base=state.active.elapsedMs||0;if(state.active.paused)return base;return base+(Date.now()-(state.active.resumedAt||state.active.startedAt||Date.now()))}function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1000)}
+function elapsed(){return HSReadingEngine.elapsed(state,Date.now())}function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1000)}
 function maxClearance(){let done=Object.keys(state.done||{}).map(Number).filter(Boolean);return Math.max(0,...done)}
 function label(v,map){return map[v]||"—"}
 function renderDirective(){let n=maxClearance(),next=n+1;if(state.active){$("directive").innerHTML='READING ACTIVE // <strong>CHAPTER '+String(state.active.chapter).padStart(2,"0")+'</strong>';return}let meta=SCORE_META[next];if(meta&&SCORES[next]){$("directive").innerHTML='Próxima faixa: <strong>'+meta.startCue+'</strong> // CHAPTER '+String(next).padStart(2,"0")+' // score ready';return}$("directive").innerHTML='CHAPTER '+String(next).padStart(2,"0")+' // <strong>score calibration pending</strong>. Playlist remains sealed until the next cue sheet is curated.'}
@@ -322,7 +323,7 @@ if(!tryReading(d=>{if(Number.isFinite(p.progress_ms)&&expectedPlaylist&&
   uri:next.uri,positionMs:Math.max(0,Math.floor(p.progress_ms)),
   capturedAt:Date.now(),playlistId:expectedPlaylist
  };
-}d.spotify.deviceActive=true;if(p.is_playing&&d.active.paused&&d.active.elapsedMs===0){d.active.paused=false;d.active.resumedAt=Date.now();d.active.pausedAt=null}if(!d.active.currentTrack||d.active.currentTrack.uri!==next.uri){d.active.currentTrack=next}}))return;renderTrackFeedbackState();renderNow()}
+}d.spotify.deviceActive=true;if(p.is_playing&&d.active.paused&&d.active.elapsedMs===0){HSReadingEngine.resume(d,Date.now())}if(!d.active.currentTrack||d.active.currentTrack.uri!==next.uri){d.active.currentTrack=next}}))return;renderTrackFeedbackState();renderNow()}
 function renderTrackFeedbackState(){let el=$("trackFeedbackState");if(!el)return;if(!state.active||!state.active.currentTrack){el.textContent="no track mark";return}let cur=state.active.currentTrack,last=[...(state.active.trackFeedback||[])].reverse().find(x=>x.uri===cur.uri);el.textContent=last?(last.verdict==="mismatch"?"⚠ marked mismatch":"✓ marked fit"):"no mark for current track"}
 function markCurrentTrack(verdict){if(!state.active||!state.active.currentTrack){toast("Spotify track not detected yet");return}if(!tryReading(d=>{d.active.trackFeedback=d.active.trackFeedback||[];let cur=d.active.currentTrack,idx=d.active.trackFeedback.findIndex(x=>x.uri===cur.uri);let mark={...cur,verdict,elapsedMs:Math.round(elapsed()),markedAt:new Date().toISOString()};if(idx>=0)d.active.trackFeedback[idx]=mark;else d.active.trackFeedback.push(mark)}))return;renderTrackFeedbackState();toast(verdict==="mismatch"?"track flagged":"track fit archived")}
 async function spotifyPause(){try{let suffix=state.spotify.deviceId?"?device_id="+encodeURIComponent(state.spotify.deviceId):"";await spotifyApi("/me/player/pause"+suffix,{method:"PUT"});return true}catch(e){return false}}
@@ -330,13 +331,15 @@ async function spotifyResume(){let err="";try{let d=await spotifyResolveDevice()
 async function spotifyNext(){try{await spotifyApi("/me/player/next",{method:"POST"});setTimeout(refreshPlayer,500)}catch(e){toast(e.message)}}
 async function spotifyPrev(){try{await spotifyApi("/me/player/previous",{method:"POST"});setTimeout(refreshPlayer,500)}catch(e){toast(e.message)}}
 async function spotifyFinalCue(){if(!state.active)return;let meta=SCORE_META[state.active.chapter],idx=meta&&meta.finalCueIndex;if(idx==null){toast("no protected final cue");return}if(!state.spotify.playlistId){toast("playlist not synced");return}try{await spotifyApi("/me/player/play",{method:"PUT",body:JSON.stringify({context_uri:"spotify:playlist:"+state.spotify.playlistId,offset:{position:idx},position_ms:0})});setTimeout(refreshPlayer,500);toast("final cue engaged")}catch(e){toast(e.message)}}
-async function toggleSessionPause(){if(!state.active)return;if(state.active.paused){if(!tryReading(d=>{d.active.paused=false;d.active.resumedAt=Date.now();d.active.pausedAt=null}))return;renderNow();let ok=true;if(spotifyConnected())ok=await spotifyResume();if(ok){if(spotifyConnected()&&!tryReading(d=>{d.spotify.deviceActive=true}))return;renderSpotify();refreshPlayer();toast("session resumed")}else{renderSpotify();refreshPlayer();toast("timer resumed // Spotify playback not confirmed")}}else{if(!tryReading(d=>{d.active.elapsedMs=elapsed();d.active.paused=true;d.active.pausedAt=Date.now()}))return;if(spotifyConnected())await spotifyPause();renderNow();refreshPlayer();toast("session paused")}}
+async function toggleSessionPause(){if(!state.active)return;if(state.active.paused){if(!tryReading(d=>{HSReadingEngine.resume(d,Date.now())}))return;renderNow();let ok=true;if(spotifyConnected())ok=await spotifyResume();if(ok){if(spotifyConnected()&&!tryReading(d=>{d.spotify.deviceActive=true}))return;renderSpotify();refreshPlayer();toast("session resumed")}else{renderSpotify();refreshPlayer();toast("timer resumed // Spotify playback not confirmed")}}else{if(!tryReading(d=>{HSReadingEngine.pause(d,Date.now())}))return;if(spotifyConnected())await spotifyPause();renderNow();refreshPlayer();toast("session paused")}}
 async function detectSpotifyDevice(){if(!spotifyConnected()){state.spotify.deviceActive=null;return null}try{let d=await spotifyResolveDevice(),available=!!d;state.spotify.deviceActive=d?!!d.is_active:false;save();renderSpotify();return available}catch(e){state.spotify.deviceActive=null;return null}}
 function renderSpotify(){let connected=spotifyConnected(),device=state.spotify.deviceActive,name=state.spotify.deviceName;$("spotifyState").classList.toggle("on",connected);$("spotifyStateText").textContent=!connected?"Spotify disconnected":device===true?"Spotify linked // "+(name||"device")+" active":name?"Spotify linked // "+name+" available":"Spotify linked // no playback device reported";$("spotifyClientId").value=state.spotify.clientId||"";$("spotifyRedirect").value=spotifyRedirectUri();$("spotifyConnect").textContent=connected?"Reconnect Spotify":"Connect Spotify";$("spotifyDisconnect").disabled=!connected;$("openSpotifyBtn").disabled=!(state.spotify.playlistUrl||state.playlistUrl)}
 let beginPending=false;
 async function begin(c){
- if(state.active||beginPending)return;
+ if(state.active||beginPending||!HSBookRegistry.unit(state.activeBookSlug,c.number))return;
  const sourceBook=state.activeBookSlug||HSBooks.IV;
+ const bookScope=stateScope("book"),sessionScope=stateScope("session");
+ const valid=()=>scopeCurrent(bookScope)&&scopeCurrent(sessionScope)&&!state.active;
  if(sourceBook===HSBooks.VI&&!spotifyConnected()){
   toast("Prelude exige Spotify conectado e verificação das gravações antes de começar.");return;
  }
@@ -348,9 +351,9 @@ async function begin(c){
    toast("syncing chapter score");
    try{
     const id=await spotifySyncChapter(c.number);
-    if(state.activeBookSlug!==sourceBook)return;
+    if(!valid())return;
     started=await spotifyStartPlaylist(id);
-    if(state.activeBookSlug!==sourceBook)return;
+    if(!valid())return;
     state.spotify.deviceActive=!!started;
     toast(started?"score synced // playback started":"score synced // Spotify device inactive");
    }catch(e){
@@ -365,10 +368,9 @@ async function begin(c){
     return;
    }
   }
-  if(state.activeBookSlug!==sourceBook||state.active)return;
+  if(!valid())return;
   let now=Date.now(),waitForSpotify=connected&&!started;
-  if(!tryReading(d=>{d.active={chapter:c.number,startedAt:now,resumedAt:now,elapsedMs:0,
-   paused:waitForSpotify,pausedAt:waitForSpotify?now:null,currentTrack:null,trackFeedback:[]}}))return;
+  if(!tryReading(d=>{HSReadingEngine.start(d,HSBookRegistry,c.number,waitForSpotify,now)}))return;
   render();
   if(started)refreshPlayer();
   if(waitForSpotify)toast("Open Spotify, return here, then Resume");
@@ -379,41 +381,14 @@ async function begin(c){
 function renderNow(){if(!state.active){$("now").classList.remove("active");$("now").classList.remove("paused");clearInterval(tick);tick=null;clearInterval(playerPoll);playerPoll=null;return}$("now").classList.add("active");$("now").classList.toggle("paused",!!state.active.paused);$("nowChapter").textContent=HSBooks.unitLabel(state.activeBookSlug,state.active.chapter);$("pauseBtn").textContent=state.active.paused?"Resume":"Pause";$("playbackState").textContent=state.active.paused?"session paused":"linked";let meta=SCORE_META[state.active.chapter]||{};$("finalCueBtn").style.display=meta.finalCueIndex==null?"none":"";$("finalCueBtn").disabled=!!state.active.paused;$("prevTrackBtn").disabled=!spotifyConnected();$("nextTrackBtn").disabled=!spotifyConnected();let u=()=>$("timer").textContent=fmt(elapsed());u();if(!tick)tick=setInterval(u,1000);renderTrackFeedbackState();if(!playerPoll){refreshPlayer();playerPoll=setInterval(refreshPlayer,12000)}}
 function finish(){
  if(!state.active)return;
- const c=state.active.chapter,ms=elapsed(),startedAt=state.active.startedAt;
- const runtime=state.spotify.chapterRuntime?.[c],lastTrack=state.active.currentTrack;
- // Passive telemetry only. Spotify playback can be paused, resumed or skipped
- // independently, so unused tracks derived from minutes are ESTIMATES.
- let remainingMs=null,remainingTrackEstimate=null;
- if(runtime?.verified&&Array.isArray(runtime.auditTracks)&&Number.isFinite(runtime.durationMs)){
-  remainingMs=Math.max(0,runtime.durationMs-ms);
-  let consumed=0,index=0;
-  while(index<runtime.auditTracks.length&&consumed+runtime.auditTracks[index].seconds*1000<=ms){
-   consumed+=runtime.auditTracks[index].seconds*1000;index++;
-  }
-  remainingTrackEstimate=runtime.auditTracks.length-index;
- }
- if(!tryReading(d=>{
- const b=d.books[d.activeBookSlug];
- b.recentFinishSnapshot={chapter:c,book:d.activeBookSlug,active:JSON.parse(JSON.stringify(d.active)),elapsedMs:ms,closedAt:Date.now()};
- d.done[c]={...(d.done[c]||{}),minutes:Math.max(1,Math.round(ms/60000)),
-  startedAt:new Date(startedAt).toISOString(),finishedAt:new Date().toISOString(),
-  trackFeedback:[...(state.active.trackFeedback||[])],
-  musicTelemetry:{source:"passive-reading-timer-estimate",readDurationMs:ms,
-   auditedScoreDurationMs:Number.isFinite(runtime?.durationMs)?runtime.durationMs:null,
-   estimatedUnusedMs:remainingMs,estimatedRemainingTracks:remainingTrackEstimate,
-   lastObservedTrack:lastTrack?.title||null,
-   lastSpotifyProgress:state.active.lastSpotifyProgress||
-    null,sceneAccuracyVerified:false},
-  cloudSynced:false,sceneMarkers:Array.isArray(d.active.sceneMarkers)?[...d.active.sceneMarkers]:[]};
- const suspended=b.pendingReopens?.[c];
- if(suspended){const old=suspended.record||{},fresh=d.done[c];for(const k of ["notes","length","intensity","opening","peak","feedbackIssues"]){if(fresh[k]===undefined||fresh[k]==="")if(old[k]!==undefined)fresh[k]=JSON.parse(JSON.stringify(old[k]))}delete b.pendingReopens[c];fresh.cloudSynced=false}
- d.active=null;
- }))return;target=c;afterSaved(()=>{openLog(c);render()});
+ const c=state.active.chapter;
+ if(!tryReading(d=>HSReadingEngine.finish(d,Date.now())))return;
+ target=c;afterSaved(()=>{openLog(c);render()});
 }
 let feedbackBookScope=null;
 function openLog(c){target=c;feedbackBookScope=stateScope("book");let d=state.done[c]||{};$("fbChapter").textContent=HSBooks.unitLabel(state.activeBookSlug,c)+" // "+(d.minutes||"?")+" MIN";$("fbNotes").value=d.notes||"";document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[s.dataset.key]===b.dataset.value)));$("feedbackDialog").showModal()}
 document.querySelectorAll(".seg").forEach(s=>s.onclick=e=>{let b=e.target.closest("button[data-value]");if(!b)return;s.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
-$("finishBtn").onclick=finish;$("trackFitBtn").onclick=()=>markCurrentTrack("fit");$("trackMismatchBtn").onclick=()=>markCurrentTrack("mismatch");$("pauseBtn").onclick=toggleSessionPause;$("nextTrackBtn").onclick=spotifyNext;$("prevTrackBtn").onclick=spotifyPrev;$("finalCueBtn").onclick=spotifyFinalCue;$("openSpotifyBtn").onclick=()=>{let u=state.spotify.playlistUrl||state.playlistUrl||PLAYLIST;window.open(u,"_blank")};$("cancelBtn").onclick=()=>{if(tryReading(d=>{d.active=null}))render()};$("closeFb").onclick=()=>$("feedbackDialog").close();$("savePlaylist").onclick=()=>{if(!tryReading(d=>{d.playlistUrl=$("playlistUrl").value.trim()||PLAYLIST}))return;toast("link archived")};$("copyRedirect").onclick=async()=>{try{await navigator.clipboard.writeText(spotifyRedirectUri());toast("redirect URI copied")}catch(e){$("spotifyRedirect").select()}};$("spotifyConnect").onclick=spotifyLogin;$("spotifyDisconnect").onclick=()=>{if(!tryReading(d=>{d.spotify.accessToken="";d.spotify.refreshToken="";d.spotify.expiresAt=0}))return;renderSpotify();toast("Spotify disconnected")};$("cloudConnect").onclick=cloudConnect;$("cloudPull").onclick=()=>cloudPullLogs(true);$("cloudDisconnect").onclick=()=>{if(!tryReading(d=>{d.cloud.enabled=false;d.cloud.userDisabled=true;d.cloud.lastError=""}))return;renderCloud();toast("cloud disconnected")};$("closePerson").onclick=()=>$("personDialog").close();$("saveFeedback").onclick=async(event,issues)=>{if(!target||!scopeCurrent(feedbackBookScope)||!state.done[target])return;if(!tryReading(s=>{let d=s.done[target]||{};if(Array.isArray(issues))d.feedbackIssues=issues;document.querySelectorAll(".seg").forEach(s=>{let o=s.querySelector(".on");if(o)d[s.dataset.key]=o.dataset.value});d.notes=$("fbNotes").value.trim();d.cloudSynced=false;s.done[target]=d}))return;$("feedbackDialog").close();render();const logChapter=target,bookScope=stateScope("book");if(state.cloud.enabled)await cloudPushChapter(logChapter,false);if(!scopeCurrent(bookScope)||!state.done[logChapter])return;toast(state.done[logChapter].cloudSynced?"field log archived // cloud":"field log archived")};
+$("finishBtn").onclick=finish;$("trackFitBtn").onclick=()=>markCurrentTrack("fit");$("trackMismatchBtn").onclick=()=>markCurrentTrack("mismatch");$("pauseBtn").onclick=toggleSessionPause;$("nextTrackBtn").onclick=spotifyNext;$("prevTrackBtn").onclick=spotifyPrev;$("finalCueBtn").onclick=spotifyFinalCue;$("openSpotifyBtn").onclick=()=>{let u=state.spotify.playlistUrl||state.playlistUrl||PLAYLIST;window.open(u,"_blank")};$("cancelBtn").onclick=()=>{if(tryReading(d=>{HSReadingEngine.cancel(d)}))render()};$("closeFb").onclick=()=>$("feedbackDialog").close();$("savePlaylist").onclick=()=>{if(!tryReading(d=>{d.playlistUrl=$("playlistUrl").value.trim()||PLAYLIST}))return;toast("link archived")};$("copyRedirect").onclick=async()=>{try{await navigator.clipboard.writeText(spotifyRedirectUri());toast("redirect URI copied")}catch(e){$("spotifyRedirect").select()}};$("spotifyConnect").onclick=spotifyLogin;$("spotifyDisconnect").onclick=()=>{if(!tryReading(d=>{d.spotify.accessToken="";d.spotify.refreshToken="";d.spotify.expiresAt=0}))return;renderSpotify();toast("Spotify disconnected")};$("cloudConnect").onclick=cloudConnect;$("cloudPull").onclick=()=>cloudPullLogs(true);$("cloudDisconnect").onclick=()=>{if(!tryReading(d=>{d.cloud.enabled=false;d.cloud.userDisabled=true;d.cloud.lastError=""}))return;renderCloud();toast("cloud disconnected")};$("closePerson").onclick=()=>$("personDialog").close();$("saveFeedback").onclick=async(event,issues)=>{if(!target||!scopeCurrent(feedbackBookScope)||!state.done[target])return;if(!tryReading(s=>{let d=s.done[target]||{};if(Array.isArray(issues))d.feedbackIssues=issues;document.querySelectorAll(".seg").forEach(s=>{let o=s.querySelector(".on");if(o)d[s.dataset.key]=o.dataset.value});d.notes=$("fbNotes").value.trim();d.cloudSynced=false;s.done[target]=d}))return;$("feedbackDialog").close();render();const logChapter=target,bookScope=stateScope("book");if(state.cloud.enabled)await cloudPushChapter(logChapter,false);if(!scopeCurrent(bookScope)||!state.done[logChapter])return;toast(state.done[logChapter].cloudSynced?"field log archived // cloud":"field log archived")};
 document.querySelectorAll("[data-archive-filter]").forEach(b=>b.onclick=()=>{if(tryReading(d=>{d.archiveFilter=b.dataset.archiveFilter}))renderArchive()});$("closeArchive").onclick=()=>$("archiveDialog").close();$("copyArchiveCode").onclick=async()=>{try{await navigator.clipboard.writeText(state.cloud.token||"");toast("archive recovery code copied")}catch(e){toast("copy unavailable")}};$("importArchiveCode").onclick=async()=>{let code=$("archiveImportCode").value.trim();if(code.length<12){toast("invalid recovery code");return}if(!tryReading(d=>{d.cloud.token=code;d.cloud.userDisabled=false;d.cloud.enabled=true;d.cloud.lastError=""}))return;renderCloud();await cloudPullLogs(true);$("archiveImportCode").value=""};$("chapterArchiveToggle").onclick=()=>{if(tryReading(d=>{d.showAllChapters=!d.showAllChapters}))render()};$("menuBtn").onclick=()=>{let m=$("navMenu"),open=!m.classList.contains("open");m.classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",String(open))};document.querySelectorAll(".navitem").forEach(b=>b.onclick=()=>setView(b.dataset.view));document.addEventListener("click",e=>{if(!e.target.closest(".mast")){$("navMenu").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false")}});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt=e;$("install").classList.add("show")});$("installBtn").onclick=async()=>{if(!prompt)return;prompt.prompt();await prompt.userChoice;prompt=null;$("install").classList.remove("show")};window.addEventListener("appinstalled",()=>toast("app installed"));
 window.addEventListener("load",async()=>{let stand=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;$("mode").textContent=stand?"APP SHELL":"WEB LINK";if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});$("spotifyRedirect").value=spotifyRedirectUri();await handleSpotifyCallback();render();if(spotifyConnected())detectSpotifyDevice();if(state.cloud.enabled){cloudSyncAll(false).then(()=>cloudPullLogs(false)).catch(()=>{})}});window.addEventListener("focus",()=>{if(spotifyConnected())detectSpotifyDevice()});if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!state.active&&!window.__hsReloadAfterSW){window.__hsReloadAfterSW=true;location.reload()}else if(state.active)toast("Atualização disponível; reinicie o app depois da leitura")});
