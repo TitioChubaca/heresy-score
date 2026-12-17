@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "books": [
+    {
+      "id": "synthetic-a",
+      "title": "Atlas A",
+      "units": [
+        {
+          "index": 1,
+          "id": "opening",
+          "kind": "prelude",
+          "label": "Prelude"
+        },
+        {
+          "index": 2,
+          "id": "chapter-1",
+          "kind": "chapter",
+          "label": "Chapter 1"
+        },
+        {
+          "index": 3,
+          "id": "closing",
+          "kind": "aftermath",
+          "label": "Aftermath"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-b",
+      "title": "Atlas B",
+      "units": [
+        {
+          "index": 1,
+          "id": "chapter-1",
+          "kind": "chapter",
+          "label": "Chapter 1"
+        }
+      ]
+    }
+  ]
+}
