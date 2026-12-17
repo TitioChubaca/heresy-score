@@ -29,10 +29,17 @@ function fields(obj,keys){
 const track=x=>fields(x,"uri title artist verdict elapsedMs markedAt");
 const progress=x=>x===null?null:fields(x,"uri positionMs capturedAt playlistId");
 const feedback=x=>x.filter(v=>v&&typeof v==="object"&&!Array.isArray(v)).map(track);
+const markers=x=>x.filter(v=>v&&typeof v==="object"&&!Array.isArray(v)).map(v=>{
+ const r=fields(v,"kind type elapsedMs markedAt atMs createdAt at");
+ if(v.track===null)r.track=null;
+ else if(v.track&&typeof v.track==="object"&&!Array.isArray(v.track))r.track=fields(v.track,"uri title artist");
+ return r;
+});
 function record(x){
- const r=fields(x,"minutes length intensity opening peak notes startedAt finishedAt cloudSynced cloudSyncedAt restoredFromBackup");
+ const r=fields(x,"minutes length intensity opening peak notes startedAt finishedAt cloudSynced cloudSyncedAt restoredFromBackup readingType");
  if(Array.isArray(x?.feedbackIssues))r.feedbackIssues=x.feedbackIssues.filter(v=>typeof v==="string");
  if(Array.isArray(x?.trackFeedback))r.trackFeedback=feedback(x.trackFeedback);
+ if(Array.isArray(x?.sceneMarkers))r.sceneMarkers=markers(x.sceneMarkers);
  if(x?.musicTelemetry&&typeof x.musicTelemetry==="object"){
   const m=x.musicTelemetry;
   r.musicTelemetry=fields(m,"source readDurationMs auditedScoreDurationMs estimatedUnusedMs estimatedRemainingTracks lastObservedTrack sceneAccuracyVerified");
@@ -46,6 +53,7 @@ function session(x){
  if(x.currentTrack!==undefined)r.currentTrack=x.currentTrack===null?null:track(x.currentTrack);
  if(x.lastSpotifyProgress!==undefined)r.lastSpotifyProgress=progress(x.lastSpotifyProgress);
  if(Array.isArray(x.trackFeedback))r.trackFeedback=feedback(x.trackFeedback);
+ if(Array.isArray(x.sceneMarkers))r.sceneMarkers=markers(x.sceneMarkers);
  return r;
 }
 function chapterMap(x,max,project){

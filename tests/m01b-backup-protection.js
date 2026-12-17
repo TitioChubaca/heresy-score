@@ -38,3 +38,20 @@ test("reopened logs remain open even if reopened after preview; render failure i
  s.books[b.HS.IV].pendingReopens={2:{record:{minutes:7}}};b.renderFail(true);b.apply();
  assert.equal(s.done[2],undefined);assert.equal(s.done[3].minutes,12);assert.equal(JSON.parse(b.stored()).done[3].minutes,12);assert.match(b.el("#hsImportPreview").textContent,/Dados salvos/);assert.equal(b.el("#hsImportApply").disabled,true);
 });
+
+test("ARQ01B1 marker and legacy reading type export/restore stay credential-free",async()=>{
+ const b=setup(),s=b.state,slug=b.HS.IV;
+ const mark={kind:"need-action",elapsedMs:123,at:"2026-01-01T00:00:00.000Z",track:{uri:"fake",title:"synthetic",artist:"synthetic",secret:"SYNTH_MARK_SECRET"},token:"SYNTH_MARK"};
+ s.done[1]={minutes:5,notes:"synthetic",readingType:"epilogue",sceneMarkers:[mark]};
+ s.active={chapter:2,paused:true,elapsedMs:123,sceneMarkers:[mark]};
+ s.books[slug].pendingReopens={3:{record:{minutes:5,sceneMarkers:[mark]}}};
+ s.books[slug].recentFinishSnapshot={chapter:3,book:slug,active:s.active,elapsedMs:123,closedAt:1};
+ const raw=await b.export(),backup=JSON.parse(raw),book=backup.books[slug];
+ assert(!raw.includes("SYNTH_MARK"));assert.equal(book.done[1].sceneMarkers[0].track.title,"synthetic");
+ assert.equal(book.done[1].readingType,"epilogue");assert.equal(book.active.sceneMarkers[0].elapsedMs,123);
+ assert.equal(book.pendingReopens[3].record.sceneMarkers[0].kind,"need-action");
+ assert.equal(book.recentFinishSnapshot.active.sceneMarkers[0].elapsedMs,123);
+ const target=setup();await target.preview(backup);target.apply();
+ assert.equal(target.state.done[1].sceneMarkers[0].elapsedMs,123);assert.equal(target.state.done[1].readingType,"epilogue");
+ assert(!target.stored().includes("SYNTH_MARK"));
+});
