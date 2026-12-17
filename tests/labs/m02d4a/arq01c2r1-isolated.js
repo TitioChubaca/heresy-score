@@ -17,7 +17,7 @@ const assets={"/demo":html("arq01b2-demo.html"),"/demo.js":js(neutral+"\n"+read(
  await new Promise(r=>server.listen(0,"127.0.0.1",r));
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-r1-isolated-"));
  try{
-  const result=await new Promise((resolve,reject)=>{const child=spawn("python",[path.join(__dirname,process.env.HS_R1_STANDALONE==="1"?"arq01c2r1-standalone.py":"arq01c2r1-isolated.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});child.on("error",reject);child.on("exit",resolve);child.stdin.end(JSON.stringify({origin:"http://127.0.0.1:"+server.address().port,control:authority.control,tmp,attempts:Number(process.env.HS_R1_ATTEMPTS||2)}))});
+  const result=await new Promise((resolve,reject)=>{const child=spawn("python",[path.join(__dirname,process.env.HS_R2_AB==="1"?"arq01c2r2-ab.py":process.env.HS_R2_STANDALONE==="1"?"arq01c2r2-standalone.py":process.env.HS_R1_STANDALONE==="1"?"arq01c2r1-standalone.py":"arq01c2r1-isolated.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});child.on("error",reject);child.on("exit",resolve);child.stdin.end(JSON.stringify({origin:"http://127.0.0.1:"+server.address().port,control:authority.control,tmp,attempts:Number(process.env.HS_R1_ATTEMPTS||2)}))});
   process.exitCode=result||0;
  }finally{await new Promise(r=>server.close(r));fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -9,7 +9,10 @@ with sync_playwright() as p:
   page=ctx.new_page();page.goto(origin+"/demo",wait_until="load");page.wait_for_function("()=>!!window.arq");return page
  def connect(page): assert page.evaluate("t=>arq.connect('synthetic-b',t)",c["tokenB"])
  def write(page,op,*args):return page.evaluate("([op,args])=>arq.write(op,...args)",[op,list(args)])
- def cmd(page,op,details=None,verify=False):return page.evaluate("([op,d,v])=>arq.musical(op,1,d,v)",[op,details or {},verify])
+ def cmd(page,op,details=None,verify=False):
+  t=time.monotonic();r=page.evaluate("([op,d,v])=>arq.musical(op,1,d,v)",[op,details or {},verify])
+  print("R2 CLIENT "+json.dumps({"suite":"C1","operation":op,"verify":verify,"ms":round((time.monotonic()-t)*1000),"ok":r.get("ok"),"code":r.get("code"),"unknown":r.get("outcomeUnknown",False)}),flush=True)
+  return r
  def control(ctx,d={}):
   r=ctx.request.post(origin+"/test-control",data=d,headers={"x-lab-control":c["control"]});assert r.ok;return r.json()["music"]["effects"]
  def get_snapshot(page):return page.evaluate("()=>arq.exportProfile()")
@@ -21,7 +24,15 @@ with sync_playwright() as p:
   assert not write(page,"log",1,"wrong reader")["ok"]
   connect(page);assert write(page,"switchBook",book)["ok"]
   assert write(page,"log",1,"synthetic C1")["ok"];assert page.evaluate("()=>arq.push(1,null)")["ok"]
-  created=cmd(page,"createPlaylist",{"name":"Synthetic C1"});assert created["ok"],created
+  created=cmd(page,"createPlaylist",{"name":"Synthetic C1"})
+  if not created["ok"] and created.get("outcomeUnknown"):
+   pending=get_snapshot(page)["music"]["uncertain"]
+   before_failed=control(ctx)
+   blocked=cmd(page,"createPlaylist",{"name":"Synthetic C1"})
+   assert blocked["code"]=="verification-required" and get_snapshot(page)["music"]["uncertain"]==pending
+   assert control(ctx)==before_failed
+   print("R2 UNEXPECTED CREATE TIMEOUT pending retained; replay blocked; effects unchanged during repeat",flush=True)
+  assert created["ok"],created
   pl=created["data"]["id"];assert cmd(page,"replaceItems",{"playlistId":pl,"uris":["spotify:track:MockOne"]})["ok"];assert cmd(page,"play",{"playlistId":pl,"positionMs":0})["ok"]
   before=control(ctx,{"delayMusic":3000});lost=cmd(page,"next");assert not lost["ok"] and lost["outcomeUnknown"],lost;assert control(ctx)==before+1
   assert write(page,"reopen",1)["ok"]

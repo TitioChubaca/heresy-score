@@ -10,7 +10,7 @@ function create({assets}){
  const cert=wrap({schema:1,kind:"signer",key:crypto.createPublicKey(signer).export({format:"jwk"}),expires:Date.now()+86400000},root);
  const sign=v=>({...wrap(v,signer),cert});
  const mock=require("./arq01b3-mock-spotify").create();
- const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0,leaseMs=120000;
+ const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0,leaseMs=120000,musicSeq=0;
  const routes=Object.keys(assets).filter(p=>p!=="/demo-sw.js");
  const nonce=()=>crypto.randomUUID();
  const canary=(book,n,kind)=>"SYNTH_"+kind.toUpperCase()+"_"+book+"_"+n;
@@ -47,6 +47,9 @@ function create({assets}){
   }
   if(!["/grant","/package","/reconcile","/mock-spotify","/mock-spotify-observe"].includes(u.pathname))return false;
   if(req.method!=="POST"||u.search){reply(404,{});return true}
+  const musical=u.pathname.startsWith("/mock-spotify"),traceId=musical?++musicSeq:0,start=performance.now();
+  const trace=(stage,extra={})=>{if(musical)console.log("R2 MUSIC "+JSON.stringify({traceId,route:u.pathname,stage,ms:Math.round(performance.now()-start),...extra}))};
+  if(musical){trace("received");res.once("finish",()=>trace("finish",{status:res.statusCode}));res.once("close",()=>trace("close",{finished:res.writableFinished}))}
   try{
    let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>150000){reply(413,{});return true}}
    const data=JSON.parse(raw||"{}");
@@ -58,12 +61,12 @@ function create({assets}){
     const g=await grants(query,registry,{role,owner:body.readerId});reply(g.epoch===body.epoch?200:403,{});return true
    }
    if(!id||id.role==="hs_a_legacy"){reply(401,{});return true}
-   const g=await grants(query,registry,id),now=Date.now();
+   trace("grant-start");const g=await grants(query,registry,id),now=Date.now();trace("grant-end");
    if(u.pathname==="/mock-spotify"||u.pathname==="/mock-spotify-observe"){
     const p=data.payload,operation=data.operation;
-    const authorized=async()=>{const current=await grants(query,registry,id),b=current.books[p?.book];return !!b&&(p.unit<=b.prefix||p.unit===b.music)};
+    trace("operation",{operation});const authorized=async()=>{trace("authorization-start");const current=await grants(query,registry,id),b=current.books[p?.book];trace("authorization-end");return !!b&&(p.unit<=b.prefix||p.unit===b.music)};
     if(!await authorized()){reply(403,{});return true}
-    const r=u.pathname==="/mock-spotify"?await mock.execute({id,operation,p,registry,authorized}):mock.observe({id,operation,p,registry});
+    trace("mock-start",mock.stats());const r=u.pathname==="/mock-spotify"?await mock.execute({id,operation,p,registry,authorized}):mock.observe({id,operation,p,registry});trace("mock-end",{status:r.status,drop:!!r.drop,...mock.stats()});
     if(r.drop){req.socket.destroy();return true}reply(r.status,r.data);return true
    }
    if(u.pathname==="/grant"){reply(200,sign({schema:1,kind:"lease",readerId:id.owner,editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+leaseMs}));return true}
@@ -72,7 +75,7 @@ function create({assets}){
    const wait=delay;delay=0;if(wait)await new Promise(r=>setTimeout(r,wait));
    const current=await grants(query,registry,id);if(current.epoch!==g.epoch){reply(403,{});return true}
    reply(200,sign({schema:1,readerId:id.owner,editorial,epoch:g.epoch,book,index,unitId:unit.id,kind,issued:now,expires:now+leaseMs,payload:{label:canary(book,index,kind)}}));return true
-  }catch{reply(400,{});return true}
+  }catch{trace("handler-error");reply(400,{});return true}
  }
  return {handler,control,configure:v=>shell=v,revoke:owner=>generations.set(owner,(generations.get(owner)||0)+1),delayNext:ms=>delay=ms,advanceEditorial:()=>editorial="e2",canary};
 }

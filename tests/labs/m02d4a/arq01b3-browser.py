@@ -16,7 +16,9 @@ with sync_playwright() as p:
  def connect(page):
   assert page.evaluate("(token)=>arq.connect('synthetic-a',token)",c["token"])
  def cmd(page,op,details=None,n=1,verify=False):
-  return page.evaluate("([op,n,d,v])=>arq.musical(op,n,d,v)",[op,n,details or {},verify])
+  t=time.monotonic();r=page.evaluate("([op,n,d,v])=>arq.musical(op,n,d,v)",[op,n,details or {},verify])
+  print("R2 CLIENT "+json.dumps({"suite":"B3","operation":op,"verify":verify,"ms":round((time.monotonic()-t)*1000),"ok":r.get("ok"),"code":r.get("code"),"unknown":r.get("outcomeUnknown",False)}),flush=True)
+  return r
  def write(page,op,*args):
   return page.evaluate("([op,args])=>arq.write(op,...args)",[op,list(args)])
  ctx=launch()
@@ -121,5 +123,20 @@ with sync_playwright() as p:
   stored=page.evaluate("()=>JSON.parse(localStorage.getItem('arq-b2-reading-synthetic-a:'+localStorage.getItem('arq-c1-profile-synthetic-a')))")
   assert stored["done"]["3"]["notes"] in ["first tab","second tab"]
   print("PASS actual browser storage restore/quota/restart, 67 playlist associations, two-tab writer lock",flush=True)
+  second.close()
+  assert write(page,"switchBook","flight-of-the-eisenstein")["ok"]
+  before_create=control(ctx,{"delayMusic":3000})
+  result=cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"})
+  assert not result["ok"] and result["outcomeUnknown"],result
+  pending=page.evaluate("()=>arq.exportProfile().music.uncertain")
+  assert any(entry[1]["operation"]=="createPlaylist" and entry[1]["payload"]["book"]=="flight-of-the-eisenstein" for entry in pending)
+  assert cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"})["code"]=="verification-required"
+  assert page.evaluate("()=>arq.exportProfile().music.uncertain")==pending
+  assert control(ctx)==before_create+1
+  assert cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"},verify=True)["ok"]
+  assert control(ctx)==before_create+1
+  assert cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"})["code"]=="already-created"
+  assert control(ctx)==before_create+1
+  print("R2 PASS deliberate createPlaylist timeout: durable intent, blocked duplicate, observed receipt, exactly one effect",flush=True)
  finally: ctx.close()
 print("ARQ01B3 BROWSER PASS 3/3",flush=True)
