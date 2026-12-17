@@ -41,6 +41,12 @@ try:
   control(configure={'delay':0})
   status(1,'narrative',403,'synthetic-b');status(1,'music',200,'synthetic-b');status(1,'music',403)
   assert 'SYNTH_PROTECTED_' not in page.evaluate("localStorage.getItem('sec02b1-authorized')||''")
+  # Corrupt cache envelope: wrong identity under correct key must fail offline.
+  page.evaluate("""()=>{const d=JSON.parse(localStorage.getItem('sec02b1-authorized'));for(const v of Object.values(d))v.reader='foreign';localStorage.setItem('sec02b1-authorized',JSON.stringify(d))}""")
+  ctx.set_offline(True);status(1,'music',503,'synthetic-b');ctx.set_offline(False)
+  assert ctx.request.get(url+'/content/synthetic-b/1/music').status==401
+  # Unexpected navigation must not fall back to the shell.
+  stray=ctx.new_page();response=stray.goto(url+'/unknown');assert response.status==404;stray.close()
   control(configure={'ttl':100})
   status(1,'music',200,'synthetic-b');page.wait_for_timeout(180);ctx.set_offline(True);status(1,'music',503,'synthetic-b');ctx.set_offline(False)
   control(configure={'ttl':86400000,'version':2,'broken':True})
