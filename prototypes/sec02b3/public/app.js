@@ -15,7 +15,7 @@ function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return
 function write(s){localStorage.setItem(KEY,JSON.stringify(s))}
 const lock=fn=>navigator.locks.request(LOCK,fn);
 function reset(){blocked=true;online=null;localStorage.setItem(TOMB,'1');const s={epoch:crypto.randomUUID(),lease:null,packages:{}};write(s);$('result').textContent='';return s.epoch}
-window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){if(online&&online.epoch!==read().epoch)online=null;blocked=!!localStorage.getItem(TOMB);$('result').textContent=''}});
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===TOMB||e.key===null){if(online&&online.epoch!==read().epoch)online=null;blocked=!!localStorage.getItem(TOMB);$('result').textContent=''}});
 async function connect(code){
  const epoch=await lock(reset);
  const r=await fetch('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),cache:'no-store'});
@@ -34,10 +34,10 @@ async function get(b,u,k){
  const offline=()=>lock(async()=>{if(blocked||localStorage.getItem(TOMB))return {status:401};const s=read();if(s.epoch!==start.epoch)return {status:409};const current=await verify(s.lease);if(!current||current.reader!==l.reader||current.version!==l.version)return {status:401};const v=await verify(s.packages[id]);return match(v,l,b,u,k)?{status:200,source:'offline',value:v.payload}:{status:503}});
  if(!online||online.epoch!==start.epoch){let check;try{check=await fetch('/reconcile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(start.lease),cache:'no-store'})}catch{return offline()}if(!check.ok)return lock(()=>{if(read().epoch!==start.epoch)return {status:409};try{reset()}catch{}return {status:401}});return offline()}
  let r;try{r=await fetch('/content/'+encodeURIComponent(b)+'/'+u+'/'+k,{headers:{Authorization:'Bearer '+online.token},cache:'no-store'})}catch{return offline()}
- if(!r.ok)return lock(()=>{const s=read();if(s.epoch!==start.epoch)return {status:409};try{if(r.status===401)reset();else if(r.status===403){delete s.packages[id];write(s)}}catch{return {status:507}}return {status:r.status}});
+ if(!r.ok)return lock(()=>{const s=read();if(s.epoch!==start.epoch)return {status:409};try{if(r.status===401)reset();else if(r.status===403){reset()}}catch{return {status:507}}return {status:r.status}});
  let envelope;try{const body=await r.text();if(body.length>200000)return {status:502};envelope=JSON.parse(body)}catch{return {status:502}};
  const v=await verify(envelope);if(!match(v,l,b,u,k))return {status:409};
- return lock(async()=>{const s=read();if(s.epoch!==start.epoch)return {status:409};if(!await verify(s.lease)||v.expires<=Date.now())return {status:401};try{write({...s,highWater:Math.max(s.highWater||0,Date.now()),packages:{...s.packages,[id]:envelope}})}catch{return {status:507}}return {status:200,source:'online',value:v.payload}});
+ return lock(async()=>{const s=read();if(s.epoch!==start.epoch||blocked||localStorage.getItem(TOMB))return {status:409};if(!await verify(s.lease)||v.expires<=Date.now())return {status:401};try{write({...s,highWater:Math.max(s.highWater||0,Date.now()),packages:{...s.packages,[id]:envelope}})}catch{return {status:507}}return {status:200,source:'online',value:v.payload}});
 }
 $('connect').onclick=async()=>{try{$('status').textContent=await connect($('code').value)?'Conectado':'Falha de identidade'}catch{$('status').textContent='Falha de identidade'}finally{$('code').value=''}};
 $('disconnect').onclick=async()=>{$('status').textContent=await disconnect()?'Desconectado':'Falha ao limpar armazenamento'};
