@@ -243,7 +243,7 @@ function spotifyToken(body){return spotifyRead.token(body)}
 function spotifyRefresh(){return spotifyRead.refresh()}
 function spotifyAccess(){return spotifyRead.access()}
 async function spotifyApi(path,opt={}){
- if((!opt.method||opt.method==="GET")&&!opt.signal&&!opt.headers&&!opt.body&&/^\/(?:me\/player(?:\/devices)?|tracks(?:\/[A-Za-z0-9]+)?|search)(?:\?|$)/.test(path))return spotifyRead.query(path);
+ if((!opt.method||opt.method==="GET")&&!opt.signal&&!opt.headers&&!opt.body&&HSSpotifyRead.isReadPath(path))return spotifyRead.query(path);
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),25000);
  try{
