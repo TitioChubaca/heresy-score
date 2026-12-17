@@ -98,6 +98,15 @@ function createBackup({registry,readingBackup,validateJournal,books}){
   const old=store.legacy();if(!old[0])throw Error("missing legacy state");
   const raw=JSON.parse(old[0]);
   if(!raw||![3,4].includes(raw.schemaVersion)||!registry.get(raw.activeBookSlug))throw Error("legacy schema");
+  // Reject malformed metadata before the old migrator can normalize it away.
+  const object=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  if(raw.books!==undefined&&!object(raw.books))throw Error("invalid legacy books");
+  if(raw.done!==undefined&&!object(raw.done))throw Error("invalid legacy alias");
+  for(const [slug,b] of Object.entries(raw.books||{})){
+   const meta=registry.get(slug);if(!meta||!object(b))throw Error("unknown legacy book");
+   if(b.slug!==undefined&&b.slug!==slug||b.title!==undefined&&b.title!==meta.title||b.chapterCount!==undefined&&b.chapterCount!==meta.unitCount)throw Error("legacy registry mismatch");
+   if(b.done!==undefined&&!object(b.done))throw Error("invalid legacy logs");
+  }
   // Reject conflicting aliases instead of letting the old migration choose a winner.
   const b=raw.books?.[raw.activeBookSlug];
   if(b&&raw.done!==undefined&&stable(b.done)!==stable(raw.done))throw Error("divergent legacy logs");
@@ -131,7 +140,7 @@ function createBackup({registry,readingBackup,validateJournal,books}){
     noLoss(v,projected[k],path.concat(k));
    }
   }
-  noLoss(state,snap.reading);
+  noLoss(raw,snap.reading);noLoss(state,snap.reading);
   return store.activate([JSON.stringify(snap.reading),JSON.stringify(snap.journal),JSON.stringify(snap.music)],{legacy:old});
  }
  return Object.freeze({exportAll,validate,restore,migrateLegacy});

@@ -10,7 +10,7 @@ function create({assets}){
  const cert=wrap({schema:1,kind:"signer",key:crypto.createPublicKey(signer).export({format:"jwk"}),expires:Date.now()+86400000},root);
  const sign=v=>({...wrap(v,signer),cert});
  const mock=require("./arq01b3-mock-spotify").create();
- const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0;
+ const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0,leaseMs=120000;
  const routes=Object.keys(assets).filter(p=>p!=="/demo-sw.js");
  const nonce=()=>crypto.randomUUID();
  const canary=(book,n,kind)=>"SYNTH_"+kind.toUpperCase()+"_"+book+"_"+n;
@@ -39,7 +39,7 @@ function create({assets}){
    try{let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>200)throw Error("size")}const d=JSON.parse(raw);
     if(d.shell===1||d.shell===2)shell=d.shell;
     if(d.revoke==="synthetic-a"||d.revoke==="synthetic-b")generations.set(d.revoke,(generations.get(d.revoke)||0)+1);
-    if(d.delay===1000)delay=1000;
+    if(d.delay===1000)delay=1000;if(d.leaseMs===3000||d.leaseMs===120000)leaseMs=d.leaseMs;
     if(d.editorial==="e2")editorial="e2";mock.configure(d);
     reply(200,{ok:true,music:mock.stats()});return true
    }catch{reply(400,{});return true}
@@ -65,12 +65,12 @@ function create({assets}){
     const r=u.pathname==="/mock-spotify"?await mock.execute({id,operation,p,registry,authorized}):mock.observe({id,operation,p,registry});
     if(r.drop){req.socket.destroy();return true}reply(r.status,r.data);return true
    }
-   if(u.pathname==="/grant"){reply(200,sign({schema:1,kind:"lease",readerId:id.owner,editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+120000}));return true}
+   if(u.pathname==="/grant"){reply(200,sign({schema:1,kind:"lease",readerId:id.owner,editorial,epoch:g.epoch,books:g.books,issued:now,expires:now+leaseMs}));return true}
    const {book,index,kind,epoch}=data,unit=registry.unit(book,index),b=g.books[book];
    if(!unit||!b||epoch!==g.epoch||!["music","narrative","image"].includes(kind)||(kind==="music"?!(index<=b.prefix||index===b.music):index>b.prefix)){reply(403,{});return true}
    const wait=delay;delay=0;if(wait)await new Promise(r=>setTimeout(r,wait));
    const current=await grants(query,registry,id);if(current.epoch!==g.epoch){reply(403,{});return true}
-   reply(200,sign({schema:1,readerId:id.owner,editorial,epoch:g.epoch,book,index,unitId:unit.id,kind,issued:now,expires:now+120000,payload:{label:canary(book,index,kind)}}));return true
+   reply(200,sign({schema:1,readerId:id.owner,editorial,epoch:g.epoch,book,index,unitId:unit.id,kind,issued:now,expires:now+leaseMs,payload:{label:canary(book,index,kind)}}));return true
   }catch{reply(400,{});return true}
  }
  return {handler,control,configure:v=>shell=v,revoke:owner=>generations.set(owner,(generations.get(owner)||0)+1),delayNext:ms=>delay=ms,advanceEditorial:()=>editorial="e2",canary};
