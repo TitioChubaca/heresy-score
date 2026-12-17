@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+for(const f of ['book-registry','book-state','reading-engine'])require('../../scripts/'+f+'.js');
+for(const f of ['contract','adapter','theme-policy','rehearsal'])require('./'+f+'.js');
+const B=HSBooks;
+const p=HSRehearsal.build('reading'),b=id=>p.snapshot.books.find(x=>x.id===id);
+assert.equal(b(B.IV).progress,100);assert.equal(b(B.V).historical,true);assert.equal(b(B.V).progress,null);assert.equal(b(B.VI).progress,40);assert.equal(p.details[B.VI].activeUnit,11);assert.equal(p.details[B.VI].units[0].label,'Prelude');assert.equal(p.details[B.VI].units[24].label,'Aftermath');assert.equal(p.details[B.VI].playlistKey,B.VI+':11');assert.equal(b(B.VI).archive.length,2);assert(!JSON.stringify(p).includes('SYNTH_BLOCKED'));assert.equal(b(B.VI).capabilities.reading,false);assert.equal(b(B.VI).capabilities.music,false);
+assert.equal(HSRehearsal.build('done').snapshot.books.find(x=>x.id===B.VI).progress,100);
+assert.equal(HSRehearsal.build('new').snapshot.books.find(x=>x.id===B.VI).status,'new');
+assert.equal(HSThemes.resolve(b(B.VI),{}),'archivum');
+console.log('PASS synthetic engine projection and read-only capabilities');
