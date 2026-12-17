@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory(prefix='sec02b3-keys-') as keys:
    a.evaluate("async()=>{await (await navigator.serviceWorker.getRegistration()).update()}")
    a.wait_for_function("async()=>!!(await navigator.serviceWorker.getRegistration()).waiting")
    ctx.close();ctx=launch();a=ctx.pages[0];a.goto(url);a.wait_for_function("async()=> (await caches.keys()).includes('sec02b3-shell-2')")
+   a.wait_for_function("""async()=>{const w=navigator.serviceWorker.controller;if(!w)return false;return new Promise(resolve=>{const c=new MessageChannel();const timeout=setTimeout(()=>resolve(false),300);c.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data===2)};w.postMessage({type:'shell-version'},[c.port2])})}""")
    a.reload();assert a.evaluate('lab.shell')==2
    ctx.set_offline(True);status(a,1,'music',200,'synthetic-b')
    a.evaluate("navigator.serviceWorker.controller.postMessage({type:'rollback-shell'})")
