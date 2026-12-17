@@ -159,7 +159,7 @@ Registrar obras por manifesto neutro versionado em HSBookRegistry (slug globalme
 
 ## 9. Estratégia de testes integrados
 
-Provas históricas, não reexecutadas aqui: M02B2 68 verificações (inclui paridade 67 e 32 combinações), M02C 75, D2B 105, D3C 141, D4A 153 (114 Node + 6 Edge backup + 2 Edge sync + 19 scripts CI + 12 PostgreSQL). São totais acumulados heterogêneos, não somar entre fases. SEC02B2 handoff registra Node 2/2 e browser local 33,12 s final; UX3B3 registra 38 testes Node em checkpoint e browser 320/390/430/1440, SW bloqueado; captura visual ainda pendente. B3 não possui aprovação/handoff final fornecido. Nenhum resultado integrado novo.
+Provas históricas, não reexecutadas aqui: M02B2 68 verificações (inclui paridade 67 e 32 combinações), M02C 75, D2B 105, D3C 141, D4A 153 (114 Node + 6 Edge backup + 2 Edge sync + 19 scripts CI + 12 PostgreSQL). São totais acumulados heterogêneos, não somar entre fases. SEC02B2 handoff registra Node 2/2 e browser local 33,12 s final; UX3B3 registra 38 testes Node em checkpoint e browser 320/390/430/1440, SW bloqueado; captura visual ainda pendente. B3 permanece sem aprovação operacional; seu handoff final documental foi localizado na conferência de refs (ver adendo §14). Nenhum resultado integrado novo.
 
 | Grupo | Ensaio sintético obrigatório | Critério objetivo |
 |---|---|---|
@@ -186,7 +186,7 @@ Rollback de UI: fechar feature, sem restore. Rollback de shell: versão segura c
 
 | Fase | Escopo futuro | Aprovação necessária |
 |---|---|---|
-| G0 | Hub aceita ARQ01A e decisões/pendências; receber handoff B3 final | aprovar direção, não código |
+| G0 | Hub aceita ARQ01A e decisões/pendências; avaliar handoff B3 final localizado (adendo §14) | aprovar direção, não código |
 | G1 | Fundação M02B2/C, inventário de escritores, paridade e contrato de identidade | 67/67, recuperação/backup, limites e mapa de comandos; branch laboratório separada |
 | G2 | Bridge v2 D3C→D4A local, CAS/recibo, reopen e clientes antigos | todos negativos e falhas de rede/rollback, sem serviços reais |
 | G3 | SEC aprovado, origem autorizada e cache, shell neutro | pacote/gates por recurso, revogação e zero vazamento; paridade editorial controlada |
@@ -203,7 +203,7 @@ Sem recurso adicional adotado. Reutilizar JS/PWA, WebCrypto, armazenamento e tes
 
 | Pode aproveitar agora em planejamento/ensaio futuro autorizado | Exige correção antes de integração | Depende de aprovação posterior |
 |---|---|---|
-| Registro, motor puro, HSPersistence, adaptadores/validadores, casos de teste, contratos do SQL de laboratório, overlay somente leitura como referência | Identidade, bridge recibo/CAS, lock e escritores legados, tombstone/cancel, entrega autorizada, caches, Spotify, projeções | Handoff SEC02B3, política offline e chaves, infraestrutura, UX3B4, curadoria/Legion, migração/cutover e qualquer escrita real |
+| Registro, motor puro, HSPersistence, adaptadores/validadores, casos de teste, contratos do SQL de laboratório, overlay somente leitura como referência | Identidade, bridge recibo/CAS, lock e escritores legados, tombstone/cancel, entrega autorizada, caches, Spotify, projeções | Aprovação do handoff SEC02B3, política offline e chaves, infraestrutura, UX3B4, curadoria/Legion, migração/cutover e qualquer escrita real |
 
 ## 13. Evidências e limites
 
@@ -217,3 +217,15 @@ Fontes Git consultadas por ref fixado: comparações main→D4A/UX/B2/B3 e D4A�
 Sem execução de testes, merge trial, auditoria semântica de assets protegidos, validação de produção ou garantia de ausência de todos os ciclos. Contagens de testes são dos respectivos handoffs. Nenhum acesso a registros reais. Nomes de contratos, fases, branch e escolha de base documental são decisões propostas nesta análise. CI main inspecionado: push somente main e pull_request; nenhum PR ou workflow disparado manualmente. Configuração de Pages não auditada nesta etapa. Não copiar código de laboratório ou payloads protegidos para o handoff. 
 
 **Conclusão:** ARQ01A documental pronta para revisão do Hub; integração operacional bloqueada. Aprovar arquitetura não aprova SEC02B3, ARQ01B, UX3B4, migração, merge ou deploy.
+
+## 14. Adendo de fechamento — atualização SEC02B3 durante ARQ01A
+
+Na verificação final das refs, main, M02D4A, SEC02B2 e UX3B3 permaneceram nos SHAs indicados. A ref SEC02B3 avançou para 5094776c7988b4c35e81427cdeb6299e2e6df4c8, cujo handoff documental foi lido diretamente. O recorte de código inicialmente solicitado 546f958 permanece referência provisória da inspeção estática deste ARQ; não confundir com código final de laboratório. O handoff informa 1b70fd946c904faec6188b6a3c9fd77691ea353d como código efetivamente validado, após correções de recursos versionados do SW. Não houve nova execução nem inspeção completa do diff final nesta revisão.
+
+Evidência reportada no novo handoff: em 546f958, Node 2/2 e falha browser de lab.shell==2; após correções, execução final Node 2/2 e browser exit 0 em 11,27 s, três grupos PASS. Inclui rotação de signer, reinício offline, relógio regressivo, reconciliação/replay online, multiaba, logout com setItem falhando e removeItem disponível, corrupção, certificado adulterado, pacote truncado/expirado, versão editorial incompatível e rollback offline do shell com música autorizada preservada. A evidência de rollback é de shells distinguíveis com mesmo núcleo, não de versões completas funcionalmente distintas. SEC B1/B2 browser, M02 e Android não reexecutados nessa rodada.
+
+Consequência arquitetural: G3 pode reaproveitar esses testes e política proposta; A06/A07 permanecem abertos. Ainda faltam persistência/reinício da origem com mesma raiz, revogação por dispositivo, rotação de credencial e signer comprometido, replay offline, falha total do armazenamento, esquema/manifesto assinado, streaming e MIME, XSS, TLS, CSRF/CORS, rate limit, identidade real compatível com recuperação e integração com diário único. Não aprovar produção, SEC02C ou UX3B4 pelo mero encerramento documental. Gate G0 passa de “aguardar handoff” para “revisar handoff e aprovar explicitamente”; nenhuma autorização inferida.
+
+Fonte: https://github.com/TitioChubaca/heresy-score/blob/5094776c7988b4c35e81427cdeb6299e2e6df4c8/docs/HERESY_SCORE_SEC02B3_HANDOFF.md
+
+Verificação do commit documental inicial ae67c830ea6c9fafa51c5b6c46e5054bac301c18: comparação com main mostrou exatamente um arquivo adicionado, sem deleções, e consulta de workflow runs de push retornou lista vazia. O adendo é nova alteração exclusivamente no mesmo Markdown. Nenhuma branch de desenvolvimento modificada por ARQ01A.
