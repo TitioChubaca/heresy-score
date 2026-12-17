@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "fiction-a",
+      "title": "Atlas A",
+      "units": [
+        {
+          "index": 1,
+          "id": "a-1",
+          "playlistKey": "fiction-a:1"
+        },
+        {
+          "index": 2,
+          "id": "a-2",
+          "playlistKey": "fiction-a:2"
+        },
+        {
+          "index": 3,
+          "id": "a-3",
+          "playlistKey": "fiction-a:3"
+        }
+      ]
+    },
+    {
+      "id": "fiction-b",
+      "title": "Atlas B",
+      "units": [
+        {
+          "index": 1,
+          "id": "b-1",
+          "playlistKey": "fiction-b:1"
+        }
+      ]
+    }
+  ]
+}
