@@ -128,10 +128,10 @@ with sync_playwright() as p:
   before_create=control(ctx,{"delayMusic":3000})
   result=cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"})
   assert not result["ok"] and result["outcomeUnknown"],result
-  pending=page.evaluate("()=>arq.exportProfile().music.uncertain")
+  pending=page.evaluate("async()=>(await arq.exportProfile()).music.uncertain")
   assert any(entry[1]["operation"]=="createPlaylist" and entry[1]["payload"]["book"]=="flight-of-the-eisenstein" for entry in pending)
   assert cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"})["code"]=="verification-required"
-  assert page.evaluate("()=>arq.exportProfile().music.uncertain")==pending
+  assert page.evaluate("async()=>(await arq.exportProfile()).music.uncertain")==pending
   assert control(ctx)==before_create+1
   assert cmd(page,"createPlaylist",{"name":"Synthetic R2 timed create"},verify=True)["ok"]
   assert control(ctx)==before_create+1
