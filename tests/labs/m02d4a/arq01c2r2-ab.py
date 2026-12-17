@@ -3,11 +3,11 @@ All profiles disposable. Diagnostic recovery after a failed deadline never count
 import json,os,sys,time,hashlib
 from playwright.sync_api import sync_playwright
 from arq01c2r1_diag import snapshot,verify_caches
-c=json.load(sys.stdin);origin=c["origin"]
+c=json.load(sys.stdin);origin=c["origin"];r3=os.environ.get("HS_R3_LIFECYCLE")=="1"
 def emit(label,kind,**data):
  print("R2 TRACE "+json.dumps({"label":label,"kind":kind,"t":round(time.monotonic(),3),**data},sort_keys=True),flush=True)
 def version(page):
- return page.evaluate("""()=>new Promise(resolve=>{const ch=new MessageChannel();ch.port1.onmessage=e=>resolve(e.data);navigator.serviceWorker.controller.postMessage({type:'version'},[ch.port2])})""")
+ return page.evaluate("""()=>new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},1000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};navigator.serviceWorker.controller.postMessage({type:'version'},[ch.port2])})""")
 def state(page):
  return page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),w=navigator.serviceWorker.controller;return {controller:w?.state||null,active:r?.active?.state||null,waiting:r?.waiting?.state||null,installing:r?.installing?.state||null,same:!!w&&w===r.active,newController:!!w&&w!==window.r2Outgoing,events:window.r2events||[],count:(await caches.keys()).includes('arq-b2-shell-2')?(await (await caches.open('arq-b2-shell-2')).keys()).length:0}}""")
 def activated(s):
@@ -31,7 +31,39 @@ with sync_playwright() as p:
   page.goto(origin+"/demo",wait_until="load")
   page.wait_for_function("()=>!!window.arq&&navigator.serviceWorker.controller!==null")
   emit(label,"initial",state=state(page),version=version(page))
+  if r3:emit(label,"client-id",target=cdp.send("Target.getTargetInfo")["targetInfo"]["targetId"],url=page.url)
   return page,cdp
+ def neutral_observer(ctx,label):
+  anchor=ctx.new_page()
+  assert anchor.url=="about:blank"
+  cdp=ctx.new_cdp_session(anchor);versions={}
+  def event(e):
+   for v in e.get("versions",[]):versions[v["versionId"]]={k:v.get(k) for k in ["versionId","status","runningStatus","controlledClients","scriptURL"]}
+   emit(label,"neutral-versions",versions=list(versions.values()))
+  cdp.on("ServiceWorker.workerVersionUpdated",event)
+  cdp.on("ServiceWorker.workerRegistrationUpdated",lambda e:emit(label,"neutral-registration",registrations=e.get("registrations",[])))
+  cdp.send("ServiceWorker.enable")
+  return anchor,cdp,versions
+ def client_close(ctx,page,cdp,label,s):
+  # Diagnostic only, after deadline failure. The neutral observer does not navigate to scope.
+  assert s["waiting"]=="installed"
+  snap=snapshot(page,label+" pre-close",None);verify_caches(ctx,origin,snap,label+" pre-close")
+  anchor,observer,versions=neutral_observer(ctx,label+"-close")
+  page.wait_for_timeout(250)
+  targets=cdp.send("Target.getTargets")["targetInfos"]
+  own=cdp.send("Target.getTargetInfo")["targetInfo"]["targetId"]
+  origin_pages=[x for x in ctx.pages if x.url.startswith(origin+"/")]
+  emit(label,"close-before",target=own,clients=[{k:t.get(k) for k in ["targetId","type","url"]} for t in targets if t.get("url","").startswith(origin+"/")],versions=list(versions.values()),originPages=len(origin_pages))
+  candidate=[k for k,v in versions.items() if v["status"]=="installed"]
+  old=[k for k,v in versions.items() if v["status"]=="activated"]
+  for x in origin_pages:x.close()
+  emit(label,"closed",originPages=sum(x.url.startswith(origin+"/") for x in ctx.pages),candidate=candidate,old=old)
+  stop=time.monotonic()+10;released=False
+  while time.monotonic()<stop:
+   if len(candidate)==1 and versions.get(candidate[0],{}).get("status")=="activated":released=True;break
+   anchor.wait_for_timeout(100)
+  emit(label,"close-end",released=released,observable=len(candidate)==1,versions=list(versions.values()),noExplicitUpdate=True)
+  return {"releasedAfterClose":released,"closeObservable":len(candidate)==1}
  results=[]
  # Balanced ordering (ABBA) across two fresh and two restart pairs, no competing suites required.
  order=[("A",False),("B",False),("B",True),("A",True),("B",False),("A",False),("A",True),("B",True)]
@@ -74,7 +106,10 @@ with sync_playwright() as p:
       if activated(state(page)):result["releasedAfterStop"]=True;break
       page.wait_for_timeout(100)
      emit(label,"stop-probe-end",state=state(page),released=result["releasedAfterStop"])
-   s=snapshot(page,label+" after",version(page))
+   if r3 and not ok and state(page)["waiting"]=="installed":
+    result.update(client_close(ctx,page,cdp,label,state(page)))
+   else:
+    s=snapshot(page,label+" after",version(page))
    if ok:
     assert s["controllerVersion"]==2 and s["active"]["state"]=="activated"
     verify_caches(ctx,origin,s,label)
