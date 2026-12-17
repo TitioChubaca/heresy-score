@@ -1,0 +1,1 @@
+'use strict';fetch('/manifest.json').then(r=>r.json()).then(m=>{for(const b of m.books){const p=document.createElement('p');p.textContent=b.title;document.body.append(p)}});
