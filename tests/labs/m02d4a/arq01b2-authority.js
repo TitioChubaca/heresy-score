@@ -11,7 +11,7 @@ function create({assets}){
  const sign=v=>({...wrap(v,signer),cert});
  const mock=require("./arq01b3-mock-spotify").create();
  const control=crypto.randomBytes(32).toString("hex");const generations=new Map();let shell=1,editorial="e1",delay=0;
- const routes=["/demo","/demo.js","/view","/view.js","/theme.css","/manifest.json"];
+ const routes=Object.keys(assets).filter(p=>p!=="/demo-sw.js");
  const nonce=()=>crypto.randomUUID();
  const canary=(book,n,kind)=>"SYNTH_"+kind.toUpperCase()+"_"+book+"_"+n;
  async function grants(query,registry,id){
@@ -21,7 +21,9 @@ function create({assets}){
   return {books,epoch};
  }
  const viewHash=crypto.createHash("sha256").update(assets["/view.js"].body).digest("base64");
- const serve=(res,status,type,body)=>{res.writeHead(status,{"content-type":type,"cache-control":"no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; script-src 'self' 'sha256-"+viewHash+"'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"});res.end(body)};
+ const render=(file,v)=>Buffer.isBuffer(file.body)?file.body:file.body.replaceAll("__ROOT_JWK__",JSON.stringify(jwk)).replaceAll("__SHELL_VERSION__",v);
+ const hashes=Object.fromEntries(["1","2"].map(v=>[v,Object.fromEntries(routes.map(p=>[p,crypto.createHash("sha256").update(render(assets[p],v)).digest("hex")]))]));
+ const serve=(res,status,type,body)=>{res.writeHead(status,{"content-type":type,"cache-control":"no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; script-src 'self' 'sha256-"+viewHash+"'; style-src 'self' 'unsafe-inline'; manifest-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"});res.end(body)};
  async function handler({req,res,id,reply,query,registry}){
   const u=new URL(req.url,"http://127.0.0.1");
   if(req.method==="GET"&&(routes.includes(u.pathname)||u.pathname==="/demo-sw.js")){
@@ -29,7 +31,7 @@ function create({assets}){
    if(!["1","2"].includes(v)||[...u.searchParams.keys()].some(k=>k!=="shell")){reply(404,{});return true}
    if(u.pathname==="/demo.js"||u.pathname==="/demo-sw.js")console.log("B2 shell asset",u.pathname,v);
    const file=assets[u.pathname];if(!file){reply(404,{});return true}
-   const body=file.body.replaceAll("__ROOT_JWK__",JSON.stringify(jwk)).replaceAll("__SHELL_VERSION__",v);
+   let body=render(file,v);if(u.pathname==="/demo-sw.js")body=body.replace("__SHELL_HASHES__",JSON.stringify(hashes));
    serve(res,200,file.type,body);return true
   }
   if(u.pathname==="/test-control"){

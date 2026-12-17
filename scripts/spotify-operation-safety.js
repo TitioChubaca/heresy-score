@@ -28,7 +28,7 @@ function canonical(operation,p){
 function create({transport,capture,current,observe,timeoutMs,clock,durable}){
  if(typeof observe!=="function")throw Error("Observation required");
  const adapter=root.HSIntegrationContracts.createSpotify({transport,capture,current,timeoutMs,clock});
- const locks=new Map(),uncertain=new Map(),created=new Map();
+ const locks=new Map(),uncertain=new Map(),created=new Map(),confirmed=new Map();
  // Optional lab persistence. The caller must serialize access across instances.
  // Persist BEFORE transport; a crash leaves the command quarantined.
  if(durable){
@@ -36,10 +36,11 @@ function create({transport,capture,current,observe,timeoutMs,clock,durable}){
   if(saved!==null){
    if(!saved||saved.version!==1||!Array.isArray(saved.uncertain)||!Array.isArray(saved.created))throw Error("Invalid music journal");
    for(const [k,v] of saved.uncertain){if(canonical(v.operation,v.payload)!==k||!id(v.payload.commandId))throw Error("Invalid music intent");uncertain.set(k,v)}
+   for(const [k,v] of saved.confirmed??[]){if(!id(k)||v?.payload?.commandId!==k||!canonical(v.operation,v.payload))throw Error("Invalid music receipt");confirmed.set(k,v)}
    for(const [k,v] of saved.created){if(typeof k!=="string"||!id(v?.id))throw Error("Invalid playlist receipt");created.set(k,v)}
   }
  }
- const persist=()=>{if(durable)durable.write({version:1,uncertain:[...uncertain],created:[...created]})};
+ const persist=()=>{if(durable)durable.write({version:1,uncertain:[...uncertain],created:[...created],confirmed:[...confirmed]})};
  let epoch=0,connected=true;
  const disconnect=()=>{connected=false;epoch++;adapter.disconnect()};
  const reconnect=()=>{connected=true;epoch++;adapter.reconnect()};
@@ -56,6 +57,7 @@ function create({transport,capture,current,observe,timeoutMs,clock,durable}){
    if(!valid())return fail("stale");
    if(durable){
     if(!id(p.commandId))return fail("invalid-command-id");
+    if(confirmed.has(p.commandId)||confirmed.size>=200)return fail("music-receipt-review-required");
     uncertain.set(key,entry);
     try{persist()}catch{uncertain.delete(key);return fail("music-storage-failed")}
    }
@@ -65,7 +67,7 @@ function create({transport,capture,current,observe,timeoutMs,clock,durable}){
     return fail(result.code||"stale",{outcomeUnknown:true});
    }
    if(operation==="createPlaylist"&&result.ok){if(!id(result.data?.id)){uncertain.set(key,entry);return fail("verification-required",{outcomeUnknown:true})}created.set(key,result.data)}
-   if(durable){uncertain.delete(key);try{persist()}catch{uncertain.set(key,entry);return fail("music-storage-failed",{outcomeUnknown:true})}}
+   if(durable){if(result.ok)confirmed.set(p.commandId,{...entry,data:result.data});uncertain.delete(key);try{persist()}catch{uncertain.set(key,entry);return fail("music-storage-failed",{outcomeUnknown:true})}}
    return result;
   }finally{if(locks.get(key)===entry)locks.delete(key)}
  }
@@ -83,6 +85,7 @@ function create({transport,capture,current,observe,timeoutMs,clock,durable}){
    // Absence is not proof that an earlier command will never be applied.
    if(evidence?.state!=="confirmed")return fail("confirmation-required",{outcomeUnknown:true});
    if(entry.operation==="createPlaylist"){if(!id(evidence.data?.id))return fail("confirmation-required",{outcomeUnknown:true});created.set(key,evidence.data)}
+   if(durable)confirmed.set(entry.payload.commandId,{...entry,data:evidence.data??null});
    uncertain.delete(key);
    try{persist()}catch{uncertain.set(key,entry);return fail("music-storage-failed",{outcomeUnknown:true})}
    return Object.freeze({ok:true,code:"confirmed",data:evidence.data??null});

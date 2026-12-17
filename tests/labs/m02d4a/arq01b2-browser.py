@@ -90,7 +90,7 @@ with sync_playwright() as p:
         page.wait_for_function("()=>(!document.querySelector('iframe'))")
         print("PASS responsive Home/Library 320/390/430/1440, three themes, hostile messages and navigation, reversible",flush=True)
         # Scan neutral routes and SW cache, including direct anonymous protected access.
-        public=["/demo","/demo.js","/view","/view.js","/theme.css","/manifest.json","/demo-sw.js"]
+        public=["/demo","/demo.js","/view","/view.js","/theme.css","/manifest.json","/app.webmanifest","/demo-sw.js"]
         for route in public:
             r=ctx.request.get(origin+route);check(r.ok and future not in r.text() and "SYNTH_NARRATIVE_" not in r.text(),"public leak "+route)
         check("SYNTH_NARRATIVE_" not in scan(page),"shell cache leak")
@@ -127,12 +127,12 @@ with sync_playwright() as p:
         check(package(page,1,"narrative")["ok"],"recache")
         control(ctx,{"shell":2})
         page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-        deadline=time.monotonic()+20
+        deadline=time.monotonic()+40
         while time.monotonic()<deadline:
-            if sw_version(page)==2 and page.evaluate("""async()=>{const c=await caches.open('arq-b2-shell-2');return (await c.keys()).length===6}"""):
+            if sw_version(page)==2 and page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),c=await caches.open('arq-b2-shell-2');return r.active?.state==='activated'&&(await c.keys()).length===9}"""):
                 break
             page.wait_for_timeout(100)
-        check(sw_version(page)==2,"worker 2 active")
+        check(sw_version(page)==2 and page.evaluate("async()=> (await navigator.serviceWorker.getRegistration()).active?.state==='activated'"),"worker 2 active")
         check(page.evaluate("""async()=>{const c=await caches.open('arq-b2-shell-2');const r=await c.match('/demo.js');return !!r&&(await r.text()).includes('build="2"')}"""),"candidate cache shell2")
         page.close()
         page=page_open(ctx)

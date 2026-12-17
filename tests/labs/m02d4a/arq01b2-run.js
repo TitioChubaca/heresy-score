@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),asse
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8").replace(/^\uFEFF/,"").replace(/\r\n/g,"\n");
 const src=n=>fs.readFileSync(path.join(__dirname,"../../../scripts",n+".js"),"utf8");
 const modules=["book-registry","book-state","local-persistence","reading-engine","integration-contracts","sync-conflict-recovery","consolidated-sync","arq-contracts","spotify-operation-safety"];
-const source=modules.map(n=>src(n)).join("\n")+"\n"+read("arq01b3-policy.js")+"\n"+read("arq01b2-backup.js");
+const source=modules.map(n=>src(n)).join("\n")+"\n"+read("arq01b3-policy.js")+"\n"+read("arq01b2-backup.js")+"\n"+read("arq01c1-profile.js");
 function world(){const w={};vm.runInNewContext(source,{window:w,AbortController,setTimeout,clearTimeout});return w}
 function memory(initial={}){const m=new Map(Object.entries(initial));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}}
 const book="flight-of-the-eisenstein";
@@ -20,7 +20,7 @@ module.exports=async({query,tmp,q})=>{
  // Strip the pre-existing personal rating seed from the neutral demo bundle only. No state migration.
  const neutral=source.replace('if(!b.rating)b.rating={value:3,max:5,unit:"Dreadnoughts",source:"reader-confirmed 2026-11-20"};','');
  assert(!neutral.includes("reader-confirmed 2026-11-20"));
- const assets={"/demo":html("arq01b2-demo.html"),"/demo.js":js(neutral+"\n"+read("arq01b2-client.js")),"/view":html("arq01b2-view.html"),"/view.js":js(read("arq01b2-ux-contract.js")+"\n"+read("arq01b2-theme-policy.js")+"\n"+read("arq01b2-view.js")),"/theme.css":{type:"text/css; charset=utf-8",body:read("arq01b2-theme.css")},"/manifest.json":{type:"application/json",body:JSON.stringify({name:"Heresy Score lab",books:R.list().map(b=>({id:b.slug,units:b.units.map(u=>({id:u.id,index:u.index}))}))})},"/demo-sw.js":js(read("arq01b2-sw.js"))};
+ const assets={"/demo":html("arq01b2-demo.html"),"/demo.js":js(neutral+"\n"+read("arq01b2-client.js")),"/view":html("arq01b2-view.html"),"/view.js":js(read("arq01b2-ux-contract.js")+"\n"+read("arq01b2-theme-policy.js")+"\n"+read("arq01b2-view.js")),"/theme.css":{type:"text/css; charset=utf-8",body:read("arq01b2-theme.css")},"/manifest.json":{type:"application/json",body:JSON.stringify({name:"Heresy Score lab",books:R.list().map(b=>({id:b.slug,units:b.units.map(u=>({id:u.id,index:u.index}))}))})},"/app.webmanifest":{type:"application/manifest+json",body:JSON.stringify({id:"/demo",name:"Heresy Score - laboratorio v0.20",short_name:"Heresy Lab",start_url:"/demo",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]})},"/icon-192.png":{type:"image/png",body:fs.readFileSync(path.join(__dirname,"arq01c1-icon-192.png"))},"/icon-512.png":{type:"image/png",body:fs.readFileSync(path.join(__dirname,"arq01c1-icon-512.png"))},"/demo-sw.js":js(read("arq01b2-sw.js"))};
  const authority=require("./arq01b2-authority").create({assets}),h=await require("./arq01b1-http").create({query,registry:R,validateRecord:V.record,narrative:authority.handler});
  const token=h.issue("hs_a"),tokenB=h.issue("hs_b"),legacy=h.issue("hs_a_legacy");
  const req=async(route,data,credential=token)=>{const r=await fetch(h.origin+route,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+credential},body:JSON.stringify(data)});return {status:r.status,data:await r.json()}};
@@ -71,5 +71,6 @@ module.exports=async({query,tmp,q})=>{
   await new Promise((resolve,reject)=>{const child=require("node:child_process").spawn("python",[path.join(__dirname,"arq01b2-browser.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});const timer=setTimeout(()=>{child.kill();reject(Error("browser timeout"))},180000);child.on("error",e=>{clearTimeout(timer);reject(e)});child.on("exit",code=>{clearTimeout(timer);code===0?resolve():reject(Error("browser exit "+code))});child.stdin.end(JSON.stringify(config));});
   pass("integrated browser tests");
   if(process.env.HS_ARQ01B3==="1")await require("./arq01b3-run")({w,device,memory,h,authority,token,tokenB,tmp,source,book});
+  if(process.env.HS_ARQ01C1==="1")await require("./arq01c1-run")({w,device,memory,h,authority,token,tokenB,tmp,source,book});
  }finally{await h.close()}
 };

@@ -116,8 +116,9 @@ with sync_playwright() as p:
   second=open_page(ctx);second.wait_for_function("()=>arq.snapshot().activeId==='descent-of-angels'")
   page.evaluate("()=>{window.writerJob=arq.write('log',3,'first tab');return true}")
   r2=write(second,"log",3,"second tab");r1=page.evaluate("()=>window.writerJob")
-  assert sum(int(x["ok"]) for x in [r1,r2])==1,(r1,r2)
-  stored=page.evaluate("()=>JSON.parse(localStorage.getItem('arq-b2-reading-synthetic-a'))")
+  assert r1["ok"] and not r2["ok"],(r1,r2)
+  assert r2["code"]=="writer-unavailable",r2
+  stored=page.evaluate("()=>JSON.parse(localStorage.getItem('arq-b2-reading-synthetic-a:'+localStorage.getItem('arq-c1-profile-synthetic-a')))")
   assert stored["done"]["3"]["notes"] in ["first tab","second tab"]
   print("PASS actual browser storage restore/quota/restart, 67 playlist associations, two-tab writer lock",flush=True)
  finally: ctx.close()

@@ -7,29 +7,43 @@ const $=id=>document.getElementById(id),bytes=s=>Uint8Array.from(atob(s.replace(
 const verify=async(e,key)=>{if(!e||typeof e.body!=="string"||e.body.length>131072||typeof e.signature!=="string"||e.signature.length>128||!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(e.signature),new TextEncoder().encode(e.body)))throw Error("signature");return JSON.parse(new TextDecoder().decode(bytes(e.body)))};
 async function signed(e){try{const c=await verify(e.cert,await rootKey);if(c.schema!==1||c.kind!=="signer"||c.expires<=Date.now())return null;const k=await crypto.subtle.importKey("jwk",c.key,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]),v=await verify(e,k);return v.schema===1&&Number.isFinite(v.issued)&&v.issued<=Date.now()+1000&&Number.isFinite(v.expires)&&v.expires>Date.now()?v:null}catch{return null}}
 const KEY="arq-b2-selection",CACHE="arq-b2-protected",lock=fn=>navigator.locks.request("arq-b2-auth",fn);
-let writer=null,music=null,token=null,reader=null,generation=0,blocked=false,state=null,sync=null,baseline=null,lease=null,view=null,frameNonce=null,viewSeq=0,frameReady=false,frameLoads=0,offline=false;
+let writerLease=null,profile=null,profileStore=null,writer=null,music=null,token=null,reader=null,generation=0,blocked=false,state=null,sync=null,baseline=null,lease=null,view=null,frameNonce=null,viewSeq=0,frameReady=false,frameLoads=0,offline=false;
 const channel=new BroadcastChannel("arq-b2-auth");
 const read=()=>{try{return JSON.parse(localStorage.getItem(CACHE)||"null")}catch{return null}};
 const epoch=()=>localStorage.getItem(KEY);
 const clear=()=>{generation++;lease=null;blocked=true;try{localStorage.removeItem(CACHE)}catch{};closeView()};
 function closeView(){frameReady=false;frameNonce=null;viewSeq=0;if(view){view.remove();view=null}$("overlay").hidden=true}
-function invalidate(){token=null;clear();reader=null;state=null;sync=null;writer=null;music=null;render()}
+function invalidate(){if(writerLease){writerLease.release();writerLease=null}token=null;clear();reader=null;state=null;sync=null;writer=null;music=null;profile=null;profileStore=null;render()}
 channel.onmessage=()=>invalidate();
 addEventListener("storage",e=>{if(e.key===KEY||e.key===null)invalidate()});
 const stateKey=()=> "arq-b2-reading-"+reader,journalKey=()=> "arq-b2-journal-"+reader;
-function bind(owner){
- reader=C.identity(owner).readerId;const key=stateKey();state=P.load(localStorage,key,{activeBookSlug:B.IV},B);baseline=localStorage.getItem(key);
+async function acquireWriter(owner){
+ if(writerLease?.held&&writerLease.owner===owner)return writerLease;
+ if(writerLease){writerLease.release();writerLease=null}
+ return new Promise(resolve=>{
+  navigator.locks.request("arq-c1-writer:"+owner,{ifAvailable:true},lock=>{
+   if(!lock){resolve(null);return}
+   let end;const hold=new Promise(r=>{end=r});
+   const lease={owner,held:true,release:()=>{lease.held=false;end()}};
+   writerLease=lease;resolve(lease);return hold;
+  }).catch(()=>resolve(null))
+ });
+}
+async function bind(owner){
+ reader=C.identity(owner).readerId;const key=stateKey(),pr=HSArqRuntime.profile(localStorage,owner),leaseWriter=await acquireWriter(owner),id=leaseWriter?pr.open():pr.inspect()?.id;if(!id)throw Error("writer unavailable");const storage=pr.adapter(id);profile=pr;profileStore=storage;
+ state=P.load(storage,key,{activeBookSlug:B.IV},B);baseline=storage.getItem(key);
  // No legacy runtime scripts. All fixture transitions call the existing motor under this lock.
  const boundState=state,selected=epoch(),boundOwner=reader,boundToken=token;let stamp=baseline;
- const current=()=>state===boundState&&reader===boundOwner&&epoch()===selected&&localStorage.getItem(key)===stamp;
- const commit=fn=>{if(!current())throw Error("stale");const r=P.transact(localStorage,key,boundState,B,fn);stamp=baseline=localStorage.getItem(key);return r};
+ const current=()=>!!leaseWriter?.held&&writerLease===leaseWriter&&state===boundState&&reader===boundOwner&&epoch()===selected&&profile===pr&&pr.selected()===id&&storage.getItem(key)===stamp;
+ const commit=fn=>{if(!current())throw Error("stale");const r=P.transact(storage,key,boundState,B,fn);stamp=baseline=storage.getItem(key);return r};
  const transport=async({operation,payload,signal})=>{const r=await fetch("/sync",{method:"POST",headers:{authorization:"Bearer "+boundToken,"content-type":"application/json"},body:JSON.stringify({operation,payload}),signal,redirect:"error"});return {status:r.status,data:await r.json()}};
- sync=HSConsolidatedSync.create({storage:localStorage,storageKey:journalKey(),lock:(n,fn)=>navigator.locks.request(n,fn),transport,state,registry:R,persistence:P,commit,isLocalCurrent:current,owner:()=>current()?boundOwner:null,protocol:2,newOperationId:()=>crypto.randomUUID()});
+ if(!leaseWriter){sync=null;writer=null;music=null;return null}
+ sync=HSConsolidatedSync.create({storage,storageKey:journalKey(),lock:(n,fn)=>navigator.locks.request(n,fn),transport,state,registry:R,persistence:P,commit,isLocalCurrent:current,owner:()=>current()?boundOwner:null,protocol:2,newOperationId:()=>crypto.randomUUID()});
  writer=HSArqLabPolicy.createWriter({lock:fn=>navigator.locks.request("hs-sync:"+journalKey(),fn),current,commit,inspect:sync.inspectJournal,registry:R,state:boundState,owner:boundOwner});
- music=Object.freeze({owner:boundOwner,selected,credential:boundToken});
+ music=Object.freeze({owner:boundOwner,selected,credential:boundToken,storage});
  return commit;
 }
-const validLease=v=>v&&v.kind==="lease"&&v.readerId===reader&&typeof v.epoch==="string"&&["e1","e2"].includes(v.editorial)&&R.list().every(b=>{const x=v.books?.[b.slug];return x&&Number.isInteger(x.prefix)&&x.prefix>=0&&x.prefix<=b.unitCount&&Number.isInteger(x.confirmed)&&x.confirmed>=x.prefix&&x.confirmed<=b.unitCount&&(x.music===null||x.music===x.prefix+1&&x.music<=b.unitCount)});
+const validLease=(v,expected=reader)=>v&&v.kind==="lease"&&v.readerId===expected&&typeof v.epoch==="string"&&["e1","e2"].includes(v.editorial)&&R.list().every(b=>{const x=v.books?.[b.slug];return x&&Number.isInteger(x.prefix)&&x.prefix>=0&&x.prefix<=b.unitCount&&Number.isInteger(x.confirmed)&&x.confirmed>=x.prefix&&x.confirmed<=b.unitCount&&(x.music===null||x.music===x.prefix+1&&x.music<=b.unitCount)});
 const request=async(route,data,auth=token)=>fetch(route,{method:"POST",headers:{"content-type":"application/json",...(auth?{authorization:"Bearer "+auth}:{})},body:JSON.stringify(data),cache:"no-store",redirect:"error"});
 async function refresh(){
  const g=generation,selected=epoch(),prior=read();if(blocked||!reader||!selected)return false;
@@ -45,7 +59,9 @@ async function refresh(){
  render();return true;
 }
 async function connect(owner,credential){
- await lock(()=>{clear();localStorage.setItem(KEY,JSON.stringify({reader:owner,nonce:crypto.randomUUID()}));blocked=false;token=credential;bind(owner)});channel.postMessage("changed");return refresh()
+ // Validate the credential-to-reader binding before selecting or opening a local profile.
+ const proof=await request("/grant",{},credential);if(!proof.ok||!validLease(await signed(await proof.json()),owner))return false;
+ await lock(async()=>{clear();localStorage.setItem(KEY,JSON.stringify({reader:owner,nonce:crypto.randomUUID()}));blocked=false;token=credential;await navigator.locks.request("arq-c1-profile:"+owner,()=>bind(owner))});channel.postMessage("changed");return refresh()
 }
 const allows=(l,b,n,k)=>{const x=l?.books?.[b];const pending=Object.keys(state?.books?.[b]?.pendingReopens||{}).map(Number);const cap=pending.length?Math.min(...pending)-1:Infinity;return !!x&&(k==="music"?n<=x.prefix||n===x.music:n<=Math.min(x.prefix,cap))};
 const matches=(v,l,b,n,k)=>v&&v.readerId===l.readerId&&v.epoch===l.epoch&&v.editorial===l.editorial&&v.book===b&&v.index===n&&v.unitId===R.unit(b,n)?.id&&v.kind===k&&typeof v.payload?.label==="string"&&v.payload.label.length<=200;
@@ -83,8 +99,8 @@ async function openView(){
 addEventListener("message",e=>{if(view&&e.source===view.contentWindow&&e.origin==="null"&&e.data?.type==="arq-ready"&&e.data.nonce===frameNonce&&!frameReady){frameReady=true;send()}});
 $("open").onclick=openView;$("close").onclick=closeView;
 let commit=null;
-async function testConnect(owner,credential){return connect(owner,credential)}
-async function boot(){try{const o=JSON.parse(epoch()||"null");if(o?.reader){commit=bind(o.reader);blocked=false;await refresh()}}catch{clear()}render();if("serviceWorker"in navigator)await navigator.serviceWorker.register("/demo-sw.js").catch(()=>{})}
+async function testConnect(owner,credential){try{return await connect(owner,credential)}catch{invalidate();return false}}
+async function boot(){try{const o=JSON.parse(epoch()||"null");if(o?.reader){commit=await navigator.locks.request("arq-c1-profile:"+o.reader,()=>bind(o.reader));blocked=false;await refresh()}}catch{clear()}render();if("serviceWorker"in navigator)await navigator.serviceWorker.register("/demo-sw.js").catch(()=>{})}
 async function write(command,...args){const w=writer;if(!w)return {ok:false,code:"writer-unavailable"};const r=await w.run(command,...args);render();return r}
 async function musical(operation,unit,details={},verification=false){
  const m=music,book=state?.activeBookSlug,g=generation,selected=epoch();
@@ -102,11 +118,37 @@ async function musical(operation,unit,details={},verification=false){
  try{return await navigator.locks.request("arq-b3-music:"+m.owner,async()=>{
   if(!current(baseline))return {ok:false,code:"stale"};
   const requestMusic=async(route,payload,signal)=>{const r=await fetch(route,{method:"POST",headers:{authorization:"Bearer "+m.credential,"content-type":"application/json"},body:JSON.stringify(payload),signal,redirect:"error"});return {status:r.status,data:await r.json()}};
-  const c=HSSpotifyOperations.create({capture:ctx,current,timeoutMs:1500,transport:({operation,payload,signal})=>requestMusic("/mock-spotify",{operation,payload},signal),observe:async({operation,payload})=>{const r=await requestMusic("/mock-spotify-observe",{operation,payload});return r.status===200?r.data:{state:"unknown"}},durable:{read:()=>JSON.parse(localStorage.getItem(key)||"null"),write:v=>localStorage.setItem(key,JSON.stringify(v))}});
+  const c=HSSpotifyOperations.create({capture:ctx,current,timeoutMs:1500,transport:({operation,payload,signal})=>requestMusic("/mock-spotify",{operation,payload},signal),observe:async({operation,payload})=>{const r=await requestMusic("/mock-spotify-observe",{operation,payload});return r.status===200?r.data:{state:"unknown"}},durable:{read:()=>HSArqRuntime.musicJournal(JSON.parse(m.storage.getItem(key)),m.owner,R),write:v=>m.storage.setItem(key,JSON.stringify(HSArqRuntime.musicJournal(v,m.owner,R)))}});
   return verification?c.verify(operation,p):c.execute(operation,p);
  })}catch{return {ok:false,code:"music-blocked"}}
 }
-window.arq=Object.freeze({connect:testConnect,refresh,resource,openView,closeView,snapshot,build,ready:()=>frameReady,log:(n,notes)=>write("log",n,notes),push:async(n,rev,action)=>{const s=sync;if(!s)return {ok:false};const r=await s.push(n,rev,action);await refresh();return r},verify:async(n)=>{const r=await sync.verify(n);await refresh();return r},reopen:n=>write("reopen",n),switchBook:b=>write("switchBook",b),write,musical,logout:()=>{localStorage.removeItem(KEY);channel.postMessage("logout");invalidate()},offlineReady:()=>!!lease});
+function backupContract(){
+ const validate=(j,owner)=>{const store={getItem:()=>JSON.stringify(j)},s=B.migrate({activeBookSlug:B.IV});return HSConsolidatedSync.create({storage:store,storageKey:"journal",state:s,registry:R,persistence:P,commit:()=>{throw Error("no write")},isLocalCurrent:()=>false,owner:()=>owner,protocol:2,newOperationId:()=>crypto.randomUUID(),transport:()=>{throw Error("no transport")}}).inspectJournal()};
+ const rb=HSArqLabBackup.create({registry:R,projectRecord:HSSyncRecovery.record,validateJournal:validate});
+ return HSArqRuntime.createBackup({registry:R,readingBackup:rb,validateJournal:validate,books:B});
+}
+async function exportProfile(){
+ const owner=reader,pr=profile,selection=epoch(),s=profileStore;if(!owner||!pr||!s||!writerLease?.held)throw Error("no profile");
+ return navigator.locks.request("hs-sync:arq-b2-journal-"+owner,()=>navigator.locks.request("arq-b3-music:"+owner,()=>{
+  if(reader!==owner||profile!==pr||epoch()!==selection||!writerLease?.held)throw Error("stale profile");
+  const [rk,jk,mk]=pr.keys;
+  return backupContract().exportAll(owner,P.load(s,rk,{activeBookSlug:B.IV},B),JSON.parse(s.getItem(jk)),JSON.parse(s.getItem(mk)));
+ }));
+}
+async function restoreProfile(raw,owner){
+ // Restore only before a profile is opened; no active coordinator for this destination.
+ try{return await lock(()=>navigator.locks.request("arq-c1-profile:"+owner,()=>{
+  if(reader===owner)throw Error("active reader");
+  backupContract().restore(raw,owner,HSArqRuntime.profile(localStorage,owner));return {ok:true};
+ }))}catch{return {ok:false,code:"restore-blocked"}}
+}
+async function migrateProfile(owner,approved){
+ try{return await lock(()=>navigator.locks.request("arq-c1-profile:"+owner,()=>{
+  if(reader===owner)throw Error("active reader");
+  backupContract().migrateLegacy(owner,HSArqRuntime.profile(localStorage,owner),{approved});return {ok:true};
+ }))}catch{return {ok:false,code:"migration-blocked"}}
+}
+window.arq=Object.freeze({connect:testConnect,exportProfile,restoreProfile,migrateProfile,refresh,resource,openView,closeView,snapshot,build,ready:()=>frameReady,log:(n,notes)=>write("log",n,notes),push:async(n,rev,action)=>{const s=sync;if(!s)return {ok:false};const r=await s.push(n,rev,action);await refresh();return r},verify:async(n)=>{const r=await sync.verify(n);await refresh();return r},reopen:n=>write("reopen",n),switchBook:b=>write("switchBook",b),write,musical,logout:()=>{localStorage.removeItem(KEY);channel.postMessage("logout");invalidate()},offlineReady:()=>!!lease});
 setInterval(()=>{if(lease&&lease.expires<=Date.now()){clear();render()}},1000);
 boot();
 })();
