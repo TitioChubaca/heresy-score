@@ -62,6 +62,12 @@ with sync_playwright() as p:
   verify_caches(ctx,origin,observed,"C2")
   assert sw_version(page)==2 and page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();const c=await caches.open('arq-b2-shell-2');return r.active?.state==='activated'&&(await c.keys()).length===9}""")
   page.close();page=page_open(ctx);page.wait_for_function("()=>arq.build==='2'");connect(page)
+  page.evaluate("arq.openView()");page.wait_for_function("()=>arq.ready()")
+  f=page.frame_locator("iframe");f.locator('[data-book="fulgrim"]').click()
+  assert "Conflito" in f.locator(".flow-state").inner_text()
+  assert f.locator('[data-command="start"],[data-command="resume"],[data-command="finish"],[data-command="sync"],[data-command="verify"]').count()==0
+  page.evaluate("arq.closeView()");assert snap(page)==old
+  print("C3 PASS existing rich reopen/conflict projected as blocked; state unchanged",flush=True)
   res=page.evaluate("s=>arq.reviewRecovery(s,'synthetic-b')",incoming)
   assert res["ok"] and res["code"]=="review-staged-no-activation" and res["summary"]["changes"],res
   assert snap(page)==old

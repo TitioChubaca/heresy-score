@@ -7,13 +7,14 @@ const $=id=>document.getElementById(id),bytes=s=>Uint8Array.from(atob(s.replace(
 const verify=async(e,key)=>{if(!e||typeof e.body!=="string"||e.body.length>131072||typeof e.signature!=="string"||e.signature.length>128||!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(e.signature),new TextEncoder().encode(e.body)))throw Error("signature");return JSON.parse(new TextDecoder().decode(bytes(e.body)))};
 async function signed(e){try{const c=await verify(e.cert,await rootKey);if(c.schema!==1||c.kind!=="signer"||c.expires<=Date.now())return null;const k=await crypto.subtle.importKey("jwk",c.key,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]),v=await verify(e,k);return v.schema===1&&Number.isFinite(v.issued)&&v.issued<=Date.now()+1000&&Number.isFinite(v.expires)&&v.expires>Date.now()?v:null}catch{return null}}
 const KEY="arq-b2-selection",CACHE="arq-b2-protected",lock=fn=>navigator.locks.request("arq-b2-auth",fn);
+let scopedSync=null,uiUnit=null,uiBusy=false,uiStatus="ready",uiSerial=0;
 let connectAttempt=0,writerLease=null,profile=null,profileStore=null,writer=null,music=null,token=null,reader=null,generation=0,blocked=false,state=null,sync=null,baseline=null,lease=null,view=null,frameNonce=null,viewSeq=0,frameReady=false,frameLoads=0,offline=false;
 const channel=new BroadcastChannel("arq-b2-auth");
 const read=()=>{try{return JSON.parse(localStorage.getItem(CACHE)||"null")}catch{return null}};
 const epoch=()=>localStorage.getItem(KEY);
 const clear=()=>{generation++;lease=null;blocked=true;try{localStorage.removeItem(CACHE)}catch{};closeView()};
-function closeView(){frameReady=false;frameNonce=null;viewSeq=0;if(view){view.remove();view=null}$("overlay").hidden=true}
-function invalidate(){connectAttempt++;if(writerLease){writerLease.release();writerLease=null}token=null;clear();reader=null;state=null;sync=null;writer=null;music=null;profile=null;profileStore=null;render()}
+function closeView(){uiSerial++;uiBusy=false;uiUnit=null;uiStatus="ready";frameReady=false;frameNonce=null;viewSeq=0;if(view){view.remove();view=null}$("overlay").hidden=true}
+function invalidate(){connectAttempt++;if(writerLease){writerLease.release();writerLease=null}token=null;clear();reader=null;state=null;sync=null;scopedSync=null;writer=null;music=null;profile=null;profileStore=null;render()}
 channel.onmessage=()=>invalidate();
 addEventListener("storage",e=>{if(e.key===KEY||e.key===null)invalidate()});
 const stateKey=()=> "arq-b2-reading-"+reader,journalKey=()=> "arq-b2-journal-"+reader;
@@ -37,8 +38,13 @@ async function bind(owner){
  const current=()=>!!leaseWriter?.held&&writerLease===leaseWriter&&state===boundState&&reader===boundOwner&&epoch()===selected&&profile===pr&&pr.selected()===id&&storage.getItem(key)===stamp;
  const commit=fn=>{if(!current())throw Error("stale");const r=P.transact(storage,key,boundState,B,fn);stamp=baseline=storage.getItem(key);return r};
  const transport=async({operation,payload,signal})=>{const r=await fetch("/sync",{method:"POST",headers:{authorization:"Bearer "+boundToken,"content-type":"application/json"},body:JSON.stringify({operation,payload}),signal,redirect:"error"});return {status:r.status,data:await r.json()}};
- if(!leaseWriter){sync=null;writer=null;music=null;return null}
- sync=HSConsolidatedSync.create({storage,storageKey:journalKey(),lock:(n,fn)=>navigator.locks.request(n,fn),transport,state,registry:R,persistence:P,commit,isLocalCurrent:current,owner:()=>current()?boundOwner:null,protocol:2,newOperationId:()=>crypto.randomUUID()});
+ if(!leaseWriter){sync=null;scopedSync=null;writer=null;music=null;return null}
+ // Capture UI scope at the synchronous lock dispatch, then check it inside the existing lock.
+ // An already-dispatched CAS is not cancelled by closing the view; its durable intent remains authoritative.
+ let dispatchScope=null;
+ sync=HSConsolidatedSync.create({storage,storageKey:journalKey(),lock:(n,fn)=>{const guard=dispatchScope;return navigator.locks.request(n,()=>guard&&!guard()?{ok:false,code:"stale-ui"}:fn())},transport,state,registry:R,persistence:P,commit,isLocalCurrent:current,owner:()=>current()?boundOwner:null,protocol:2,newOperationId:()=>crypto.randomUUID()});
+ const boundSync=sync;
+ scopedSync=(guard,name,...args)=>{if(!guard()||!["push","verify"].includes(name))return Promise.resolve({ok:false,code:"stale-ui"});dispatchScope=guard;try{return boundSync[name](...args)}finally{dispatchScope=null}};
  writer=HSArqLabPolicy.createWriter({lock:fn=>navigator.locks.request("hs-sync:"+journalKey(),fn),current,commit,inspect:sync.inspectJournal,registry:R,state:boundState,owner:boundOwner});
  music=Object.freeze({owner:boundOwner,selected,credential:boundToken,storage});
  return commit;
@@ -83,7 +89,50 @@ function snapshot(){
  return {id:b.slug,title:b.title,author:b.author,series:R.series(b.seriesId).title,seriesId:b.seriesId,themeId:b.themeId,order:b.order,status:count===b.unitCount?"done":count||d.active?"reading":"new",progress:Math.floor(count/b.unitCount*100),totalUnits:b.unitCount,completedUnits:count,confirmed:g?.confirmed??null,prefix:Math.min(g?.prefix??0,...Object.keys(d.pendingReopens||{}).map(n=>Number(n)-1)),prepared:g?.music??null,capabilities:{reading:false,music:false,history:false,archive:false},archive:[],colors:["#293c2e","#151e18"]}});
  return {version:1,books,activeId:state?.activeBookSlug||null,collectionLabel:"Heresy Score · laboratório",sync:lease?(offline?"offline":"synced"):"unverified"};
 }
-function send(){if(!view||!frameReady)return;view.contentWindow.postMessage({type:"arq-snapshot",nonce:frameNonce,seq:++viewSeq,snapshot:snapshot()},"*")}
+// Build 1 is deliberately passive; build 2 adds the bounded C3 reading flow.
+function uiProjection(){
+ if(build!=="2"||!state||!reader||!epoch())return null;
+ const b=R.get(state.activeBookSlug),d=state.books[b.slug],j=sync?sync.inspectJournal():null;
+ const enabled=!!writerLease?.held&&!!writer&&!!j&&profile?.inspect()&&JSON.parse(epoch()).reader===reader;
+ const a=state.active,n=a?.chapter??(R.unit(b.slug,uiUnit)?uiUnit:b.units.find(u=>!d.done[u.index]&&!d.pendingReopens?.[u.index])?.index??b.unitCount);
+ const units=b.units.map(u=>{const k=JSON.stringify([reader,b.slug,u.index]),r=d.done[u.index],conflict=!!j?.conflicts[k],pending=!!j?.pending[k],suspended=!!d.pendingReopens?.[u.index]||!!j?.reopened[k];
+  const status=conflict?"conflict":suspended?"reopened":pending?"pending":r?.cloudSynced===true&&j?.receipts[k]?"confirmed":r&&(r.cloudSynced===true||j?.receipts[k])?"review":r?"local":a?.chapter===u.index?"active":"available";
+  return {id:u.id,index:u.index,label:u.label,status,narrative:!!lease&&lease.expires>Date.now()&&!blocked&&allows(lease,b.slug,u.index,"narrative"),music:!!lease&&lease.expires>Date.now()&&!blocked&&allows(lease,b.slug,u.index,"music")};
+ });
+ const u=units[n-1],commands=[];
+ if(enabled&&!uiBusy){
+  if(!a){commands.push("selectBook","selectUnit");if(u.status==="available")commands.push("start");if(token&&!offline&&u.status==="local")commands.push("sync");if(token&&!offline&&u.status==="pending")commands.push("verify")}
+  else if(u.status==="active"){commands.push(a.paused?"resume":"pause","finish")}
+ }
+ return {book:b.slug,unit:u.id,units,catalog:R.list().map(x=>({book:x.slug,first:x.units[0].id,pending:j?x.units.filter(u=>j.pending[JSON.stringify([reader,x.slug,u.index])]).length:null,conflicts:j?x.units.filter(u=>j.conflicts[JSON.stringify([reader,x.slug,u.index])]).length:null})),session:a?{unit:R.unit(b.slug,a.chapter).id,paused:!!a.paused,elapsedMs:Math.max(0,E.elapsed(state))}:null,commands,busy:uiBusy,status:uiStatus,connection:offline?"offline":token?"online":"unverified"};
+}
+function send(){if(!view||!frameReady)return;let flow=null;try{flow=uiProjection()}catch{}view.contentWindow.postMessage({type:"arq-snapshot",nonce:frameNonce,seq:++viewSeq,snapshot:snapshot(),flow},"*")}
+async function uiRequest(e){
+ const m=e.data;if(build!=="2"||!frameReady||uiBusy||!m||Object.keys(m).sort().join(",")!=="book,command,nonce,seq,type,unit"||typeof m.seq!=="number"||typeof m.book!=="string"||typeof m.unit!=="string")return;
+ if(m.seq!==viewSeq){send();return}
+ let f;try{f=uiProjection()}catch{return}if(!f||!f.commands.includes(m.command)){send();return}
+ const target=R.get(m.book),u=R.unitById(m.book,m.unit);if(!target||!u){send();return}
+ if(m.command!=="selectBook"&&(m.book!==f.book||m.command!=="selectUnit"&&m.unit!==f.unit)){send();return}
+ if(m.command==="selectBook"&&u.index!==1){send();return}
+ const owner=reader,selected=epoch(),pr=profile,w=writer,l=writerLease,frame=frameNonce,serial=++uiSerial,oldBook=state.activeBookSlug;
+ const active=()=>JSON.stringify(state?.active||null),session=active();
+ const context=()=>uiSerial===serial&&frameNonce===frame&&reader===owner&&epoch()===selected&&profile===pr&&writer===w&&writerLease===l&&!!l?.held;
+ const scope=()=>context()&&state?.activeBookSlug===oldBook&&active()===session;
+ uiBusy=true;uiStatus="working";send();
+ let result={ok:false};
+ try{
+  if(!scope())throw Error("stale");
+  const scoped=HSArqCutover.gate({current:scope,reading:(name,...args)=>w.runScoped({current:scope},name,...args),sync:async(name,...args)=>{const r=await scopedSync(scope,name,...args);if(context())await refresh();return r}});
+  if(m.command==="selectUnit"){uiUnit=u.index;result={ok:true}}
+  else if(m.command==="selectBook"){result=await scoped("switchBook",target.slug);if(result.ok&&context())uiUnit=null}
+  else if(m.command==="sync"||m.command==="verify"){result=await scoped(m.command==="sync"?"push":"verify",...(m.command==="sync"?[u.index,null]:[u.index]))}
+  else {uiUnit=u.index;result=await scoped(m.command,...(m.command==="start"?[u.index]:[]))}
+ }catch{}
+ if(!context())return;
+ if(["sync","verify"].includes(m.command)&&!scope()){uiBusy=false;uiStatus="blocked";send();return}
+ uiStatus=result.ok?"ok":result.code==="conflict"?"conflict":result.outcomeUnknown||result.pending?"pending":"blocked";
+ uiBusy=false;send();
+}
 function render(){$("status").textContent=reader?"Leitor sintético conectado · "+(lease?"concessão verificada":"sem concessão"):"Sem identidade";send()}
 async function openView(){
  closeView();if(!state)return;const n=crypto.randomUUID();frameNonce=n;frameLoads=0;
@@ -96,7 +145,10 @@ async function openView(){
   view=document.createElement("iframe");view.title="Home e Biblioteca experimentais";view.setAttribute("sandbox","allow-scripts");view.onload=()=>{if(++frameLoads>1)closeView()};view.srcdoc=body;$("overlay").hidden=false;$("frame").append(view);setTimeout(()=>{if(frameNonce===n&&!frameReady)closeView()},5000)
  }catch{closeView()}
 }
-addEventListener("message",e=>{if(view&&e.source===view.contentWindow&&e.origin==="null"&&e.data?.type==="arq-ready"&&e.data.nonce===frameNonce&&!frameReady){frameReady=true;send()}});
+addEventListener("message",e=>{if(!view||e.source!==view.contentWindow||e.origin!=="null"||e.data?.nonce!==frameNonce)return;
+ if(e.data.type==="arq-ready"&&!frameReady){frameReady=true;send()}
+ else if(e.data.type==="arq-command")void uiRequest(e)
+});
 $("open").onclick=openView;$("close").onclick=closeView;
 let commit=null;
 async function testConnect(owner,credential){try{return await connect(owner,credential)}catch{invalidate();return false}}

@@ -23,7 +23,7 @@ module.exports=async({query,tmp,q})=>{
  const assets={"/demo":html("arq01b2-demo.html"),"/demo.js":js(neutral+"\n"+read("arq01b2-client.js")),"/view":html("arq01b2-view.html"),"/view.js":js(read("arq01b2-ux-contract.js")+"\n"+read("arq01b2-theme-policy.js")+"\n"+read("arq01b2-view.js")),"/theme.css":{type:"text/css; charset=utf-8",body:read("arq01b2-theme.css")},"/manifest.json":{type:"application/json",body:JSON.stringify({name:"Heresy Score lab",books:R.list().map(b=>({id:b.slug,units:b.units.map(u=>({id:u.id,index:u.index}))}))})},"/app.webmanifest":{type:"application/manifest+json",body:JSON.stringify({id:"/demo",name:"Heresy Score - laboratorio v0.20",short_name:"Heresy Lab",start_url:"/demo",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]})},"/icon-192.png":{type:"image/png",body:fs.readFileSync(path.join(__dirname,"arq01c1-icon-192.png"))},"/icon-512.png":{type:"image/png",body:fs.readFileSync(path.join(__dirname,"arq01c1-icon-512.png"))},"/demo-sw.js":js(read("arq01b2-sw.js"))};
  const authority=require("./arq01b2-authority").create({assets});
  // R3 test-only network cut: no request reaches the authority or SQL bridge while offline.
- const standalone=process.env.HS_R3_STANDALONE==="1";let offline=false,blocked=0,passed=0;
+ const standalone=process.env.HS_R3_STANDALONE==="1",c3=process.env.HS_ARQ01C3==="1";let offline=false,blocked=0,passed=0;
  const narrative=standalone?async args=>{
   const {req,reply}=args;
   if(req.method==="POST"&&["/r3-network/off","/r3-network/on","/r3-network/status"].includes(req.url)&&req.headers["x-lab-control"]===authority.control){
@@ -34,7 +34,14 @@ module.exports=async({query,tmp,q})=>{
   if(offline){blocked++;req.socket.destroy();return true}
   passed++;return authority.handler(args)
  }:authority.handler;
- const h=await require("./arq01b1-http").create({query,registry:R,validateRecord:V.record,narrative});
+ const h=await require("./arq01b1-http").create({query,registry:R,validateRecord:V.record,narrative:c3?async args=>{
+  const {req,reply}=args;
+  if(req.method==="POST"&&req.headers["x-lab-control"]===authority.control&&["/c3-drop","/c3-delay","/c3-timeout","/c3-count"].includes(req.url)){
+   if(req.url==="/c3-drop")h.dropNext();if(req.url==="/c3-delay")h.delayNext(2500);if(req.url==="/c3-timeout")h.delayNext(11000);
+   const pushes=h.calls.filter(x=>x.operation==="pushLog");reply(200,{pushes:pushes.length,intents:new Set(pushes.map(x=>x.operationId)).size});return true;
+  }
+  return narrative(args)
+ }:narrative});
  const token=h.issue("hs_a"),tokenB=h.issue("hs_b"),legacy=h.issue("hs_a_legacy");
  const req=async(route,data,credential=token)=>{const r=await fetch(h.origin+route,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+credential},body:JSON.stringify(data)});return {status:r.status,data:await r.json()}};
  const payload=e=>JSON.parse(Buffer.from(e.body,"base64url"));
@@ -44,6 +51,15 @@ module.exports=async({query,tmp,q})=>{
   const bookVI="descent-of-angels",bookV="fulgrim";
   // B1 and original SQL may have populated these books; reset only the disposable cluster under runner admin.
   q("TRUNCATE hs_lab.receipts,hs_lab.reading_logs");
+  if(c3){
+   const config={origin:h.origin,token,tokenB,control:authority.control,profile:path.join(tmp,"c3-browser"),captures:path.join(__dirname,"../../../docs/arq01c3-captures")};
+   fs.mkdirSync(config.captures,{recursive:true});
+   await new Promise((resolve,reject)=>{const child=require("node:child_process").spawn("python",[path.join(__dirname,"arq01c3-browser.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});const timer=setTimeout(()=>{child.kill();reject(Error("C3 browser timeout"))},180000);child.on("error",e=>{clearTimeout(timer);reject(e)});child.on("exit",code=>{clearTimeout(timer);code===0?resolve():reject(Error("C3 browser exit "+code))});child.stdin.end(JSON.stringify(config))});
+   assert.equal(h.calls.filter(x=>x.operation==="pushLog").length,2,"one committed write per unit, no replay");
+   assert.equal(+q("SELECT count(*) FROM hs_lab.reading_logs","hs_b"),2);
+   assert.equal(+q("SELECT count(*) FROM hs_lab.receipts","hs_b"),2);
+   console.log("C3 SERVER PASS 2 CAS writes, 2 rows, 2 receipts, no replay");return;
+  }
   if(standalone){
    const config={origin:h.origin,tokenB,control:authority.control,tmp,authenticated:true};
    await new Promise((resolve,reject)=>{const child=require("node:child_process").spawn("python",[path.join(__dirname,"arq01c2r2-standalone.py")],{stdio:["pipe","inherit","inherit"],windowsHide:true});const timer=setTimeout(()=>{child.kill();reject(Error("R3 standalone probe timeout"))},180000);child.on("error",e=>{clearTimeout(timer);reject(e)});child.on("exit",code=>{clearTimeout(timer);code===0?resolve():reject(Error("R3 standalone probe exit "+code))});child.stdin.end(JSON.stringify(config))});
