@@ -1,0 +1,1744 @@
+{
+  "legacyCommit": "39957fed7b6e1c581ec99cd89dc1fc5c4f74220a",
+  "method": "lexical source index, not an AST or exhaustive runtime proof; aliases/computed fields documented in handoff",
+  "files": [
+    {
+      "path": "data/descent-ch09-ch11-cinematic.js",
+      "sha256": "15f4edc742f56e3338b70ce9dc947142fd42aa4cff894dbb7daf1711a8cf21e3",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/descent-next-scene-review.js",
+      "sha256": "119c78c916d133d3c5f0359f0ddbfd01761db6852d907d0f734237e945cc0dfa",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/descent-of-angels-future-scores.js",
+      "sha256": "0a51eca98f20e01f9ff9e8c8f528cae3f331d9a43517bce60ef66603cbd18b68",
+      "fields": {
+        "state.tracks.some": [
+          133
+        ],
+        "state.seconds": [
+          136
+        ],
+        "state.penalty": [
+          142
+        ],
+        "state.tracks": [
+          144
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/descent-of-angels.js",
+      "sha256": "28afe1ec44ff3a36fcd5646e4a33a591602c52fe32a88d011e7383dfcc9b3d5e",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/descent-rest-of-book-cinematic.js",
+      "sha256": "aa72046d5ea2bbd03117268b4eeb3b5953d91f52bf7609b95813052e50f1f091",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/descent-source-anchored-v0191.js",
+      "sha256": "946bc3865fec204f47a83489378c6be0bf66fd78f371e78da32ecdc35fdf6b07",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/eisenstein-compendium.js",
+      "sha256": "6c52dc3387777097ba3344ddb2e62c1a352bcaec41b291c51ba7c999549d71c0",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/eisenstein-score.js",
+      "sha256": "c3ee1fbd599e4da87951f2a4aecba5fdaf5d243cef80c02c666bfb4291dc4392",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/fulgrim-ch09-bridge.js",
+      "sha256": "ace3ac078a74a856d40f423592eee5258d9a7e421b5c447daa976e5179ecd30a",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/fulgrim-curated-art.js",
+      "sha256": "47eaec817db8a8118604340dcc1f94d9d6d3a533f4784fe35aa1d9ead663bb70",
+      "fields": {
+        "state.activeBookSlug": [
+          232,
+          242,
+          251,
+          267,
+          284
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/fulgrim-future-scores.js",
+      "sha256": "44ec30cbd92eb8df9b5f355b1bbdf2cc315b529fe82c6489149b9d5a6e20572d",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/fulgrim-score.js",
+      "sha256": "6d1b25c0248cf8d4c3c8af542b5e70afa1c5174296a4975c51589056bba3b74b",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "data/visual-registry.js",
+      "sha256": "1219ff3d36b3af9f4b6c8531a3504d8ad587bdc72538bbce2260f6dc2d6b6a46",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "index.html",
+      "sha256": "ebbb94ba0777cb0d9aa38041610a345ca370c9bfe669529ff5516fecdbe0d6aa",
+      "fields": {
+        "state.on": [
+          36,
+          39
+        ],
+        "state.error": [
+          39
+        ],
+        "state.js": [
+          89
+        ],
+        "state.spotify": [
+          95,
+          215
+        ],
+        "state.spotify.trackCache": [
+          95,
+          257
+        ],
+        "state.spotify.deviceActive": [
+          95,
+          296,
+          297,
+          306,
+          310,
+          314,
+          315,
+          316,
+          335,
+          338
+        ],
+        "state.spotify.deviceId": [
+          95,
+          296,
+          309
+        ],
+        "state.spotify.deviceName": [
+          95,
+          296,
+          316
+        ],
+        "state.spotify.clientId": [
+          95,
+          217,
+          219,
+          255,
+          316
+        ],
+        "state.view": [
+          95,
+          131,
+          132
+        ],
+        "state.showAllChapters": [
+          95,
+          112,
+          131,
+          391
+        ],
+        "state.archiveFilter": [
+          95,
+          110,
+          391
+        ],
+        "state.cloud": [
+          96,
+          135
+        ],
+        "state.cloud.userDisabled": [
+          96,
+          210,
+          390,
+          391
+        ],
+        "state.cloud.url": [
+          96,
+          135,
+          137,
+          210,
+          211
+        ],
+        "state.cloud.anonKey": [
+          96,
+          135,
+          137,
+          210,
+          211
+        ],
+        "state.cloud.enabled": [
+          96,
+          131,
+          142,
+          168,
+          182,
+          210,
+          211,
+          390,
+          391,
+          393
+        ],
+        "state.cloud.token": [
+          96,
+          137,
+          139,
+          147,
+          155,
+          160,
+          183,
+          186,
+          189,
+          204,
+          211,
+          391
+        ],
+        "state.active": [
+          97,
+          102,
+          105,
+          299,
+          307,
+          308,
+          313,
+          314,
+          319,
+          349,
+          351,
+          360,
+          362,
+          386,
+          390,
+          393
+        ],
+        "state.active.elapsedMs": [
+          97,
+          102,
+          306,
+          314
+        ],
+        "state.active.resumedAt": [
+          97,
+          102,
+          306,
+          314
+        ],
+        "state.active.startedAt": [
+          97,
+          102,
+          363
+        ],
+        "state.active.paused": [
+          97,
+          102,
+          306,
+          314,
+          360
+        ],
+        "state.active.trackFeedback": [
+          97,
+          307,
+          308,
+          378
+        ],
+        "state.active.currentTrack": [
+          97,
+          306,
+          307,
+          308,
+          364
+        ],
+        "state.done": [
+          98,
+          99,
+          100,
+          102,
+          103,
+          106,
+          111,
+          112,
+          131,
+          140,
+          147,
+          155,
+          160,
+          170,
+          193,
+          194,
+          195,
+          212,
+          376,
+          388,
+          390
+        ],
+        "state.activeBookSlug": [
+          99,
+          100,
+          106,
+          111,
+          114,
+          121,
+          128,
+          129,
+          139,
+          147,
+          155,
+          160,
+          169,
+          173,
+          176,
+          179,
+          183,
+          186,
+          189,
+          204,
+          212,
+          267,
+          273,
+          278,
+          284,
+          289,
+          294,
+          299,
+          320,
+          332,
+          334,
+          349,
+          360,
+          388
+        ],
+        "state.active.chapter": [
+          105,
+          299,
+          313,
+          360,
+          363
+        ],
+        "state.spotify.chapterRuntime": [
+          116,
+          364
+        ],
+        "state.playlistUrl": [
+          131,
+          316,
+          357,
+          390
+        ],
+        "state.cloud.lastSync": [
+          157,
+          201,
+          211
+        ],
+        "state.cloud.lastError": [
+          157,
+          161,
+          201,
+          205,
+          210,
+          211,
+          390,
+          391
+        ],
+        "state.books": [
+          193,
+          212
+        ],
+        "state.spotify.refreshToken": [
+          215,
+          218,
+          219,
+          390
+        ],
+        "state.spotify.accessToken": [
+          218,
+          220,
+          237,
+          390
+        ],
+        "state.spotify.expiresAt": [
+          218,
+          220,
+          390
+        ],
+        "state.spotify.playlists": [
+          268,
+          269,
+          281,
+          288,
+          291,
+          299
+        ],
+        "state.spotify.playlistId": [
+          274,
+          290,
+          313
+        ],
+        "state.spotify.playlistUrl": [
+          275,
+          291,
+          294,
+          316,
+          390
+        ],
+        "state.spotify.lastDeviceError": [
+          297,
+          310
+        ],
+        "state.active.lastSpotifyProgress": [
+          302,
+          383
+        ],
+        "state.active.pausedAt": [
+          306,
+          314
+        ],
+        "state.active.currentTrack.uri": [
+          306
+        ],
+        "state.active.trackFeedback.findIndex": [
+          308
+        ],
+        "state.active.trackFeedback.push": [
+          308
+        ]
+      },
+      "storageCalls": {
+        "localStorage.getItem": [
+          95,
+          255
+        ],
+        "localStorage.setItem": [
+          102,
+          217
+        ],
+        "localStorage.removeItem": [
+          255
+        ]
+      },
+      "effectCalls": {
+        "save": [
+          102,
+          131,
+          133,
+          158,
+          161,
+          202,
+          205,
+          210,
+          217,
+          218,
+          257,
+          276,
+          289,
+          292,
+          294,
+          296,
+          297,
+          306,
+          308,
+          310,
+          314,
+          315,
+          353,
+          386,
+          390,
+          391
+        ],
+        "cloudPushChapter": [
+          106,
+          111,
+          138,
+          174,
+          390
+        ],
+        "cloudRequest": [
+          137,
+          152,
+          187,
+          210
+        ],
+        "fetch": [
+          137,
+          218,
+          228
+        ],
+        "cloudSyncAll": [
+          167,
+          210,
+          393
+        ],
+        "cloudPullLogs": [
+          181,
+          210,
+          390,
+          391,
+          393
+        ],
+        "spotifyToken": [
+          218,
+          219,
+          255
+        ],
+        "spotifyApi": [
+          221,
+          257,
+          272,
+          285,
+          294,
+          295,
+          297,
+          298,
+          309,
+          310,
+          311,
+          312,
+          313
+        ],
+        "spotifySyncChapter": [
+          294,
+          331
+        ],
+        "spotifyResolveDevice": [
+          296,
+          297,
+          310,
+          315
+        ],
+        "spotifyStartPlaylist": [
+          297,
+          333
+        ],
+        "spotifyPause": [
+          309,
+          314
+        ],
+        "spotifyResume": [
+          310,
+          314
+        ],
+        "spotifyNext": [
+          311
+        ],
+        "spotifyPrev": [
+          312
+        ],
+        "spotifyFinalCue": [
+          313
+        ]
+      }
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "ce4d287b85c714574c299f2ccfddc49bb5069d9979254514987176fd1ae7d86f",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "patch-v0102.js",
+      "sha256": "870d45f05625c0af762465f95f5870a6ca3295099c461fdc9db13cd70f99ddb6",
+      "fields": {
+        "state.js": [
+          4
+        ],
+        "state.spotify": [
+          5
+        ],
+        "state.spotify.scoreDurations": [
+          6,
+          172
+        ],
+        "state.spotify.chapterRuntime": [
+          7,
+          173,
+          179
+        ],
+        "state.spotify.trackCache": [
+          115,
+          123
+        ],
+        "state.activeBookSlug": [
+          127,
+          128,
+          169
+        ],
+        "state.spotify.playlistUrl": [
+          171
+        ],
+        "state.active": [
+          178,
+          341
+        ],
+        "state.active.chapter": [
+          179
+        ],
+        "state.spotify.playlistId": [
+          182,
+          184
+        ],
+        "state.archiveFilter": [
+          221,
+          239,
+          246
+        ],
+        "state.done": [
+          336,
+          341,
+          347
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          118,
+          168,
+          169,
+          184
+        ],
+        "save": [
+          123,
+          174,
+          221,
+          350,
+          359
+        ]
+      }
+    },
+    {
+      "path": "scripts/app-build.js",
+      "sha256": "04a44a2914817dfb3355cb0e8a04b2cc5a9d4abe9053ae0120b8b08a0c1938a3",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/archive-search-v2.js",
+      "sha256": "0ad7392eb3b95a8d2b3224c570a9269466f902117d3e8f47ef07c00ab25c9e40",
+      "fields": {
+        "state.archiveFilter": [
+          22
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/book-backup.js",
+      "sha256": "fe269c88f7f04669a29e99e6eba1e7a5d6d12b5fa496cd60c637915d449441bb",
+      "fields": {
+        "state.books": [
+          32,
+          41,
+          76
+        ],
+        "state.activeBookSlug": [
+          32,
+          80
+        ],
+        "state.done": [
+          32,
+          80
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "save": [
+          83
+        ]
+      }
+    },
+    {
+      "path": "scripts/book-state.js",
+      "sha256": "b344861974d6152fe1a58f83336b22adfb0aa81362616725c29720a1a54a1740",
+      "fields": {
+        "state.books": [
+          17,
+          20,
+          21,
+          22,
+          41,
+          42,
+          48,
+          49,
+          54,
+          56,
+          69,
+          74,
+          75,
+          77
+        ],
+        "state.activeBookSlug": [
+          18,
+          38,
+          55,
+          71,
+          73
+        ],
+        "state.done": [
+          19,
+          28,
+          48,
+          58,
+          74
+        ],
+        "state.active": [
+          36,
+          49,
+          59,
+          70,
+          75
+        ],
+        "state.spotify": [
+          41,
+          60,
+          76
+        ],
+        "state.spotify.chapterRuntime": [
+          43,
+          61,
+          78
+        ],
+        "state.spotify.scoreDurations": [
+          44,
+          62,
+          79
+        ],
+        "state.spotify.auditResults": [
+          45,
+          63,
+          80
+        ],
+        "state.schemaVersion": [
+          50,
+          65
+        ],
+        "state.spotify.playlistId": [
+          81
+        ],
+        "state.spotify.playlistUrl": [
+          81
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/book-switch.js",
+      "sha256": "a5c831577542220ec9c0b6fe982298b91421bc222a140a6f0c1ae2dab250d487",
+      "fields": {
+        "state.activeBookSlug": [
+          15,
+          40,
+          50,
+          58,
+          105,
+          107,
+          135,
+          156,
+          175,
+          178,
+          193,
+          218,
+          221,
+          227,
+          239,
+          245
+        ],
+        "state.books": [
+          15,
+          36
+        ],
+        "state.done": [
+          30,
+          40,
+          59,
+          60,
+          136,
+          146,
+          157,
+          160,
+          161,
+          165,
+          224
+        ],
+        "state.active": [
+          58,
+          103,
+          148,
+          161,
+          217,
+          227
+        ],
+        "state.spotify.chapterRuntime": [
+          71,
+          108,
+          119,
+          231
+        ],
+        "state.spotify.auditResults": [
+          72,
+          112,
+          113,
+          122,
+          123
+        ],
+        "state.spotify.playlists": [
+          80,
+          184
+        ],
+        "state.spotify.playlistId": [
+          186,
+          221,
+          239
+        ],
+        "state.spotify.playlistUrl": [
+          187,
+          221,
+          239
+        ],
+        "state.view": [
+          188
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "save": [
+          41,
+          114,
+          124,
+          189,
+          239
+        ],
+        "spotifySyncChapter": [
+          106,
+          230
+        ]
+      }
+    },
+    {
+      "path": "scripts/bookvi-prelude-panel.js",
+      "sha256": "0569a9ada90cae6335c4f78a7945d2fb91f59a0818288b193c13f1f38dac633b",
+      "fields": {
+        "state.activeBookSlug": [
+          9,
+          56,
+          89
+        ],
+        "state.spotify.chapterRuntime": [
+          22
+        ],
+        "state.spotify.auditResults": [
+          22,
+          61,
+          62
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifySyncChapter": [
+          55
+        ],
+        "save": [
+          63
+        ]
+      }
+    },
+    {
+      "path": "scripts/bookvi-read-ahead.js",
+      "sha256": "e8dd1a93c5056979c0761d99330dff082533f8a27394845b3192b050ed8cf7dd",
+      "fields": {
+        "state.done": [
+          47
+        ],
+        "state.activeBookSlug": [
+          58,
+          78,
+          93,
+          96,
+          115,
+          135,
+          149,
+          153,
+          183,
+          191,
+          207
+        ],
+        "state.spotify.auditResults": [
+          62
+        ],
+        "state.spotify.chapterRuntime": [
+          62
+        ],
+        "state.active": [
+          78,
+          96,
+          115,
+          135,
+          153,
+          183,
+          207
+        ],
+        "state.spotify.playlistId": [
+          91,
+          116,
+          149,
+          184
+        ],
+        "state.spotify.playlistUrl": [
+          91,
+          117,
+          149,
+          185
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifySyncChapter": [
+          107,
+          172
+        ],
+        "save": [
+          118,
+          186
+        ]
+      }
+    },
+    {
+      "path": "scripts/chapter-deck.js",
+      "sha256": "3620ca7f8fa8cfa59c67d68826b092881dc8c00d371757460950b4fe4985ca65",
+      "fields": {
+        "state.done": [
+          73,
+          95,
+          108
+        ],
+        "state.active.chapter": [
+          74
+        ],
+        "state.activeBookSlug": [
+          79,
+          99,
+          104
+        ],
+        "state.showAllChapters": [
+          130
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/compact-reader.js",
+      "sha256": "37932ec553bc719bb2f90f4e82e9bc33a5fdee608aa4b920337d8351fb921dfa",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/dramatis-personae-v2.js",
+      "sha256": "34e0bc032f79d55f9240626f4cd0c3a895fa10f20bbba97f4e4f2cab6ca66985",
+      "fields": {
+        "state.activeBookSlug": [
+          83,
+          84
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/editorial-score-engine.js",
+      "sha256": "41c562fef075a0ac3697f99fab2f618e64545b45b09cc99af251639d3a3c6ad4",
+      "fields": {
+        "state.durationMs": [
+          62
+        ],
+        "state.tracks": [
+          63
+        ],
+        "state.penalty": [
+          64
+        ],
+        "state.at": [
+          66
+        ],
+        "state.skipped": [
+          67
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/feedback-direction.js",
+      "sha256": "053021079bb991b09a964a0aa5fec14689ce7655a662670657597bd46df32675",
+      "fields": {
+        "state.done": [
+          29,
+          32,
+          43,
+          46,
+          58
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/fulgrim-archive-curated.js",
+      "sha256": "bca73a92580085f7cbc9d6cc3db7b9a24bdb4fe7f2b4b5a17001046a08b2e9d9",
+      "fields": {
+        "state.activeBookSlug": [
+          45,
+          50,
+          66
+        ],
+        "state.archiveFilter": [
+          51
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/music-quality-gate.js",
+      "sha256": "a0bdd37774d3e70c2b7a87db8e5243af21d5d91096e190eacf828ba88ca6c24a",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/p2-diagnostics.js",
+      "sha256": "aec344da87b441cab93ced71a3faed3e3c069b33591dc7b25c695c63f6285881",
+      "fields": {
+        "state.activeBookSlug": [
+          9
+        ],
+        "state.books": [
+          9
+        ],
+        "state.done": [
+          11
+        ],
+        "state.spotify.playlists": [
+          12
+        ],
+        "state.cloud.enabled": [
+          25
+        ],
+        "state.cloud.lastError": [
+          26
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/portrait-compendium-help.js",
+      "sha256": "ccc4f7a1c19dad4555ba10d2cff54b405bc6c15002cc371e7f067ca0aefa3ad2",
+      "fields": {
+        "state.activeBookSlug": [
+          16
+        ],
+        "state.done": [
+          16
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/portrait-crop.js",
+      "sha256": "5518e3accb46fe3ff3f7fbc3514f0f126a3d312898eb5a7751b604d404bd91c7",
+      "fields": {},
+      "storageCalls": {
+        "localStorage.getItem": [
+          4,
+          5
+        ],
+        "indexedDB.open": [
+          32
+        ],
+        "localStorage.setItem": [
+          36
+        ],
+        "localStorage.removeItem": [
+          37
+        ]
+      },
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/portrait-import-v1.js",
+      "sha256": "62c3f6a881b6aac7bb7c537264cb4feb9af33489e34f7901043c918742a37a6b",
+      "fields": {},
+      "storageCalls": {
+        "indexedDB.open": [
+          4
+        ]
+      },
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/portrait-pack.js",
+      "sha256": "ca6d2ab26dccfa5261c23249d9effed53846d2c032d274cb8fe96255aa19e6b7",
+      "fields": {},
+      "storageCalls": {
+        "indexedDB.open": [
+          8
+        ]
+      },
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/private-art.js",
+      "sha256": "aae237010e9933cbf126d0c9d87bf39fbf882e87457463f284c9c77104383ccb",
+      "fields": {
+        "state.activeBookSlug": [
+          19
+        ],
+        "state.done": [
+          20
+        ]
+      },
+      "storageCalls": {
+        "indexedDB.open": [
+          14
+        ]
+      },
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/reader-design-v2.js",
+      "sha256": "c5cb392ee865adb6986f7b2a8304c727a56d08f8a06e3878ec60dc532a9399c4",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/reader-foundation.js",
+      "sha256": "af84b2a582557ff23f906d0def0ff0a2a4ce62cf02908a887c1556eb330d5b59",
+      "fields": {
+        "state.active.paused": [
+          27,
+          30
+        ],
+        "state.activeBookSlug": [
+          52,
+          57,
+          61
+        ],
+        "state.active": [
+          58,
+          61
+        ],
+        "state.active.startedAt": [
+          61
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/reader-ux-v3.js",
+      "sha256": "21dfb07e288653d3486e51e99998db8a75a49b42c1963a94590ba50829fc1f8e",
+      "fields": {
+        "state.done": [
+          130,
+          138,
+          139,
+          160,
+          168,
+          178,
+          251,
+          267,
+          280,
+          291
+        ],
+        "state.activeBookSlug": [
+          250
+        ],
+        "state.active": [
+          251,
+          258,
+          274,
+          281,
+          291
+        ],
+        "state.spotify.playlists": [
+          287,
+          294
+        ],
+        "state.spotify.auditResults": [
+          307
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/reading-recovery.js",
+      "sha256": "4df1530fec3c589f69b6198313013677e724280b1dac5a347db8f9d67b12d875",
+      "fields": {
+        "state.active": [
+          68,
+          75,
+          106,
+          113,
+          122,
+          143,
+          157,
+          169,
+          181
+        ],
+        "state.activeBookSlug": [
+          69,
+          71,
+          76,
+          82,
+          107,
+          108,
+          113,
+          159
+        ],
+        "state.active.chapter": [
+          69,
+          71
+        ],
+        "state.active.startedAt": [
+          70
+        ],
+        "state.books": [
+          83,
+          115
+        ],
+        "state.done": [
+          90,
+          91,
+          106,
+          114,
+          115,
+          121,
+          143,
+          156,
+          157,
+          167,
+          181
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "save": [
+          98,
+          126
+        ]
+      }
+    },
+    {
+      "path": "scripts/scene-transition-markers.js",
+      "sha256": "af449803a5d1ae1953ff7d4ce83fc6c8f40628546adb732263a97dcd22cb97d5",
+      "fields": {
+        "state.active": [
+          17,
+          18,
+          44
+        ],
+        "state.done": [
+          48,
+          49,
+          57,
+          60,
+          69
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "save": [
+          24,
+          50
+        ]
+      }
+    },
+    {
+      "path": "scripts/score-alignment-qa.js",
+      "sha256": "9086fdb3596a2b13ab0f0845540cca57a1f14a04db12a74fdd10181cd913c156",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "scripts/score-readiness.js",
+      "sha256": "03eb9a2f1f78e3dce14a0f0b6887b95dd43ddb7567121f3416f92ba0881cf512",
+      "fields": {
+        "state.activeBookSlug": [
+          8,
+          11,
+          24,
+          37,
+          45
+        ],
+        "state.spotify.playlists": [
+          12,
+          25,
+          36
+        ],
+        "state.spotify.playlistId": [
+          15
+        ],
+        "state.spotify.playlistUrl": [
+          16
+        ],
+        "state.spotify.chapterRuntime": [
+          17,
+          25,
+          36
+        ],
+        "state.done": [
+          41,
+          48,
+          49
+        ],
+        "state.active": [
+          51
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "save": [
+          20,
+          30
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-audit-panel.js",
+      "sha256": "24ba2cf028d803e13c3ccd61e1affd6b6d59c1f2d63f725ff402281b478220c4",
+      "fields": {
+        "state.activeBookSlug": [
+          17,
+          26,
+          73,
+          103
+        ],
+        "state.done": [
+          17,
+          61,
+          64
+        ],
+        "state.books.fulgrim.done": [
+          17
+        ],
+        "state.spotify.chapterRuntime": [
+          36,
+          86
+        ],
+        "state.active": [
+          74,
+          103
+        ],
+        "state.spotify.playlists": [
+          89
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "fetch": [
+          56
+        ],
+        "spotifySyncChapter": [
+          85
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-bookvi-pilot.js",
+      "sha256": "5f034958f2d44df49165fc7b3e9cdb5524dbf3041ecd145cdb1338bfa33e929e",
+      "fields": {
+        "state.activeBookSlug": [
+          52,
+          75,
+          88,
+          104,
+          151,
+          163,
+          213
+        ],
+        "state.active": [
+          52,
+          75,
+          90
+        ],
+        "state.spotify.playlists": [
+          54,
+          76,
+          168,
+          206
+        ],
+        "state.spotify.chapterRuntime": [
+          180,
+          181,
+          201,
+          202,
+          222,
+          223,
+          224
+        ],
+        "state.spotify.auditResults": [
+          188,
+          189,
+          204,
+          205
+        ],
+        "state.spotify.scoreDurations": [
+          191,
+          192
+        ],
+        "state.spotify.playlistId": [
+          193
+        ],
+        "state.spotify.playlistUrl": [
+          194
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          29,
+          57,
+          61,
+          65,
+          114,
+          157
+        ],
+        "save": [
+          71,
+          195,
+          207
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-chapter-resume.js",
+      "sha256": "45c7ce3a7f813661b4c805b0037552c919e7c52c310dcbb5e6d790496da3a4cd",
+      "fields": {
+        "state.activeBookSlug": [
+          20,
+          22
+        ],
+        "state.active.chapter": [
+          20,
+          22,
+          54
+        ],
+        "state.spotify.playlists": [
+          23
+        ],
+        "state.active": [
+          52,
+          121,
+          152
+        ],
+        "state.active.musicOffsetMs": [
+          67,
+          95
+        ],
+        "state.active.resumeFromSavedPoint": [
+          73,
+          96
+        ],
+        "state.active.lastSpotifyProgress": [
+          73
+        ],
+        "state.active.musicRestoredAt": [
+          97
+        ],
+        "state.active.musicRestoredTrack": [
+          98
+        ],
+        "state.active.musicRestoredPositionMs": [
+          99
+        ],
+        "state.spotify.playlistId": [
+          100
+        ],
+        "state.spotify.playlistUrl": [
+          101,
+          143
+        ],
+        "state.spotify.deviceActive": [
+          102
+        ],
+        "state.active.paused": [
+          105,
+          106,
+          122,
+          123
+        ],
+        "state.active.resumedAt": [
+          106,
+          124
+        ],
+        "state.active.pausedAt": [
+          107,
+          125
+        ],
+        "state.playlistUrl": [
+          143
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          30,
+          87
+        ],
+        "spotifySyncChapter": [
+          59
+        ],
+        "spotifyResolveDevice": [
+          84
+        ],
+        "save": [
+          110,
+          126
+        ],
+        "spotifyResume": [
+          128
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-folder-guide.js",
+      "sha256": "eaec63e6807410277cd9378912daaf578eb983846cc9148d61eb210e28112c93",
+      "fields": {
+        "state.active": [
+          34
+        ],
+        "state.activeBookSlug": [
+          36,
+          58
+        ],
+        "state.done": [
+          37,
+          38
+        ],
+        "state.spotify.playlists": [
+          43,
+          45,
+          67,
+          68
+        ],
+        "state.books": [
+          64
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          48,
+          53,
+          61
+        ],
+        "save": [
+          71
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-resilient.js",
+      "sha256": "ae5ddd88e6c77790a17363dfa2d1d89bedb44c797da6cde4a25d44fde3abadd2",
+      "fields": {
+        "state.activeBookSlug": [
+          10,
+          13,
+          18
+        ],
+        "state.spotify.playlistId": [
+          27
+        ],
+        "state.spotify.playlistUrl": [
+          28
+        ],
+        "state.spotify.chapterRuntime": [
+          29,
+          30
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          19,
+          23
+        ],
+        "save": [
+          31
+        ]
+      }
+    },
+    {
+      "path": "scripts/spotify-runtime-fit.js",
+      "sha256": "283b17d47b74eeeabd879dca030a1b12d4a63c2379a9884755c6d8e5585faaa3",
+      "fields": {
+        "state.done": [
+          85,
+          174
+        ],
+        "state.spotify.chapterRuntime": [
+          151,
+          194,
+          270,
+          271,
+          282,
+          293,
+          313,
+          314,
+          315
+        ],
+        "state.spotify.scoreDurations": [
+          164,
+          165
+        ],
+        "state.activeBookSlug": [
+          170,
+          204,
+          211,
+          260,
+          307
+        ],
+        "state.active": [
+          187,
+          204,
+          211,
+          260
+        ],
+        "state.spotify.playlists": [
+          188,
+          207,
+          261,
+          295
+        ],
+        "state.spotify.playlistId": [
+          192,
+          277
+        ],
+        "state.spotify.playlistUrl": [
+          193,
+          278
+        ],
+        "state.spotify.auditResults": [
+          279,
+          280,
+          297,
+          298
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {
+        "spotifyApi": [
+          18,
+          52,
+          74,
+          110,
+          251
+        ],
+        "save": [
+          166,
+          196,
+          274,
+          282,
+          300
+        ]
+      }
+    },
+    {
+      "path": "scripts/visual-archive-ui.js",
+      "sha256": "040a58693b01457329b010f33057686addab9def3be12b7d7122f807678852b1",
+      "fields": {
+        "state.activeBookSlug": [
+          9
+        ],
+        "state.archiveFilter": [
+          130
+        ]
+      },
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "supabase/schema.sql",
+      "sha256": "2879e6ac80cf6d9cde6a194db078350882af9ef7720fd501034b0001c0577f27",
+      "fields": {},
+      "storageCalls": {},
+      "effectCalls": {}
+    },
+    {
+      "path": "sw.js",
+      "sha256": "dc4228899730bc68f5dbd54eb80b1ed70e8453c6caf10fd45b371c42a0e74146",
+      "fields": {
+        "state.js": [
+          3
+        ]
+      },
+      "storageCalls": {
+        "caches.open": [
+          8,
+          32,
+          51
+        ],
+        "caches.keys": [
+          25
+        ],
+        "caches.delete": [
+          26
+        ]
+      },
+      "effectCalls": {
+        "fetch": [
+          12,
+          19,
+          32,
+          56,
+          66
+        ]
+      }
+    }
+  ]
+}

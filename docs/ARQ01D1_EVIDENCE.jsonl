@@ -1,0 +1,177 @@
+{"log": "d1-final-node22.log", "line": "D1 FINAL 38235646e41d2487e278ee33ec99d3256c4d6faf v22.22.0"}
+{"log": "d1-final-node22.log", "line": "# D1 LEGACY LOCAL {\"schema\":4,\"records\":66,\"playlistKeys\":67,\"fields\":{\"preserved\":2238},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"playlist-equivalence-unverified\"]}"}
+{"log": "d1-final-node22.log", "line": "# D1 LEGACY BACKUP {\"format\":\"reading-backup-v2\",\"records\":66,\"fields\":{\"preserved\":2238},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"backup-unbound-provenance-required\",\"backup-missing-selection-and-music\"]}"}
+{"log": "d1-final-node22.log", "line": "# D1 LEGACY CLOUD: committed but false flag; divergent pull true flag; no CAS receipts"}
+{"log": "d1-final-node22.log", "line": "# tests 11"}
+{"log": "d1-final-node22.log", "line": "# pass 11"}
+{"log": "d1-final-node22.log", "line": "# fail 0"}
+{"log": "d1-final-node22.log", "line": "# cancelled 0"}
+{"log": "d1-final-node22.log", "line": "# skipped 0"}
+{"log": "d1-final-node22.log", "line": "CONTRACT EXIT 0"}
+{"log": "d1-final-node22.log", "line": "# tests 115"}
+{"log": "d1-final-node22.log", "line": "# pass 115"}
+{"log": "d1-final-node22.log", "line": "# fail 0"}
+{"log": "d1-final-node22.log", "line": "# cancelled 0"}
+{"log": "d1-final-node22.log", "line": "# skipped 0"}
+{"log": "d1-final-node22.log", "line": "UNIT EXIT 0"}
+{"log": "d1-final-node22.log", "line": "M02D4A POSTGRES PASS 12/12"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS 67 unit identities and playlist keys"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS engine -> disk -> HTTP -> PostgreSQL -> atomic receipt"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS lost HTTP socket after commit; durable operation ID and reopened disk; no replay"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS timeout after committed effect recovered by receipt"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS two readers and receipt isolation"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS two devices race; divergent logs retained"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS reopen, stale conflict, cancel compensation, explicit complete"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS legacy HTTP denied"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS two cooperating instances share durable journal and lock"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS bigint preserved above MAX_SAFE_INTEGER"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS wrong receipt ID and divergent intent rejected, correct durable receipt recovered"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS narrative contract deny default"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS single SQL snapshot pull through HTTP"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS missing receipt does not permit retry"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS v1 journal requires explicit migration"}
+{"log": "d1-final-node22.log", "line": "ARQ PASS actual two Edge tabs and full browser restart over real HTTP bridge"}
+{"log": "d1-final-node22.log", "line": "ARQ01B1 HTTP POSTGRES PASS 16/16"}
+{"log": "d1-final-node22.log", "line": "B2 PASS lost response, failed local commit, restart and conflict without replay"}
+{"log": "d1-final-node22.log", "line": "B2 PASS backup validated journal/receipt/pending/conflict and session; empty destination atomic restore; no replay"}
+{"log": "d1-final-node22.log", "line": "B2 PASS same identity SQL confirmation, prefix, separate musical preparation, legacy and reader isolation"}
+{"log": "d1-final-node22.log", "line": "B2 PASS confirmed tombstone reduces grant; no max-index authorization"}
+{"log": "d1-final-node22.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1508}"}
+{"log": "d1-final-node22.log", "line": "R1 HASH PASS B2 18/18 exact versioned bytes; two neutral allowlists"}
+{"log": "d1-final-node22.log", "line": "ARQ01B2 BROWSER PASS 4/4"}
+{"log": "d1-final-node22.log", "line": "B2 PASS integrated browser tests"}
+{"log": "d1-final-node22.log", "line": "B3 PASS explicit v1 migration: empty and compatible conflict/archive only; pending/receipts/reopened/foreign/quota/stale preserve original"}
+{"log": "d1-final-node22.log", "line": "B3 PASS uncertain reopen cancel and finish blocked across backup/restart; verified tombstone then explicit compensation, no overwrite"}
+{"log": "d1-final-node22.log", "line": "R2 PASS deliberate createPlaylist timeout: durable intent, blocked duplicate, observed receipt, exactly one effect"}
+{"log": "d1-final-node22.log", "line": "ARQ01B3 BROWSER PASS 3/3"}
+{"log": "d1-final-node22.log", "line": "ARQ01B3 NODE PG PASS 2/2"}
+{"log": "d1-final-node22.log", "line": "ARQ01C1 BROWSER PASS 3/3"}
+{"log": "d1-final-node22.log", "line": "ARQ01C1 SERVER PASS: no duplicate reading effects after restore"}
+{"log": "d1-final-node22.log", "line": "C2 PASS actual legacy recovery/marker handlers, wrapper and stale dialog; denied writer stubs; no state/network mutation"}
+{"log": "d1-final-node22.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1242}"}
+{"log": "d1-final-node22.log", "line": "R1 HASH PASS C2 18/18 exact versioned bytes; two neutral allowlists"}
+{"log": "d1-final-node22.log", "line": "C3 PASS existing rich reopen/conflict projected as blocked; state unchanged"}
+{"log": "d1-final-node22.log", "line": "C2 PASS v4 rich migration, preserved legacy bytes/history/session/rating/marker/conflict/archive/music, occupied review without overwrite"}
+{"log": "d1-final-node22.log", "line": "C2 PASS functional shell1/2 update and rollback: review capability removed, active state/review preserved"}
+{"log": "d1-final-node22.log", "line": "C2 PASS legacy HTTP denied, offline expiry, missing cache fail-closed, full localStorage loss no writer/grant"}
+{"log": "d1-final-node22.log", "line": "C2 PASS rich v3 migration equals v4, original bytes unchanged"}
+{"log": "d1-final-node22.log", "line": "C2 standalone install success"}
+{"log": "d1-final-node22.log", "line": "C2 standalone launch verified: False target: True"}
+{"log": "d1-final-node22.log", "line": "C2 standalone uninstall success"}
+{"log": "d1-final-node22.log", "line": "ARQ01C2 BROWSER PASS 2/2 (standalone reported separately)"}
+{"log": "d1-final-node22.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-final-node22.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-final-node22.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1204}"}
+{"log": "d1-final-node22.log", "line": "C4 PASS distribution update/hash, no public hooks, cookie binding, real UI/CAS, legacy/cross-reader denied, second writer blocked"}
+{"log": "d1-final-node22.log", "line": "Disposable cluster removed"}
+{"log": "d1-final-node22.log", "line": "LAB EXIT 1"}
+{"log": "d1-final-node22.log", "line": "M01C BROWSER PASS 6/6"}
+{"log": "d1-final-node22.log", "line": "BACKUP EXIT 0"}
+{"log": "d1-final-node22.log", "line": "M02D3C BROWSER PASS 2/2"}
+{"log": "d1-final-node22.log", "line": "SYNC EXIT 0"}
+{"log": "d1-final-node24.log", "line": "D1 FINAL 38235646e41d2487e278ee33ec99d3256c4d6faf v24.19.0"}
+{"log": "d1-final-node24.log", "line": "# D1 LEGACY LOCAL {\"schema\":4,\"records\":66,\"playlistKeys\":67,\"fields\":{\"preserved\":2238},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"playlist-equivalence-unverified\"]}"}
+{"log": "d1-final-node24.log", "line": "# D1 LEGACY BACKUP {\"format\":\"reading-backup-v2\",\"records\":66,\"fields\":{\"preserved\":2238},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"backup-unbound-provenance-required\",\"backup-missing-selection-and-music\"]}"}
+{"log": "d1-final-node24.log", "line": "# D1 LEGACY CLOUD: committed but false flag; divergent pull true flag; no CAS receipts"}
+{"log": "d1-final-node24.log", "line": "# tests 11"}
+{"log": "d1-final-node24.log", "line": "# pass 11"}
+{"log": "d1-final-node24.log", "line": "# fail 0"}
+{"log": "d1-final-node24.log", "line": "# cancelled 0"}
+{"log": "d1-final-node24.log", "line": "# skipped 0"}
+{"log": "d1-final-node24.log", "line": "CONTRACT EXIT 0"}
+{"log": "d1-final-node24.log", "line": "# tests 115"}
+{"log": "d1-final-node24.log", "line": "# pass 115"}
+{"log": "d1-final-node24.log", "line": "# fail 0"}
+{"log": "d1-final-node24.log", "line": "# cancelled 0"}
+{"log": "d1-final-node24.log", "line": "# skipped 0"}
+{"log": "d1-final-node24.log", "line": "UNIT EXIT 0"}
+{"log": "d1-final-node24.log", "line": "M02D4A POSTGRES PASS 12/12"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS 67 unit identities and playlist keys"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS engine -> disk -> HTTP -> PostgreSQL -> atomic receipt"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS lost HTTP socket after commit; durable operation ID and reopened disk; no replay"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS timeout after committed effect recovered by receipt"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS two readers and receipt isolation"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS two devices race; divergent logs retained"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS reopen, stale conflict, cancel compensation, explicit complete"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS legacy HTTP denied"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS two cooperating instances share durable journal and lock"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS bigint preserved above MAX_SAFE_INTEGER"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS wrong receipt ID and divergent intent rejected, correct durable receipt recovered"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS narrative contract deny default"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS single SQL snapshot pull through HTTP"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS missing receipt does not permit retry"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS v1 journal requires explicit migration"}
+{"log": "d1-final-node24.log", "line": "ARQ PASS actual two Edge tabs and full browser restart over real HTTP bridge"}
+{"log": "d1-final-node24.log", "line": "ARQ01B1 HTTP POSTGRES PASS 16/16"}
+{"log": "d1-final-node24.log", "line": "B2 PASS lost response, failed local commit, restart and conflict without replay"}
+{"log": "d1-final-node24.log", "line": "B2 PASS backup validated journal/receipt/pending/conflict and session; empty destination atomic restore; no replay"}
+{"log": "d1-final-node24.log", "line": "B2 PASS same identity SQL confirmation, prefix, separate musical preparation, legacy and reader isolation"}
+{"log": "d1-final-node24.log", "line": "B2 PASS confirmed tombstone reduces grant; no max-index authorization"}
+{"log": "d1-final-node24.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1208}"}
+{"log": "d1-final-node24.log", "line": "R1 HASH PASS B2 18/18 exact versioned bytes; two neutral allowlists"}
+{"log": "d1-final-node24.log", "line": "ARQ01B2 BROWSER PASS 4/4"}
+{"log": "d1-final-node24.log", "line": "B2 PASS integrated browser tests"}
+{"log": "d1-final-node24.log", "line": "B3 PASS explicit v1 migration: empty and compatible conflict/archive only; pending/receipts/reopened/foreign/quota/stale preserve original"}
+{"log": "d1-final-node24.log", "line": "B3 PASS uncertain reopen cancel and finish blocked across backup/restart; verified tombstone then explicit compensation, no overwrite"}
+{"log": "d1-final-node24.log", "line": "R2 PASS deliberate createPlaylist timeout: durable intent, blocked duplicate, observed receipt, exactly one effect"}
+{"log": "d1-final-node24.log", "line": "ARQ01B3 BROWSER PASS 3/3"}
+{"log": "d1-final-node24.log", "line": "ARQ01B3 NODE PG PASS 2/2"}
+{"log": "d1-final-node24.log", "line": "ARQ01C1 BROWSER PASS 3/3"}
+{"log": "d1-final-node24.log", "line": "ARQ01C1 SERVER PASS: no duplicate reading effects after restore"}
+{"log": "d1-final-node24.log", "line": "C2 PASS actual legacy recovery/marker handlers, wrapper and stale dialog; denied writer stubs; no state/network mutation"}
+{"log": "d1-final-node24.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1236}"}
+{"log": "d1-final-node24.log", "line": "R1 HASH PASS C2 18/18 exact versioned bytes; two neutral allowlists"}
+{"log": "d1-final-node24.log", "line": "C3 PASS existing rich reopen/conflict projected as blocked; state unchanged"}
+{"log": "d1-final-node24.log", "line": "C2 PASS v4 rich migration, preserved legacy bytes/history/session/rating/marker/conflict/archive/music, occupied review without overwrite"}
+{"log": "d1-final-node24.log", "line": "C2 PASS functional shell1/2 update and rollback: review capability removed, active state/review preserved"}
+{"log": "d1-final-node24.log", "line": "C2 PASS legacy HTTP denied, offline expiry, missing cache fail-closed, full localStorage loss no writer/grant"}
+{"log": "d1-final-node24.log", "line": "C2 PASS rich v3 migration equals v4, original bytes unchanged"}
+{"log": "d1-final-node24.log", "line": "C2 standalone install success"}
+{"log": "d1-final-node24.log", "line": "C2 standalone launch verified: False target: True"}
+{"log": "d1-final-node24.log", "line": "C2 standalone uninstall success"}
+{"log": "d1-final-node24.log", "line": "ARQ01C2 BROWSER PASS 2/2 (standalone reported separately)"}
+{"log": "d1-final-node24.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-final-node24.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-final-node24.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1214}"}
+{"log": "d1-final-node24.log", "line": "C4 PASS distribution update/hash, no public hooks, cookie binding, real UI/CAS, legacy/cross-reader denied, second writer blocked"}
+{"log": "d1-final-node24.log", "line": "Disposable cluster removed"}
+{"log": "d1-final-node24.log", "line": "LAB EXIT 1"}
+{"log": "d1-final-node24.log", "line": "M01C BROWSER PASS 6/6"}
+{"log": "d1-final-node24.log", "line": "BACKUP EXIT 0"}
+{"log": "d1-final-node24.log", "line": "M02D3C BROWSER PASS 2/2"}
+{"log": "d1-final-node24.log", "line": "SYNC EXIT 0"}
+{"log": "d1-initial-node24.log", "line": "# D1 LEGACY LOCAL {\"schema\":4,\"records\":66,\"playlistKeys\":67,\"fields\":{\"preserved\":2264},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"playlist-equivalence-unverified\"]}"}
+{"log": "d1-initial-node24.log", "line": "# D1 LEGACY BACKUP {\"format\":\"reading-backup-v2\",\"records\":66,\"fields\":{\"preserved\":2264},\"blockers\":[\"remote-reconciliation-required\",\"operational-activation-not-implemented\",\"backup-unbound-provenance-required\",\"backup-missing-selection-and-music\"]}"}
+{"log": "d1-initial-node24.log", "line": "# D1 LEGACY CLOUD: committed but false flag; divergent pull true flag; no CAS receipts"}
+{"log": "d1-initial-node24.log", "line": "# tests 6"}
+{"log": "d1-initial-node24.log", "line": "# pass 6"}
+{"log": "d1-initial-node24.log", "line": "# fail 0"}
+{"log": "d1-initial-node24.log", "line": "# cancelled 0"}
+{"log": "d1-initial-node24.log", "line": "# skipped 0"}
+{"log": "d1-initial-node24.log", "line": "D1 EXIT 0"}
+{"log": "d1-rollback-node22.log", "line": "D1 ROLLBACK cd8f7412d6e17f5b253a93f92c49988cbcde1bea v22.22.0"}
+{"log": "d1-rollback-node22.log", "line": "M02D4A POSTGRES PASS 12/12"}
+{"log": "d1-rollback-node22.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-rollback-node22.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-rollback-node22.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1206}"}
+{"log": "d1-rollback-node22.log", "line": "C4 PASS distribution update/hash, no public hooks, cookie binding, real UI/CAS, legacy/cross-reader denied, second writer blocked"}
+{"log": "d1-rollback-node22.log", "line": "D1 ROLLBACK initial cross-reader HTTP 401"}
+{"log": "d1-rollback-node22.log", "line": "D1 ROLLBACK PASS old REST/upsert, protocol1 and cross-reader denied; state intact"}
+{"log": "d1-rollback-node22.log", "line": "C4 PASS offline full restart, local finish, rollback preserved raw profile/receipt, signed identity switch, install/uninstall (not standalone launch)"}
+{"log": "d1-rollback-node22.log", "line": "C4 PASS corrupt cache fail-closed, logout invalidates local context without deleting history; occupied unbound profile denied"}
+{"log": "d1-rollback-node22.log", "line": "C4 SERVER PASS: one authorized CAS, one SQL row and receipt, other identity empty"}
+{"log": "d1-rollback-node22.log", "line": "Disposable cluster removed"}
+{"log": "d1-rollback-node22.log", "line": "C4 EXIT 0"}
+{"log": "d1-rollback-node24.log", "line": "D1 ROLLBACK cd8f7412d6e17f5b253a93f92c49988cbcde1bea v24.19.0"}
+{"log": "d1-rollback-node24.log", "line": "M02D4A POSTGRES PASS 12/12"}
+{"log": "d1-rollback-node24.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-rollback-node24.log", "line": "C4 AUDIT PASS: 67 units; 2 x (9 cached assets + SW); hashes, exact allowlist, neutral PNG metadata, forbidden markers absent"}
+{"log": "d1-rollback-node24.log", "line": "R2 CHAIN ACTIVATION {\"arm\": \"B\", \"ok\": true, \"messages\": 0, \"ms\": 1205}"}
+{"log": "d1-rollback-node24.log", "line": "C4 PASS distribution update/hash, no public hooks, cookie binding, real UI/CAS, legacy/cross-reader denied, second writer blocked"}
+{"log": "d1-rollback-node24.log", "line": "D1 ROLLBACK initial cross-reader HTTP 401"}
+{"log": "d1-rollback-node24.log", "line": "D1 ROLLBACK PASS old REST/upsert, protocol1 and cross-reader denied; state intact"}
+{"log": "d1-rollback-node24.log", "line": "C4 PASS offline full restart, local finish, rollback preserved raw profile/receipt, signed identity switch, install/uninstall (not standalone launch)"}
+{"log": "d1-rollback-node24.log", "line": "C4 PASS corrupt cache fail-closed, logout invalidates local context without deleting history; occupied unbound profile denied"}
+{"log": "d1-rollback-node24.log", "line": "C4 SERVER PASS: one authorized CAS, one SQL row and receipt, other identity empty"}
+{"log": "d1-rollback-node24.log", "line": "Disposable cluster removed"}
+{"log": "d1-rollback-node24.log", "line": "C4 EXIT 0"}
