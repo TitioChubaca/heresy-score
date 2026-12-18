@@ -6,7 +6,7 @@ const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const text=x=>typeof x==="string"&&x.length<=20000;
 const number=x=>typeof x==="number"&&Number.isFinite(x)&&x>=0;
 const date=x=>text(x)&&Number.isFinite(Date.parse(x));
-const scalar={minutes:number,readingType:text,notes:text,length:text,intensity:text,opening:text,peak:text,startedAt:date,finishedAt:date};
+const scalar={minutes:number,scorePlannedMinutes:number,readingType:text,notes:text,length:text,intensity:text,opening:text,peak:text,ending:text,ambience:text,transitions:text,startedAt:date,finishedAt:date};
 const track={uri:text,title:text,artist:text,verdict:text,elapsedMs:number,markedAt:date};
 const marker={kind:text,type:text,elapsedMs:number,markedAt:date,atMs:number,createdAt:date,at:date,track:x=>{try{object(x,{uri:text,title:text,artist:text});return true}catch{return false}}};
 const progress={uri:text,positionMs:number,capturedAt:number,playlistId:text};

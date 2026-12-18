@@ -76,7 +76,7 @@ function finish(d,now=Date.now()){
     null,sceneAccuracyVerified:false},
   cloudSynced:false,sceneMarkers:Array.isArray(d.active.sceneMarkers)?[...d.active.sceneMarkers]:[]};
  const suspended=b.pendingReopens?.[c];
- if(suspended){const old=suspended.record||{},fresh=d.done[c];for(const k of ["notes","length","intensity","opening","peak","feedbackIssues"]){if(fresh[k]===undefined||fresh[k]==="")if(old[k]!==undefined)fresh[k]=JSON.parse(JSON.stringify(old[k]))}delete b.pendingReopens[c];fresh.cloudSynced=false}
+ if(suspended){const old=suspended.record||{},fresh=d.done[c];for(const k of ["notes","length","intensity","opening","peak","ending","ambience","transitions","scorePlannedMinutes","feedbackIssues"]){if(fresh[k]===undefined||fresh[k]==="")if(old[k]!==undefined)fresh[k]=JSON.parse(JSON.stringify(old[k]))}delete b.pendingReopens[c];fresh.cloudSynced=false}
  d.active=null;
  return c;
 }

@@ -84,7 +84,18 @@ with sync_playwright() as p:
   page.wait_for_function("""async()=>{const c=await caches.open('arq-b2-shell-control'),r=await c.match('/selected');return !!r&&await r.text()==='1'}""")
   page.close();page=openpage(ctx);assert profile(page,c["ownerB"])==old and version(page)==2
   f=frame(page);expect(f.locator(".flow-action")).to_have_count(0);page.locator("#close").click()
-  ctx.set_offline(False);cookie(ctx,"A");page.locator("#session").click();expect(page.locator("#status")).to_contain_text("Leitor conectado")
+  ctx.set_offline(False)
+  # Rollback changes shell only, not server authorization. A legacy upsert shape
+  # with an otherwise valid cookie and a legacy protocol must remain rejected.
+  legacy={"owner_hash":c["ownerB"],"book_slug":"fulgrim","chapter":1,"minutes":99,"payload":{"minutes":99}}
+  headers={"Origin":origin,"content-type":"application/json","x-hs-protocol":"1","x-hs-reader":c["idB"],"Prefer":"resolution=merge-duplicates,return=minimal"}
+  assert ctx.request.post(origin+"/rest/v1/reading_logs?on_conflict=owner_hash,book_slug,chapter",headers=headers,data=legacy).status==404
+  assert ctx.request.post(origin+"/sync",headers=headers,data={"operation":"pushLog","payload":legacy}).status==403
+  headers["x-hs-protocol"]="2";headers["x-hs-reader"]=c["idA"]
+  assert ctx.request.post(origin+"/sync",headers=headers,data={"operation":"pushLog","payload":legacy}).status==403
+  assert profile(page,c["ownerB"])==old
+  print("D1 ROLLBACK PASS old REST/upsert, protocol1 and cross-reader denied; state intact",flush=True)
+  cookie(ctx,"A");page.locator("#session").click();expect(page.locator("#status")).to_contain_text("Leitor conectado")
   page.wait_for_function("o=>JSON.parse(localStorage.getItem('arq-b2-selection')).reader===o",arg=c["ownerA"])
   assert profile(page,c["ownerB"])==old
   assert profile(page,c["ownerA"])[0] is None
