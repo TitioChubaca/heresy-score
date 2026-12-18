@@ -38,7 +38,15 @@ with sync_playwright() as p:
   expect(anon.locator("#status")).to_have_text("Sem identidade");assert profile(anon,c["ownerB"]) is None
   for route in ["/test-control","/mock-spotify","/package","/lab.js","/data","/audit-manifest.json"]:
    assert ctx.request.get(origin+route).status==404
-  cookie(ctx,"B");anon.close();page=openpage(ctx)
+  # An occupied generation without C4 binding must not be silently adopted.
+  owner=c["ownerB"]
+  anon.evaluate("""o=>{const i='a'.repeat(32);localStorage.setItem('arq-c1-profile-'+o,i);for(const [k,v] of [['arq-b2-reading-',null],['arq-b2-journal-',{version:1,protocol:2,pending:{},conflicts:{},receipts:{},reopened:{},archive:{}}],['arq-b3-music-',{version:1,uncertain:[],created:[],confirmed:[]}]])localStorage.setItem(k+o+':'+i,JSON.stringify(v))}""",owner)
+  seeded=profile(anon,owner);cookie(ctx,"B");anon.locator("#session").click();anon.wait_for_timeout(700)
+  expect(anon.locator("#status")).to_have_text("Sem identidade");assert profile(anon,owner)==seeded
+  assert anon.evaluate("o=>localStorage.getItem('arq-c4-binding-'+o)===null",owner)
+  # Remove only the artificial setup, not any actual profile.
+  anon.evaluate("""o=>{const i='a'.repeat(32);for(const k of ['arq-b2-reading-','arq-b2-journal-','arq-b3-music-'])localStorage.removeItem(k+o+':'+i);localStorage.removeItem('arq-c1-profile-'+o);localStorage.removeItem('arq-b2-selection')}""",owner)
+  anon.close();page=openpage(ctx)
   assert version(page)==1
   f=frame(page);expect(f.locator(".flow-action")).to_have_count(0);page.locator("#close").click()
   # Update using filesystem-only harness switch, no control endpoint.
@@ -87,5 +95,5 @@ with sync_playwright() as p:
   assert page.evaluate("""async()=>{const c=await caches.open('arq-b2-shell-1');await c.put('/theme.css',new Response('tampered'));return (await fetch('/theme.css')).status}""")==503
   page.locator("#logout").click();expect(page.locator("#status")).to_have_text("Sem identidade")
   assert profile(page,c["ownerB"])==old
-  print("C4 PASS corrupt cache fail-closed, logout invalidates local context without deleting history",flush=True)
+  print("C4 PASS corrupt cache fail-closed, logout invalidates local context without deleting history; occupied unbound profile denied",flush=True)
  finally:ctx.close()

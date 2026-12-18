@@ -51,7 +51,24 @@ async function establish(){
    const k="arq-c4-binding-"+v.readerId,old=localStorage.getItem(k);
    if(old!==null&&old!==v.stableReaderId)throw Error("owner binding mismatch");
    if(isOffline&&old!==v.stableReaderId)throw Error("missing binding");
-   if(old!==null&&!pr.inspect())throw Error("recovery required");
+   const existing=pr.inspect();
+   if(old!==null&&!existing||old===null&&existing)throw Error("recovery required");
+   if(existing){
+    const [raw,journal,musical]=existing.values.map(JSON.parse);
+    // A C4-bound generation must still be structurally valid. Never let the legacy
+    // normalizer silently choose between incompatible aliases or change schema.
+    if(raw!==null){
+     if(raw.schemaVersion!==4||!R.get(raw.activeBookSlug)||!raw.books||Object.keys(raw.books).length!==R.list().length)throw Error("profile schema");
+     for(const b of R.list()){
+      const data=raw.books[b.slug];
+      if(!data||data.slug!==b.slug||data.title!==b.title||data.chapterCount!==b.unitCount||!data.done||typeof data.done!=="object"||Array.isArray(data.done))throw Error("profile registry");
+      if(Object.keys(data.done).some(n=>!R.unit(b.slug,Number(n))||String(Number(n))!==n))throw Error("profile unit");
+     }
+     const active=raw.books[raw.activeBookSlug];
+     if(JSON.stringify(raw.done)!==JSON.stringify(active.done)||JSON.stringify(raw.active??null)!==JSON.stringify(active.active??null))throw Error("profile aliases");
+    }
+    if(journal?.protocol!==2||musical?.version!==1)throw Error("profile journal");
+   }
    if(!isOffline&&old===null)localStorage.setItem(k,v.stableReaderId);
    stableReader=v.stableReaderId;blocked=false;onlineSession=!isOffline;offline=isOffline;
    await navigator.locks.request("arq-c1-profile:"+v.readerId,()=>bind(v.readerId));
