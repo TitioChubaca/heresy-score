@@ -85,6 +85,14 @@ with sync_playwright() as p:
   page.close();page=openpage(ctx);assert profile(page,c["ownerB"])==old and version(page)==2
   f=frame(page);expect(f.locator(".flow-action")).to_have_count(0);page.locator("#close").click()
   ctx.set_offline(False)
+  # Session cookies can disappear after closing a persistent context. Distinguish
+  # unauthenticated denial from authenticated cross-reader denial.
+  probe={"Origin":origin,"content-type":"application/json","x-hs-protocol":"2","x-hs-reader":c["idA"]}
+  attempt=ctx.request.post(origin+"/sync",headers=probe,data={"operation":"pushLog","payload":{"owner_hash":c["ownerB"],"book_slug":"fulgrim","chapter":1}})
+  print("D1 ROLLBACK initial cross-reader HTTP",attempt.status,flush=True)
+  assert attempt.status in (401,403)
+  cookie(ctx,"B")
+  assert ctx.request.post(origin+"/grant",headers={"Origin":origin,"content-type":"application/json","x-hs-protocol":"2"},data={}).status==200
   # Rollback changes shell only, not server authorization. A legacy upsert shape
   # with an otherwise valid cookie and a legacy protocol must remain rejected.
   legacy={"owner_hash":c["ownerB"],"book_slug":"fulgrim","chapter":1,"minutes":99,"payload":{"minutes":99}}
