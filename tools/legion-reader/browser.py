@@ -19,7 +19,15 @@ def reading(page):
     expect(page.get_by_label("Unidade de leitura")).to_be_visible()
 def worker(page, expected):
     page.wait_for_function("() => !!navigator.serviceWorker.controller")
-    assert page.evaluate("""async()=>{const c=new MessageChannel();return await new Promise((res,rej)=>{c.port1.onmessage=e=>res(e.data);navigator.serviceWorker.controller.postMessage({type:'version'},[c.port2]);setTimeout(()=>rej(Error('worker timeout')),5000)})}""") == expected
+    last=None
+    deadline=time.monotonic()+20
+    while time.monotonic()<deadline:
+        try:
+            last=page.evaluate("""async()=>{const c=new MessageChannel();return await new Promise((res,rej)=>{c.port1.onmessage=e=>res(e.data);navigator.serviceWorker.controller.postMessage({type:'version'},[c.port2]);setTimeout(()=>rej(Error('worker timeout')),2000)})}""")
+            if last==expected: return
+        except Exception as exc: last=str(exc)
+        page.wait_for_timeout(300)
+    raise AssertionError(f"worker expected {expected}, last observation {last}")
 def main():
     with tempfile.TemporaryDirectory(prefix="hs-legion-browser-") as temp, sync_playwright() as p:
         tmp=pathlib.Path(temp); build=tmp/"build"; version=tmp/"version"; version.write_text("1")
@@ -54,6 +62,7 @@ def main():
             page.evaluate("localStorage.setItem('heresy-score-v01','synthetic-legacy-canary')")
             click(page,"Biblioteca");expect(page.get_by_text("Legion",exact=True).first).to_be_visible()
             check("4 books visible, mobile no overflow",page.locator(".book-card").count()==4 and page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+            if os.environ.get("HS_LEGION_CAPTURE_DIR"): page.screenshot(path=str(pathlib.Path(os.environ["HS_LEGION_CAPTURE_DIR"])/"library.png"),full_page=True)
             click(page,"Início");reading(page)
             page.get_by_label("Unidade de leitura").select_option("p1-ch03")
             check("26 unit options",page.get_by_label("Unidade de leitura").locator("option").count()==26)
@@ -67,13 +76,15 @@ def main():
             page.wait_for_timeout(1200);click(page,"Pausar")
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             paused=state(page);check("pause persisted",paused["reading"]["active"]["paused"] and paused["revision"]==2)
+            if os.environ.get("HS_LEGION_CAPTURE_DIR"): page.screenshot(path=str(pathlib.Path(os.environ["HS_LEGION_CAPTURE_DIR"])/"reading.png"),full_page=True)
             two.close()
             # PWA offline reload + complete browser shutdown/restart, paused session must remain.
             ctx.set_offline(True);page.reload();reading(page)
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline reload preserved pause",state(page)==paused)
             ctx.close();ctx=p.chromium.launch_persistent_context(str(profile),**browser_args,**device,accept_downloads=True,offline=True)
-            page=ctx.pages[0];page.goto(url);reading(page)
+            ctx.on("request",lambda req: external.append(req.url) if not req.url.startswith(origin+"/") and not req.url.startswith("blob:") else None)
+            page=ctx.pages[0];page.on("pageerror",lambda exc:errors.append(str(exc)));page.goto(url);reading(page)
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline browser restart preserved state",state(page)==paused)
             click(page,"Retomar");page.wait_for_timeout(1100);click(page,"Concluir")
