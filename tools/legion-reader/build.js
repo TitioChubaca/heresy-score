@@ -40,7 +40,7 @@ function view(){
  v=replace(v,'"sync","verify"]);','"note"]);');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note){
  if(!flow||flow.busy||!flow.commands.includes(command))return;
- const t=reader.token();flow={...flow,busy:true,commands:[]};render();
+ const t=reader.token();flow={...flow,busy:true,commands:[],status:"working"};render();
  await reader.command(command,book,unit,t,note);refresh();
 }
 `);
@@ -54,6 +54,7 @@ function view(){
  v=replace(v,'panel.append(el("p","muted","Narrativa: "+(u.narrative?"autorizada":"bloqueada")+" · Música: "+(u.music?"preparação autorizada":"bloqueada")));','panel.append(el("p","muted",b.id==="legion"&&u.id==="p1-ch03"?"Música: proposta de catálogo, sem aprovação de áudio ou do leitor.":"Música: opcional, fora do aplicativo. Nenhum comando Spotify."));');
  v=between(v," if(flow.session){const secs="," const row=", ' if(flow.session){panel.append(el("p","session-status",(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(flow.session.elapsedMs)));panel.append(el("p","muted","Conclua a sessão antes de trocar de livro."))}\n');
  v=replace(v,',["sync","Sincronizar registro"],["verify","Verificar recibo"]','');
+ v=replace(v,'flow.commands.includes(name)||flow.busy&&["start","pause","resume","finish"].includes(name)','flow.commands.includes(name)');
  v=replace(v,'panel.append(feedback);m.append(panel);','panel.append(feedback);m.append(panel);localHistory(m);');
  v=replace(v,'const m=$("main");m.replaceChildren();','const m=$("main");m.replaceChildren();if(snapshot)statusBanner(m);');
  v=replace(v,'if(page==="reading"&&flow){reading(m);return}', 'if(page==="reading"&&flow){reading(m);return}if(page==="backup"){backupPage(m);return}');
