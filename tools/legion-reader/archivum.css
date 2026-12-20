@@ -14,3 +14,17 @@ main{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
 button{min-height:44px}
 .pwa-status{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.65rem 1rem;border-bottom:1px solid var(--edge);color:var(--muted);font-size:.8rem}
 .pwa-status button{min-height:36px;padding:.35rem .55rem}
+.pwa-status{display:block}
+.pwa-status summary{cursor:pointer;color:var(--muted);padding:.1rem 0}
+.pwa-controls{display:flex;gap:.5rem;flex-wrap:wrap;padding:.5rem 0 0}
+@media(max-width:560px){
+ .books.list .book-card{grid-template-columns:90px minmax(0,1fr);align-items:start}
+ .books.list .book-card .cover{padding:.35rem;gap:.35rem;aspect-ratio:2/3}
+ .books.list .book-card .covername{font-size:.73rem}
+ .books.list .book-card .eyebrow{font-size:.56rem;letter-spacing:.02em}
+ .books.list .book-card h2{font-size:1.15rem;margin-bottom:.4rem}
+ .books.list .book-card .availability{gap:.2rem;margin-top:.5rem}
+ .reading-panel{padding:.8rem;gap:.4rem}
+ .reading-panel h2{margin:.3rem 0 .5rem}
+ .reading-panel .note{margin:.4rem 0}
+}

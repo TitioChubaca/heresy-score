@@ -3,6 +3,7 @@ Run: python tools/legion-reader/browser.py [CHROMIUM_EXECUTABLE]
 Requires Python Playwright + installed browser. Starts its own loopback server.
 """
 import json, os, pathlib, socket, subprocess, sys, tempfile, time, urllib.request
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -54,7 +55,7 @@ def main():
             profile=tmp/"profile"
             ctx=p.chromium.launch_persistent_context(str(profile),**browser_args,**device,accept_downloads=True)
             page=ctx.pages[0]; errors=[]; external=[]
-            ctx.on("request",lambda req: external.append(req.url) if not req.url.startswith(origin+"/") and not req.url.startswith("blob:") else None)
+            ctx.on("request",lambda req: external.append((urlsplit(req.url).scheme,urlsplit(req.url).netloc,req.resource_type)) if not req.url.startswith(origin+"/") and urlsplit(req.url).scheme in ("http","https","ws","wss") else None)
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             page.goto(url);worker(page,1)
             expect(page.get_by_text("Legion",exact=True).first).to_be_visible()
@@ -83,7 +84,7 @@ def main():
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline reload preserved pause",state(page)==paused)
             ctx.close();ctx=p.chromium.launch_persistent_context(str(profile),**browser_args,**device,accept_downloads=True,offline=True)
-            ctx.on("request",lambda req: external.append(req.url) if not req.url.startswith(origin+"/") and not req.url.startswith("blob:") else None)
+            ctx.on("request",lambda req: external.append((urlsplit(req.url).scheme,urlsplit(req.url).netloc,req.resource_type)) if not req.url.startswith(origin+"/") and urlsplit(req.url).scheme in ("http","https","ws","wss") else None)
             page=ctx.pages[0];page.on("pageerror",lambda exc:errors.append(str(exc)));page.goto(url);reading(page)
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline browser restart preserved state",state(page)==paused)
@@ -114,12 +115,12 @@ def main():
             page.wait_for_function("""async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&r.active?.state==='activated'}""",timeout=15000)
             worker(page,2);page.reload();expect(page.get_by_text("Archivum · Leitura local · v2",exact=True)).to_be_visible()
             check("v1 -> v2 preserved paused session + history",state(page)==before)
-            ctx.set_offline(True);page.on("dialog",lambda d:d.accept());click(page,"Retornar à geração 1")
+            ctx.set_offline(True);page.on("dialog",lambda d:d.accept());page.locator(".pwa-status summary").click();click(page,"Retornar à geração 1")
             page.wait_for_function("""async()=>{const c=await caches.open("hs-legion-local-shell-control"),r=await c.match("/selected");return r&&await r.text()==="1"}""")
             page.reload();expect(page.get_by_text("Archivum · Leitura local · v1",exact=True)).to_be_visible()
             check("v2 -> v1 offline rollback preserved state",state(page)==before)
             check("legacy key untouched",page.evaluate("localStorage.getItem('heresy-score-v01')")=="synthetic-legacy-canary")
-            check("no outbound app requests",not external)
+            print("Non-loopback network origins:",external,flush=True);check("no outbound app requests",not external)
             check("no page JS errors",not errors)
             # Restore in separate disposable browser profile, no real data.
             ctx.close();ctx=p.chromium.launch_persistent_context(str(tmp/"restore-profile"),**browser_args,**device,accept_downloads=True)

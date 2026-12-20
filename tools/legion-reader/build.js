@@ -38,6 +38,7 @@ function view(){
  let v=read(lab+"arq01b2-view.js");
  v=replace(v,'const $=id=>document.getElementById(id),nonce=document.querySelector(\'meta[name="arq-nonce"]\')?.content||location.hash.slice(1),origin=document.querySelector(\'meta[name="arq-parent"]\')?.content||new URL(document.referrer).origin;', 'const $=id=>document.getElementById(id); const reader=HSLegionLocal.create({storage:localStorage,locks:navigator.locks,uuid:()=>crypto.randomUUID()});');
  v=replace(v,'"sync","verify"]);','"note"]);');
+ v=replace(v,'mode="covers",query=""','mode=matchMedia("(max-width: 560px)").matches?"list":"covers",query=""');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note){
  if(!flow||flow.busy||!flow.commands.includes(command))return;
  const t=reader.token();flow={...flow,busy:true,commands:[],status:"working"};render();
