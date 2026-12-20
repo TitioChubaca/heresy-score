@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "legion-c03-safe-score-catalog-1",
+  "book": "legion",
+  "unitId": "p1-ch03",
+  "status": "CATALOG_PREPLANNED_NOT_AUDIO_APPROVED",
+  "sourceLengthWordsApprox": 7394,
+  "provisionalPaceWpm": 145,
+  "provisionalReadingSeconds": 3060,
+  "mainPlaylistLengthApproxSeconds": 3072,
+  "withOptionalTailApproxSeconds": 3167,
+  "anchorWarning": "No source editorialPositions or critical markers are certified; cumulative starts are album durations, NOT scene alignment proof. Private narrative only reviewed offline; no text shipped.",
+  "spotifyVerified": false,
+  "fullTrackListeningApproved": false,
+  "requiresPrivateSourceReanchor": true,
+  "listenerCritique": "Earlier Legion chapters playlists ended early and did not fit scene energy; prefer 2000s cinematic espionage and hold strong action until late in the unit.",
+  "sources": [
+    "https://www.moviemusic.com/soundtrack/M04478/bournesupremacy/",
+    "https://jesperkyd.bandcamp.com/album/hitman-blood-money"
+  ],
+  "cues": [
+    {
+      "order": 1,
+      "title": "Goa",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 180,
+      "cumulativeStartApproxSeconds": 0,
+      "optionalTail": false
+    },
+    {
+      "order": 2,
+      "title": "Gathering Data",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 114,
+      "cumulativeStartApproxSeconds": 180,
+      "optionalTail": false
+    },
+    {
+      "order": 3,
+      "title": "Amb Zone",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 236,
+      "cumulativeStartApproxSeconds": 294,
+      "optionalTail": false
+    },
+    {
+      "order": 4,
+      "title": "Nach Deutschland",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 160,
+      "cumulativeStartApproxSeconds": 530,
+      "optionalTail": false
+    },
+    {
+      "order": 5,
+      "title": "Before the Storm",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 160,
+      "cumulativeStartApproxSeconds": 690,
+      "optionalTail": false
+    },
+    {
+      "order": 6,
+      "title": "Night Time in New Orleans",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 197,
+      "cumulativeStartApproxSeconds": 850,
+      "optionalTail": false
+    },
+    {
+      "order": 7,
+      "title": "New Memories",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 168,
+      "cumulativeStartApproxSeconds": 1047,
+      "optionalTail": false
+    },
+    {
+      "order": 8,
+      "title": "Alexander Platz/Abbotts Confesses",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 214,
+      "cumulativeStartApproxSeconds": 1215,
+      "optionalTail": false
+    },
+    {
+      "order": 9,
+      "title": "The Drop",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 222,
+      "cumulativeStartApproxSeconds": 1429,
+      "optionalTail": false
+    },
+    {
+      "order": 10,
+      "title": "Trouble in Vegas",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 211,
+      "cumulativeStartApproxSeconds": 1651,
+      "optionalTail": false
+    },
+    {
+      "order": 11,
+      "title": "Funeral Pyre",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 141,
+      "cumulativeStartApproxSeconds": 1862,
+      "optionalTail": false
+    },
+    {
+      "order": 12,
+      "title": "Rocky Mountains",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 161,
+      "cumulativeStartApproxSeconds": 2003,
+      "optionalTail": false
+    },
+    {
+      "order": 13,
+      "title": "Day Light in New Orleans",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 286,
+      "cumulativeStartApproxSeconds": 2164,
+      "optionalTail": false
+    },
+    {
+      "order": 14,
+      "title": "Secret Invasion",
+      "artist": "Jesper Kyd",
+      "album": "Hitman Blood Money",
+      "catalogDurationApproxSeconds": 306,
+      "cumulativeStartApproxSeconds": 2450,
+      "optionalTail": false
+    },
+    {
+      "order": 15,
+      "title": "Berlin Foot Chase",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 316,
+      "cumulativeStartApproxSeconds": 2756,
+      "optionalTail": false
+    },
+    {
+      "order": 16,
+      "title": "Atonement",
+      "artist": "John Powell",
+      "album": "The Bourne Supremacy",
+      "catalogDurationApproxSeconds": 95,
+      "cumulativeStartApproxSeconds": 3072,
+      "optionalTail": true
+    }
+  ]
+}

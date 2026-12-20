@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "legion-safe-structure-draft-1",
+  "work": "Legion",
+  "author": "Dan Abnett",
+  "source": "Reader-supplied MOBI structural measurements only; never ship prose or scene maps",
+  "spoilerSafe": true,
+  "deployable": false,
+  "doesNotUnlockNarrative": true,
+  "unitIdPolicy": "part+chapter, because both parts restart at ONE",
+  "countMethod": "approximate chapter boundary extraction from reader's supplied MOBI, not formal copyedited word counts",
+  "units": [
+    {
+      "unitId": "opening",
+      "sequenceIndex": 1,
+      "part": 0,
+      "chapter": null,
+      "type": "opening",
+      "wordCountApprox": 430
+    },
+    {
+      "unitId": "p1-ch01",
+      "sequenceIndex": 2,
+      "part": 1,
+      "chapter": 1,
+      "type": "chapter",
+      "wordCountApprox": 5684
+    },
+    {
+      "unitId": "p1-ch02",
+      "sequenceIndex": 3,
+      "part": 1,
+      "chapter": 2,
+      "type": "chapter",
+      "wordCountApprox": 6707
+    },
+    {
+      "unitId": "p1-ch03",
+      "sequenceIndex": 4,
+      "part": 1,
+      "chapter": 3,
+      "type": "chapter",
+      "wordCountApprox": 7394
+    },
+    {
+      "unitId": "p1-ch04",
+      "sequenceIndex": 5,
+      "part": 1,
+      "chapter": 4,
+      "type": "chapter",
+      "wordCountApprox": 4668
+    },
+    {
+      "unitId": "p1-ch05",
+      "sequenceIndex": 6,
+      "part": 1,
+      "chapter": 5,
+      "type": "chapter",
+      "wordCountApprox": 5402
+    },
+    {
+      "unitId": "p1-ch06",
+      "sequenceIndex": 7,
+      "part": 1,
+      "chapter": 6,
+      "type": "chapter",
+      "wordCountApprox": 4264
+    },
+    {
+      "unitId": "p1-ch07",
+      "sequenceIndex": 8,
+      "part": 1,
+      "chapter": 7,
+      "type": "chapter",
+      "wordCountApprox": 6144
+    },
+    {
+      "unitId": "p1-ch08",
+      "sequenceIndex": 9,
+      "part": 1,
+      "chapter": 8,
+      "type": "chapter",
+      "wordCountApprox": 2922
+    },
+    {
+      "unitId": "p1-ch09",
+      "sequenceIndex": 10,
+      "part": 1,
+      "chapter": 9,
+      "type": "chapter",
+      "wordCountApprox": 2691
+    },
+    {
+      "unitId": "p1-ch10",
+      "sequenceIndex": 11,
+      "part": 1,
+      "chapter": 10,
+      "type": "chapter",
+      "wordCountApprox": 6065
+    },
+    {
+      "unitId": "p1-ch11",
+      "sequenceIndex": 12,
+      "part": 1,
+      "chapter": 11,
+      "type": "chapter",
+      "wordCountApprox": 2679
+    },
+    {
+      "unitId": "p1-ch12",
+      "sequenceIndex": 13,
+      "part": 1,
+      "chapter": 12,
+      "type": "chapter",
+      "wordCountApprox": 12928
+    },
+    {
+      "unitId": "p2-ch01",
+      "sequenceIndex": 14,
+      "part": 2,
+      "chapter": 1,
+      "type": "chapter",
+      "wordCountApprox": 1695
+    },
+    {
+      "unitId": "p2-ch02",
+      "sequenceIndex": 15,
+      "part": 2,
+      "chapter": 2,
+      "type": "chapter",
+      "wordCountApprox": 4108
+    },
+    {
+      "unitId": "p2-ch03",
+      "sequenceIndex": 16,
+      "part": 2,
+      "chapter": 3,
+      "type": "chapter",
+      "wordCountApprox": 5390
+    },
+    {
+      "unitId": "p2-ch04",
+      "sequenceIndex": 17,
+      "part": 2,
+      "chapter": 4,
+      "type": "chapter",
+      "wordCountApprox": 1572
+    },
+    {
+      "unitId": "p2-ch05",
+      "sequenceIndex": 18,
+      "part": 2,
+      "chapter": 5,
+      "type": "chapter",
+      "wordCountApprox": 2134
+    },
+    {
+      "unitId": "p2-ch06",
+      "sequenceIndex": 19,
+      "part": 2,
+      "chapter": 6,
+      "type": "chapter",
+      "wordCountApprox": 1196
+    },
+    {
+      "unitId": "p2-ch07",
+      "sequenceIndex": 20,
+      "part": 2,
+      "chapter": 7,
+      "type": "chapter",
+      "wordCountApprox": 868
+    },
+    {
+      "unitId": "p2-ch08",
+      "sequenceIndex": 21,
+      "part": 2,
+      "chapter": 8,
+      "type": "chapter",
+      "wordCountApprox": 1458
+    },
+    {
+      "unitId": "p2-ch09",
+      "sequenceIndex": 22,
+      "part": 2,
+      "chapter": 9,
+      "type": "chapter",
+      "wordCountApprox": 2126
+    },
+    {
+      "unitId": "p2-ch10",
+      "sequenceIndex": 23,
+      "part": 2,
+      "chapter": 10,
+      "type": "chapter",
+      "wordCountApprox": 1980
+    },
+    {
+      "unitId": "p2-ch11",
+      "sequenceIndex": 24,
+      "part": 2,
+      "chapter": 11,
+      "type": "chapter",
+      "wordCountApprox": 1429
+    },
+    {
+      "unitId": "p2-ch12",
+      "sequenceIndex": 25,
+      "part": 2,
+      "chapter": 12,
+      "type": "chapter",
+      "wordCountApprox": 1040
+    },
+    {
+      "unitId": "epilogue",
+      "sequenceIndex": 26,
+      "part": 2,
+      "chapter": null,
+      "type": "epilogue",
+      "wordCountApprox": 370
+    }
+  ]
+}

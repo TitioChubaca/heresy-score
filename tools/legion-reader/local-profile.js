@@ -1,0 +1,149 @@
+/* Local-only adapter for the existing registry, reader, persistence and scoped policy.
+ * No legacy state access, network authentication or sync entitlement. */
+(function(root){
+"use strict";
+const R=root.HSBookRegistry,B=root.HSBooks,E=root.HSReadingEngine,P=root.HSPersistence;
+const KEY="hs-legion-reader-local-v1",FORMAT="heresy-score-legion-local-1",MAX=2000000,MAX_NOTE=4000;
+const copy=x=>JSON.parse(JSON.stringify(x));
+const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const same=(a,b)=>stable(a)===stable(b);
+const fail=()=>{throw Error("Perfil local incompatível")};
+const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const keys=(x,required,allowed=required)=>{if(!plain(x)||!required.every(k=>Object.hasOwn(x,k))||Object.keys(x).some(k=>!allowed.includes(k)))fail()};
+const integer=x=>Number.isSafeInteger(x)&&x>=0;
+const uid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
+const emptyMusic={chapterRuntime:{},scoreDurations:{},auditResults:{}};
+function fresh(id){
+ const books=Object.fromEntries(R.list().map(b=>[b.slug,{done:{},active:null,status:"not-started"}]));
+ return {format:FORMAT,id,revision:0,reading:B.migrate({activeBookSlug:"legion",books})};
+}
+function session(a,slug){
+ if(a===null)return;
+ keys(a,["chapter","startedAt","resumedAt","elapsedMs","paused","pausedAt","currentTrack","trackFeedback"]);
+ if(!R.unit(slug,a.chapter)||![a.startedAt,a.resumedAt,a.elapsedMs].every(integer)||a.resumedAt<a.startedAt||
+  typeof a.paused!=="boolean"||a.currentTrack!==null||!same(a.trackFeedback,[])||
+  (a.paused?(!integer(a.pausedAt)||a.pausedAt<a.resumedAt):a.pausedAt!==null))fail();
+}
+function record(r){
+ // Strictly constrain to the local engine's natural output. No legacy or remote receipts.
+ keys(r,["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers"],
+ ["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers","notes"]);
+ if(r.cloudSynced!==false||!same(r.trackFeedback,[])||!same(r.sceneMarkers,[])||
+  !integer(r.minutes)||r.minutes<1||typeof r.startedAt!=="string"||typeof r.finishedAt!=="string"||
+  !Number.isFinite(Date.parse(r.startedAt))||!Number.isFinite(Date.parse(r.finishedAt))||
+  Date.parse(r.finishedAt)<Date.parse(r.startedAt)||Object.hasOwn(r,"notes")&&(typeof r.notes!=="string"||r.notes.length>MAX_NOTE))fail();
+ const t=r.musicTelemetry;
+ keys(t,["source","readDurationMs","auditedScoreDurationMs","estimatedUnusedMs","estimatedRemainingTracks","lastObservedTrack","lastSpotifyProgress","sceneAccuracyVerified"]);
+ if(t.source!=="passive-reading-timer-estimate"||!integer(t.readDurationMs)||t.sceneAccuracyVerified!==false||
+   ["auditedScoreDurationMs","estimatedUnusedMs","estimatedRemainingTracks","lastObservedTrack","lastSpotifyProgress"].some(k=>t[k]!==null)||
+   r.minutes!==Math.max(1,Math.round(t.readDurationMs/60000)))fail();
+ // Also use D1's record field validator; no normalization, removal or invented values.
+ root.HSSyncRecovery.record(r);
+}
+function validate(p){
+ keys(p,["format","id","revision","reading"]);if(p.format!==FORMAT||!uid(p.id)||!integer(p.revision))fail();
+ const s=p.reading;keys(s,["activeBookSlug","books","done","active","schemaVersion"],["activeBookSlug","books","done","active","schemaVersion","spotify"]);
+ if(s.schemaVersion!==4||!R.get(s.activeBookSlug))fail();
+ keys(s.books,R.list().map(b=>b.slug));
+ if(Object.hasOwn(s,"spotify")&&!same(s.spotify,{...emptyMusic,playlistId:"",playlistUrl:""}))fail();
+ for(const meta of R.list()){
+  const b=s.books[meta.slug];
+  keys(b,["slug","title","chapterCount","status","done","active"],["slug","title","chapterCount","status","done","active","recentFinishSnapshot","spotifyAuditSnapshot"]);
+  if(b.slug!==meta.slug||b.title!==meta.title||b.chapterCount!==meta.unitCount||
+   !["not-started","completed"].includes(b.status)||!plain(b.done))fail();
+  if(b.status==="completed"&&Object.keys(b.done).length!==meta.unitCount)fail();
+  for(const [n,r] of Object.entries(b.done)){if(!/^[1-9][0-9]*$/.test(n)||!R.unit(meta.slug,+n))fail();record(r)}
+  session(b.active,meta.slug);
+  if(b.active&&(meta.slug!==s.activeBookSlug||b.done[b.active.chapter]))fail();
+  if(Object.hasOwn(b,"spotifyAuditSnapshot")&&!same(b.spotifyAuditSnapshot,emptyMusic))fail();
+  if(Object.hasOwn(b,"recentFinishSnapshot")){
+   const f=b.recentFinishSnapshot;keys(f,["chapter","book","active","elapsedMs","closedAt"]);
+   session(f.active,meta.slug);
+   if(!f.active||f.book!==meta.slug||f.chapter!==f.active.chapter||!b.done[f.chapter]||!integer(f.elapsedMs)||!integer(f.closedAt)||
+     f.closedAt!==Date.parse(b.done[f.chapter].finishedAt)||f.elapsedMs!==b.done[f.chapter].musicTelemetry.readDurationMs||
+     f.elapsedMs!==E.elapsed({active:f.active},f.closedAt))fail();
+  }
+ }
+ if(!same(s.done,s.books[s.activeBookSlug].done)||!same(s.active,s.books[s.activeBookSlug].active))fail();
+ return p;
+}
+function parse(raw){
+ if(typeof raw!=="string"||raw.length>MAX)fail();
+ const p=JSON.parse(raw);
+ // Only exact exports from this format. Reject duplicate JSON keys, altered whitespace and other formats.
+ if(JSON.stringify(p)!==raw)fail();
+ return validate(p);
+}
+function create({storage,locks,uuid,now=()=>Date.now()}){
+ let raw=storage.getItem(KEY),profile=raw===null?fresh(uuid()):parse(raw),busy=false,blocked=false;
+ validate(profile);
+ let state=profile.reading,unit=next(state.activeBookSlug),status="ready";
+ function next(slug){const b=state.books[slug];return R.unit(slug,b.active?.chapter)?.id||R.get(slug).units.find(u=>!b.done[u.index])?.id||R.get(slug).units[0].id}
+ const lock=fn=>locks.request(KEY,{mode:"exclusive"},fn);
+ const current=()=>!blocked&&storage.getItem(KEY)===raw;
+ function check(){try{return current()}catch{blocked=true;return false}}
+ function write(nextP){
+  validate(nextP);const encoded=JSON.stringify(nextP);
+  if(encoded.length>MAX||!current())throw Error("stale-or-size");
+  storage.setItem(KEY,encoded);
+  // On an uncertain local result, never continue from a possibly stale in-memory copy.
+  if(storage.getItem(KEY)!==encoded){blocked=true;throw Error("readback")}
+  raw=encoded;profile=nextP;
+ }
+ // All persisted reader commands pass through the scoped policy and this transactional commit.
+ const facade={setItem(key,value){if(key!==KEY)throw Error("key");write({...profile,revision:profile.revision+1,reading:JSON.parse(value)})}};
+ const commit=mutate=>P.transact(facade,KEY,state,B,mutate);
+ const writer=root.HSReadingPolicy.createWriter({lock,current,commit,inspect:()=>({pending:{},conflicts:{},reopened:{},receipts:{}}),registry:R,state,owner:profile.id});
+ const gate=root.HSArqCutover.gate({current:check,reading:(command,scope,...args)=>writer.runScoped(scope,command,...args),sync:async()=>({ok:false,code:"remote-disabled"})});
+ function token(){return {raw,book:state.activeBookSlug,unit,session:state.active?JSON.stringify(state.active):null}}
+ function tokenCurrent(t){return t.raw===raw&&t.book===state.activeBookSlug&&t.unit===unit&&t.session===(state.active?JSON.stringify(state.active):null)&&check()}
+ function commands(){
+  if(busy||!check()||!locks)return [];
+  if(state.active)return state.active.paused?["resume","finish"]:["pause","finish"];
+  const u=R.unitById(state.activeBookSlug,unit);
+  return ["selectBook","selectUnit",...(state.done[u.index]?["note"]:["start"])]
+ }
+ async function command(name,book,id,t,note){
+  if(!t||!tokenCurrent(t)||!commands().includes(name)||busy){status="blocked";return false}
+  const u=R.unitById(book,id);
+  if(!u||(name!=="selectBook"&&book!==state.activeBookSlug)||
+      (!["selectBook","selectUnit"].includes(name)&&id!==unit)||
+      (name==="selectBook"&&state.active)||(name==="note"&&(typeof note!=="string"||note.length>MAX_NOTE))){status="blocked";return false}
+  if(name==="selectUnit"){unit=id;status="ready";return true}
+  if(name==="selectBook"&&book===state.activeBookSlug){unit=id;return true}
+  busy=true;
+  try{
+   const scope={current:()=>tokenCurrent(t)};
+   const result=await gate(name==="selectBook"?"switchBook":name,scope,...(name==="selectBook"?[book]:name==="note"?[u.index,note]:[u.index]));
+   if(!result.ok||!check()){status="blocked";return false}
+   if(name==="selectBook")unit=next(book);
+   status="ok";return true;
+  }catch{status="blocked";return false}finally{busy=false}
+ }
+ function snapshot(){
+  const selected=state.activeBookSlug,book=R.get(selected),b=state.books[selected];
+  const valid=check(),choices=R.list().map(m=>{const completed=Object.keys(state.books[m.slug].done).length;return {
+   id:m.slug,title:m.title,author:m.author,series:"The Horus Heresy",seriesId:m.seriesId,themeId:m.themeId,order:m.order,
+   status:completed===m.unitCount?"done":completed||state.books[m.slug].active?"reading":"new",progress:Math.floor(completed/m.unitCount*100),
+   totalUnits:m.unitCount,completedUnits:completed,prefix:0,confirmed:null,prepared:null,archive:[],capabilities:{reading:valid,archive:false,music:false,history:true}
+  }});
+  const session=b.active?{unit:R.unit(selected,b.active.chapter).id,paused:b.active.paused,elapsedMs:Math.max(0,E.elapsed(state,now()))}:null;
+  return {snapshot:{version:1,books:choices,activeId:selected,sync:"local"},flow:{book:selected,unit,
+   units:book.units.map(u=>({id:u.id,index:u.index,label:u.label,status:b.active?.chapter===u.index?"active":b.done[u.index]?"local":"available",narrative:false,music:false})),
+   catalog:R.list().map(m=>({book:m.slug,first:next(m.slug),pending:null,conflicts:null})),session,commands:commands(),busy,status:valid?status:"blocked",connection:"offline"}};
+ }
+ function selectedRecord(){const u=R.unitById(state.activeBookSlug,unit);return copy(state.done[u.index]||null)}
+ function history(){return R.get(state.activeBookSlug).units.filter(u=>state.done[u.index]).map(u=>({id:u.id,label:u.label,record:copy(state.done[u.index])}))}
+ function exportBackup(){if(!check()||busy||raw===null)throw Error("Sem snapshot persistido");return raw}
+ async function restoreBackup(input){
+  if(!locks||busy||raw!==null||!check())throw Error("Destino ocupado ou indisponível");
+  const parsed=parse(input);if(parsed.revision<1)fail();
+  busy=true;
+  try{await lock(()=>{if(raw!==null||!current())throw Error("Destino ocupado");write(parsed);blocked=true})}
+  finally{busy=false}
+ }
+ return Object.freeze({token,command,snapshot,selectedRecord,history,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
+  available:()=>check()&&!!locks,hasStorage:()=>raw!==null,elapsed:()=>state.active?Math.max(0,E.elapsed(state,now())):null});
+}
+root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT});
+})(typeof window!=="undefined"?window:globalThis);

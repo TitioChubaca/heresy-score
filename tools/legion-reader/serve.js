@@ -1,0 +1,23 @@
+"use strict";
+// Explicit loopback-only artifact server. No repository files, state, auth, or control HTTP routes.
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{audit}=require("./build");
+const [dirArg,portArg="8765",versionArg="1"]=process.argv.slice(2);
+if(!dirArg||!/^\d+$/.test(portArg)||+portArg<1024||+portArg>65535)throw Error("usage: node serve.js BUILD_DIRECTORY PORT 1|2|@VERSION_FILE");
+const dir=path.resolve(dirArg),manifest=audit(dir),port=+portArg;
+const kind=n=>n.endsWith(".png")?"image/png":n.endsWith(".js")?"text/javascript; charset=utf-8":n.endsWith(".css")?"text/css; charset=utf-8":n.endsWith(".webmanifest")?"application/manifest+json":"text/html; charset=utf-8";
+const server=http.createServer((req,res)=>{
+ const deny=code=>{res.writeHead(code,{"content-type":"text/plain","cache-control":"no-store"});res.end("Indisponível")};
+ try{
+  if(req.headers.host!=="127.0.0.1:"+port||!["GET","HEAD"].includes(req.method))return deny(403);
+  const u=new URL(req.url,"http://127.0.0.1:"+port);
+  if(u.origin!=="http://127.0.0.1:"+port)return deny(403);
+  if(u.pathname==="/"&&!u.search){res.writeHead(302,{location:"/index.html"});return res.end()}
+  const version=versionArg.startsWith("@")?fs.readFileSync(path.resolve(versionArg.slice(1)),"utf8").trim():versionArg;
+  const requested=u.searchParams.get("shell")||version;
+  if(!["1","2"].includes(version)||!["1","2"].includes(requested)||[...u.searchParams.keys()].some(k=>k!=="shell")||u.searchParams.getAll("shell").length>1||!Object.hasOwn(manifest.versions[requested],u.pathname))return deny(404);
+  const body=fs.readFileSync(path.join(dir,"shell-"+requested,u.pathname.slice(1)));
+  res.writeHead(200,{"content-type":kind(u.pathname),"cache-control":"no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'","referrer-policy":"no-referrer"});
+  res.end(req.method==="HEAD"?undefined:body);
+ }catch{return deny(500)}
+});
+server.listen(port,"127.0.0.1",()=>console.log("Heresy Score local: http://127.0.0.1:"+port+"/index.html"));

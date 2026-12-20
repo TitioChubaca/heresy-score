@@ -1,0 +1,77 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),crypto=require("node:crypto"),builder=require("./build");
+const clone=x=>JSON.parse(JSON.stringify(x));
+function harness(initial=null){
+ let time=1700000000000,raw=initial,blocked=false,failWrite=false,writes=0,tail=Promise.resolve();
+ class Clock extends Date{static now(){return time}}
+ const w={};vm.runInNewContext(builder.domain(),{window:w,Date:Clock});
+ const api=w.HSLegionLocal,R=w.HSBookRegistry;
+ const storage={getItem(k){assert.equal(k,api.KEY);return raw},setItem(k,v){assert.equal(k,api.KEY);if(failWrite)throw Error("quota");raw=v;writes++}};
+ const locks={request(k,options,fn){assert.equal(k,api.KEY);assert.equal(options.mode,"exclusive");const p=tail.then(fn);tail=p.catch(()=>{});return p}};
+ const create=(noLock=false)=>api.create({storage,locks:noLock?undefined:locks,uuid:()=>crypto.randomUUID(),now:()=>time});
+ return {api,R,storage,locks,create,tick:(ms)=>time+=ms,raw:()=>raw,writeCount:()=>writes,fail:on=>failWrite=on,replace:v=>raw=v};
+}
+const call=(r,name,book,unit,note)=>r.command(name,book,unit,r.token(),note);
+const flow=r=>r.snapshot().flow;
+const action=(r,n,note)=>call(r,n,flow(r).book,flow(r).unit,note);
+test("93 units, 26 Legion units distinct by Part, historical registry not modified by opt-in",()=>{
+ const h=harness(),b=h.R.get("legion");assert.equal(b.unitCount,26);assert.equal(b.chapterCount,24);
+ assert.equal(h.R.unitById("legion","p1-ch01").index,2);assert.equal(h.R.unitById("legion","p2-ch01").index,14);
+ assert.equal(h.R.unitById("legion","opening").index,1);assert.equal(h.R.unitById("legion","epilogue").index,26);
+ const all=h.R.list().flatMap(b=>b.units.map(u=>[b.slug,u.id,h.R.playlistKey(b.slug,u.index)]));assert.equal(all.length,93);assert.equal(new Set(all.map(x=>x[2])).size,93);
+ const hist=require("../../docs/ARQ01D1_BUILD_AUDIT.json").units;
+ assert.deepEqual(clone(all.slice(0,67)),hist.map(u=>[u.book,u.id,u.playlistKey]));
+ const base={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../../scripts/book-registry.js"),"utf8"),{window:base});assert.equal(base.HSBookRegistry.list().length,3);
+});
+test("begin/pause/resume/finish through existing engine; exact elapsed, reload, note, switch books",async()=>{
+ const h=harness();let r=h.create();assert.equal(flow(r).book,"legion");
+ assert.equal(await call(r,"selectUnit","legion","p1-ch03"),true);assert.equal(await action(r,"start"),true);
+ h.tick(61000);assert.equal(r.elapsed(),61000);r=h.create();assert.equal(flow(r).unit,"p1-ch03");assert.equal(r.elapsed(),61000);
+ assert.equal(await action(r,"pause"),true);h.tick(180000);r=h.create();assert.equal(r.elapsed(),61000);
+ assert.equal(await call(r,"selectBook","fulgrim","chapter-1"),false);assert.equal(await action(r,"resume"),true);h.tick(2000);
+ assert.equal(await action(r,"finish"),true);assert.equal(r.selectedRecord().musicTelemetry.readDurationMs,63000);assert.equal(r.selectedRecord().cloudSynced,false);
+ assert.equal(await action(r,"note","Nota <b>fictícia</b>"),true);r=h.create();assert.equal(r.history()[0].record.notes,"Nota <b>fictícia</b>");
+ assert.equal(await call(r,"selectBook","fulgrim","chapter-1"),true);assert.equal(r.history().length,0);
+ assert.equal(await action(r,"start"),true);h.tick(2000);assert.equal(await action(r,"finish"),true);
+ assert.equal(await call(r,"selectBook","legion","p1-ch03"),true);assert.equal(r.history().length,1);
+ const restored=JSON.parse(h.raw());assert.equal(restored.reading.books.legion.done[4].notes,"Nota <b>fictícia</b>");assert.equal(restored.reading.books.fulgrim.done[1].musicTelemetry.readDurationMs,2000);
+ assert.equal(restored.reading.books.legion.done[4].musicTelemetry.readDurationMs,63000);
+ assert.equal(r.snapshot().snapshot.books.find(b=>b.id==="legion").confirmed,null);
+});
+test("duplicate, stale tab, wrong book/unit, unsupported commands and completion cannot overwrite",async()=>{
+ const h=harness(),a=h.create(),b=h.create();const t=a.token();const [x,y,z]=await Promise.all([
+  a.command("start","legion","opening",t),a.command("start","legion","opening",t),action(b,"start")
+ ]);assert.equal([x,y,z].filter(Boolean).length,1);assert.equal(h.writeCount(),1);assert.equal(b.available(),false);
+ assert.equal(await call(a,"finish","fulgrim","chapter-1"),false);assert.equal(await call(a,"finish","legion","p2-ch01"),false);
+ for(const n of ["sync","reopen","cancel","log","push","verify"])assert.equal(await action(a,n),false);
+ h.tick(5000);assert.equal(await action(a,"finish"),true);const before=h.raw();assert.equal(await action(a,"start"),false);assert.equal(await action(a,"finish"),false);assert.equal(h.raw(),before);
+});
+test("quota failure and regressing clock preserve snapshot; missing Web Locks disables writes",async()=>{
+ const h=harness(),r=h.create();await action(r,"start");h.tick(1000);const before=h.raw();h.fail(true);assert.equal(await action(r,"pause"),false);assert.equal(h.raw(),before);h.fail(false);
+ h.tick(-2000);assert.equal(await action(r,"pause"),false);assert.equal(h.raw(),before);h.tick(3000);assert.equal(await action(r,"pause"),true);
+ const ro=h.create(true);assert.equal(ro.available(),false);assert.equal(await action(ro,"finish"),false);
+});
+test("backup exact roundtrip for filled books + active paused session; occupied, malformed, unknown and duplicates blocked",async()=>{
+ const a=harness(),r=a.create();await call(r,"selectUnit","legion","p1-ch01");await action(r,"start");a.tick(8000);await action(r,"finish");await action(r,"note","exemplo");await call(r,"selectUnit","legion","p2-ch01");await action(r,"start");a.tick(1000);await action(r,"pause");
+ const exported=r.exportBackup();assert.equal(exported,a.raw());
+ await assert.rejects(r.restoreBackup(exported));assert.equal(a.raw(),exported);
+ const b=harness(),dest=b.create();await dest.restoreBackup(exported);assert.equal(b.raw(),exported);const loaded=b.create();assert.equal(flow(loaded).unit,"p2-ch01");assert.equal(flow(loaded).session.paused,true);assert.equal(loaded.history()[0].record.notes,"exemplo");
+ for(const mutate of [p=>p.reading.books.legion.done[2].notes=123,p=>p.reading.cloud={},p=>p.reading.books.legion.done[2].cloudSynced=true,p=>p.reading.books.legion.done[2].unknown=0,p=>p.reading.active.chapter=5,p=>p.reading.books.fulgrim.active=p.reading.active,p=>p.reading.books.legion.done[99]=p.reading.books.legion.done[2],p=>p.reading.books.legion.spotifyAuditSnapshot={playlist:"secret"}]){
+  const c=harness(),empty=c.create(),n=JSON.parse(exported);mutate(n);await assert.rejects(empty.restoreBackup(JSON.stringify(n)));assert.equal(c.raw(),null);
+ }
+ const c=harness();await assert.rejects(c.create().restoreBackup(exported.replace('"format":','"format":"bad","format":')));assert.equal(c.raw(),null);
+ const d=harness("{invalid");assert.throws(()=>d.create());assert.equal(d.raw(),"{invalid");
+});
+test("catalog C03 arithmetic and provisional pace are not approval; no Spotify verification or protected content",()=>{
+ const score=require("../../docs/LEGION_V020_C03_SCORE_DRAFT.json");let t=0;
+ for(const cue of score.cues){assert.equal(cue.cumulativeStartApproxSeconds,t);t+=cue.catalogDurationApproxSeconds}
+ assert.equal(t,score.withOptionalTailApproxSeconds);assert.equal(t-score.cues.at(-1).catalogDurationApproxSeconds,score.mainPlaylistLengthApproxSeconds);
+ assert.equal(score.spotifyVerified,false);assert.equal(score.fullTrackListeningApproved,false);assert.equal(score.requiresPrivateSourceReanchor,true);
+});
+test("two deterministic allowlisted PWA generations; original symbolic pixels only, no narrative or score draft",()=>{
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-legion-contracts-"));
+ try{const a=builder.build(path.join(tmp,"a")),b=builder.build(path.join(tmp,"b"));assert.deepEqual(clone(a),clone(b));
+  assert.equal(Object.keys(a.versions["1"]).length,14);assert.equal(Object.keys(a.versions["2"]).length,14);
+  for(const v of ["1","2"]){const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
