@@ -1,0 +1,402 @@
+{
+  "schemaVersion": "hs-editorial-state-1.0",
+  "updatedAt": "2026-12-21",
+  "sourceOfTruth": "docs/editorial/OPERATING_SYSTEM.md",
+  "book": {
+    "slug": "legion",
+    "unitsTotal": 26,
+    "globalPrivateBible": "NOT_CREATED",
+    "publicSpoilerCeiling": "p1-ch02",
+    "ceilingBasis": "Reader conversation last explicitly confirms Part I Chapter 2 complete; no further reading inferred"
+  },
+  "statusVocabulary": {
+    "source": [
+      "NOT_MAPPED",
+      "MAPPED_PRIVATE"
+    ],
+    "editorial": [
+      "NOT_STARTED",
+      "DRAFT",
+      "REVIEWED"
+    ],
+    "catalog": [
+      "NONE",
+      "PLAYLIST_EXISTS_UNVERIFIED",
+      "VERIFIED"
+    ],
+    "temporal": [
+      "NOT_TESTED",
+      "QA_PASSED",
+      "QA_FAILED"
+    ],
+    "audio": [
+      "UNVERIFIED",
+      "REVIEWED"
+    ],
+    "reader": [
+      "NOT_READ",
+      "FEEDBACK_RECEIVED",
+      "VALIDATED"
+    ]
+  },
+  "safeguards": {
+    "privateNarrativeInRepository": false,
+    "productionModified": false,
+    "spotifyWrittenByThisBranch": false,
+    "autonomousAgentConfigured": false,
+    "readerPilotSeparate": true
+  },
+  "units": [
+    {
+      "unitId": "opening",
+      "sequenceIndex": 1,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch01",
+      "sequenceIndex": 2,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "PLAYLIST_EXISTS_UNVERIFIED",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "FEEDBACK_RECEIVED",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Leitor relatou trilha curta e entradas com energia/tempo desencaixados; exigir auditoria, não promover"
+    },
+    {
+      "unitId": "p1-ch02",
+      "sequenceIndex": 3,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "PLAYLIST_EXISTS_UNVERIFIED",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "FEEDBACK_RECEIVED",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Leitor relatou trilha curta e entradas com energia/tempo desencaixados; exigir auditoria, não promover"
+    },
+    {
+      "unitId": "p1-ch03",
+      "sequenceIndex": 4,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "VERIFIED",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": "spotify:playlist:2RIbcZaWryxP2kKw4GhEi0",
+      "catalogEvidence": {
+        "tracksVerified": 16,
+        "mainRuntimeMs": 3077770,
+        "withOptionalTailMs": 3173316,
+        "evidence": "Spotify get_collection_items readback in chat; orderMatches=true"
+      },
+      "notes": "Lista e duração Spotify verificadas; não há comprovação de escuta integral nem cena-a-cena"
+    },
+    {
+      "unitId": "p1-ch04",
+      "sequenceIndex": 5,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch05",
+      "sequenceIndex": 6,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch06",
+      "sequenceIndex": 7,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch07",
+      "sequenceIndex": 8,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch08",
+      "sequenceIndex": 9,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch09",
+      "sequenceIndex": 10,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch10",
+      "sequenceIndex": 11,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch11",
+      "sequenceIndex": 12,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p1-ch12",
+      "sequenceIndex": 13,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch01",
+      "sequenceIndex": 14,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch02",
+      "sequenceIndex": 15,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch03",
+      "sequenceIndex": 16,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch04",
+      "sequenceIndex": 17,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch05",
+      "sequenceIndex": 18,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch06",
+      "sequenceIndex": 19,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch07",
+      "sequenceIndex": 20,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch08",
+      "sequenceIndex": 21,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch09",
+      "sequenceIndex": 22,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch10",
+      "sequenceIndex": 23,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch11",
+      "sequenceIndex": 24,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "p2-ch12",
+      "sequenceIndex": 25,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "epilogue",
+      "sequenceIndex": 26,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    }
+  ],
+  "nextMilestones": [
+    "consolidate-I01-I03-feedback-without-retcon",
+    "private-whole-book-musical-bible",
+    "I04-private-scene-map-and-cross-media-candidate-search",
+    "validate-each-unit-before-any-ready-claim",
+    "cross-book-leitmotif-and-spoiler-audit",
+    "safe-in-app-link-only-pilot"
+  ]
+}
