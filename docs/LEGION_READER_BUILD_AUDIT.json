@@ -1,0 +1,597 @@
+{
+  "format": "legion-reader-local-audit-1",
+  "units": [
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-1",
+      "index": 1,
+      "playlistKey": "flight-of-the-eisenstein:1"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-2",
+      "index": 2,
+      "playlistKey": "flight-of-the-eisenstein:2"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-3",
+      "index": 3,
+      "playlistKey": "flight-of-the-eisenstein:3"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-4",
+      "index": 4,
+      "playlistKey": "flight-of-the-eisenstein:4"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-5",
+      "index": 5,
+      "playlistKey": "flight-of-the-eisenstein:5"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-6",
+      "index": 6,
+      "playlistKey": "flight-of-the-eisenstein:6"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-7",
+      "index": 7,
+      "playlistKey": "flight-of-the-eisenstein:7"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-8",
+      "index": 8,
+      "playlistKey": "flight-of-the-eisenstein:8"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-9",
+      "index": 9,
+      "playlistKey": "flight-of-the-eisenstein:9"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-10",
+      "index": 10,
+      "playlistKey": "flight-of-the-eisenstein:10"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-11",
+      "index": 11,
+      "playlistKey": "flight-of-the-eisenstein:11"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-12",
+      "index": 12,
+      "playlistKey": "flight-of-the-eisenstein:12"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-13",
+      "index": 13,
+      "playlistKey": "flight-of-the-eisenstein:13"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-14",
+      "index": 14,
+      "playlistKey": "flight-of-the-eisenstein:14"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-15",
+      "index": 15,
+      "playlistKey": "flight-of-the-eisenstein:15"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-16",
+      "index": 16,
+      "playlistKey": "flight-of-the-eisenstein:16"
+    },
+    {
+      "book": "flight-of-the-eisenstein",
+      "id": "chapter-17",
+      "index": 17,
+      "playlistKey": "flight-of-the-eisenstein:17"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-1",
+      "index": 1,
+      "playlistKey": "fulgrim:1"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-2",
+      "index": 2,
+      "playlistKey": "fulgrim:2"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-3",
+      "index": 3,
+      "playlistKey": "fulgrim:3"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-4",
+      "index": 4,
+      "playlistKey": "fulgrim:4"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-5",
+      "index": 5,
+      "playlistKey": "fulgrim:5"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-6",
+      "index": 6,
+      "playlistKey": "fulgrim:6"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-7",
+      "index": 7,
+      "playlistKey": "fulgrim:7"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-8",
+      "index": 8,
+      "playlistKey": "fulgrim:8"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-9",
+      "index": 9,
+      "playlistKey": "fulgrim:9"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-10",
+      "index": 10,
+      "playlistKey": "fulgrim:10"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-11",
+      "index": 11,
+      "playlistKey": "fulgrim:11"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-12",
+      "index": 12,
+      "playlistKey": "fulgrim:12"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-13",
+      "index": 13,
+      "playlistKey": "fulgrim:13"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-14",
+      "index": 14,
+      "playlistKey": "fulgrim:14"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-15",
+      "index": 15,
+      "playlistKey": "fulgrim:15"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-16",
+      "index": 16,
+      "playlistKey": "fulgrim:16"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-17",
+      "index": 17,
+      "playlistKey": "fulgrim:17"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-18",
+      "index": 18,
+      "playlistKey": "fulgrim:18"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-19",
+      "index": 19,
+      "playlistKey": "fulgrim:19"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-20",
+      "index": 20,
+      "playlistKey": "fulgrim:20"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-21",
+      "index": 21,
+      "playlistKey": "fulgrim:21"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-22",
+      "index": 22,
+      "playlistKey": "fulgrim:22"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-23",
+      "index": 23,
+      "playlistKey": "fulgrim:23"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-24",
+      "index": 24,
+      "playlistKey": "fulgrim:24"
+    },
+    {
+      "book": "fulgrim",
+      "id": "chapter-25",
+      "index": 25,
+      "playlistKey": "fulgrim:25"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "prelude",
+      "index": 1,
+      "playlistKey": "descent-of-angels:1"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-1",
+      "index": 2,
+      "playlistKey": "descent-of-angels:2"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-2",
+      "index": 3,
+      "playlistKey": "descent-of-angels:3"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-3",
+      "index": 4,
+      "playlistKey": "descent-of-angels:4"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-4",
+      "index": 5,
+      "playlistKey": "descent-of-angels:5"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-5",
+      "index": 6,
+      "playlistKey": "descent-of-angels:6"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-6",
+      "index": 7,
+      "playlistKey": "descent-of-angels:7"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-7",
+      "index": 8,
+      "playlistKey": "descent-of-angels:8"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-8",
+      "index": 9,
+      "playlistKey": "descent-of-angels:9"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-9",
+      "index": 10,
+      "playlistKey": "descent-of-angels:10"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-10",
+      "index": 11,
+      "playlistKey": "descent-of-angels:11"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-11",
+      "index": 12,
+      "playlistKey": "descent-of-angels:12"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-12",
+      "index": 13,
+      "playlistKey": "descent-of-angels:13"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-13",
+      "index": 14,
+      "playlistKey": "descent-of-angels:14"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-14",
+      "index": 15,
+      "playlistKey": "descent-of-angels:15"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-15",
+      "index": 16,
+      "playlistKey": "descent-of-angels:16"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-16",
+      "index": 17,
+      "playlistKey": "descent-of-angels:17"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-17",
+      "index": 18,
+      "playlistKey": "descent-of-angels:18"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-18",
+      "index": 19,
+      "playlistKey": "descent-of-angels:19"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-19",
+      "index": 20,
+      "playlistKey": "descent-of-angels:20"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-20",
+      "index": 21,
+      "playlistKey": "descent-of-angels:21"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-21",
+      "index": 22,
+      "playlistKey": "descent-of-angels:22"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-22",
+      "index": 23,
+      "playlistKey": "descent-of-angels:23"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "chapter-23",
+      "index": 24,
+      "playlistKey": "descent-of-angels:24"
+    },
+    {
+      "book": "descent-of-angels",
+      "id": "aftermath",
+      "index": 25,
+      "playlistKey": "descent-of-angels:25"
+    },
+    {
+      "book": "legion",
+      "id": "opening",
+      "index": 1,
+      "playlistKey": "legion:1"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch01",
+      "index": 2,
+      "playlistKey": "legion:2"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch02",
+      "index": 3,
+      "playlistKey": "legion:3"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch03",
+      "index": 4,
+      "playlistKey": "legion:4"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch04",
+      "index": 5,
+      "playlistKey": "legion:5"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch05",
+      "index": 6,
+      "playlistKey": "legion:6"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch06",
+      "index": 7,
+      "playlistKey": "legion:7"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch07",
+      "index": 8,
+      "playlistKey": "legion:8"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch08",
+      "index": 9,
+      "playlistKey": "legion:9"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch09",
+      "index": 10,
+      "playlistKey": "legion:10"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch10",
+      "index": 11,
+      "playlistKey": "legion:11"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch11",
+      "index": 12,
+      "playlistKey": "legion:12"
+    },
+    {
+      "book": "legion",
+      "id": "p1-ch12",
+      "index": 13,
+      "playlistKey": "legion:13"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch01",
+      "index": 14,
+      "playlistKey": "legion:14"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch02",
+      "index": 15,
+      "playlistKey": "legion:15"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch03",
+      "index": 16,
+      "playlistKey": "legion:16"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch04",
+      "index": 17,
+      "playlistKey": "legion:17"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch05",
+      "index": 18,
+      "playlistKey": "legion:18"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch06",
+      "index": 19,
+      "playlistKey": "legion:19"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch07",
+      "index": 20,
+      "playlistKey": "legion:20"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch08",
+      "index": 21,
+      "playlistKey": "legion:21"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch09",
+      "index": 22,
+      "playlistKey": "legion:22"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch10",
+      "index": 23,
+      "playlistKey": "legion:23"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch11",
+      "index": 24,
+      "playlistKey": "legion:24"
+    },
+    {
+      "book": "legion",
+      "id": "p2-ch12",
+      "index": 25,
+      "playlistKey": "legion:25"
+    },
+    {
+      "book": "legion",
+      "id": "epilogue",
+      "index": 26,
+      "playlistKey": "legion:26"
+    }
+  ],
+  "versions": {
+    "1": {
+      "/index.html": "23991d58b2e1606c6cdebaeeba67b9951ccb7ac7c1fac18e96c80dd6e62f9048",
+      "/theme.css": "92fe6842d9ab3f11dd50e2bf53ff2cfe9a08bc9970df682d324f2b2b70360848",
+      "/reader.js": "e3edde076e8fff2ee5c67a88b5ae656cb709eb3bdb1b93cdefc8336bb2f51c56",
+      "/pwa.js": "3dfb677afc7db702d7b55f44aafcf725a6ac948bcdc31ae4f79ba561c9baf8fc",
+      "/app.webmanifest": "a4690eabeec79df4eeea1f7727699d3a02d88ad46cdfea42f8e5370363632d2d",
+      "/icon-192.png": "0a284b3a65c4f4d3a7e79bf79f7d5b10b4c74d6e759e267789abcf847bca547a",
+      "/icon-512.png": "039180afbc4fc9bd25089314558cfd00a3081914f071a8da5b33602c36c2e00a",
+      "/icon-maskable-512.png": "64fa6fb41a8f9a7b5e391de77206d07844c4593e08dfd710595475179a24cd74",
+      "/aquila.png": "8244c3bedcf42083a1c4ae52612ce9c5fc72e935ceaa5b5c7ff10b5abdf6fdf2",
+      "/numeral-4.png": "fb212cbc6b8f94e6c1ffe556175550c84932c195a85dd87f2976f7252e264697",
+      "/numeral-5.png": "c156c051b87ee2cbc0e661e00fa2a6488380015e472b51c5a1de7e1aac3aec8c",
+      "/numeral-6.png": "6f484d8f6096e76e88c4143e3bb500e6e3775799f7d651b908d51780ba4cadb3",
+      "/numeral-7.png": "ebc7c77ec67459e858cdc1a69fdea71bd2db8cca01ea07224d7c13e14fbf6345",
+      "/sw.js": "4c022a40047ecb414cad7a2c483b34dbb412505a8db81cf15a1d5561bdccd4f5"
+    },
+    "2": {
+      "/index.html": "e3be8e862fe48962659c3b87eafdd1c8a2a7faaea890f885dad8f815fee00032",
+      "/theme.css": "92fe6842d9ab3f11dd50e2bf53ff2cfe9a08bc9970df682d324f2b2b70360848",
+      "/reader.js": "e3edde076e8fff2ee5c67a88b5ae656cb709eb3bdb1b93cdefc8336bb2f51c56",
+      "/pwa.js": "e16a48619952dc35250e004c71fe8560ec4bdd6db53ba1b1fda32f772dba62e9",
+      "/app.webmanifest": "a4690eabeec79df4eeea1f7727699d3a02d88ad46cdfea42f8e5370363632d2d",
+      "/icon-192.png": "0a284b3a65c4f4d3a7e79bf79f7d5b10b4c74d6e759e267789abcf847bca547a",
+      "/icon-512.png": "039180afbc4fc9bd25089314558cfd00a3081914f071a8da5b33602c36c2e00a",
+      "/icon-maskable-512.png": "64fa6fb41a8f9a7b5e391de77206d07844c4593e08dfd710595475179a24cd74",
+      "/aquila.png": "8244c3bedcf42083a1c4ae52612ce9c5fc72e935ceaa5b5c7ff10b5abdf6fdf2",
+      "/numeral-4.png": "fb212cbc6b8f94e6c1ffe556175550c84932c195a85dd87f2976f7252e264697",
+      "/numeral-5.png": "c156c051b87ee2cbc0e661e00fa2a6488380015e472b51c5a1de7e1aac3aec8c",
+      "/numeral-6.png": "6f484d8f6096e76e88c4143e3bb500e6e3775799f7d651b908d51780ba4cadb3",
+      "/numeral-7.png": "ebc7c77ec67459e858cdc1a69fdea71bd2db8cca01ea07224d7c13e14fbf6345",
+      "/sw.js": "3b75b20f0f701e9c4d56d255fe80908d23e042d6614763c0254039f92c7d7bbe"
+    }
+  }
+}
