@@ -39,4 +39,8 @@ Se o ícone falhar, primeiro recarregue o shell na mesma origem pelo procediment
 
 Build Linux e Windows no commit indicado com o mesmo [manifesto auditado](LEGION_ANDROID_BUILD_AUDIT.json), SHA-256 acima. 67 unidades históricas e 26 de Legion. Geração 1, Archivum, cronômetro, notas e histórico preservados. Porta livre no PC na preparação. Sem repetição da bateria do gate, sem escrita de progresso, migração, Supabase, Spotify, merge ou deploy.
 
-**Instalação pendente.** A autorização para a sessão USB do piloto ainda não foi confirmada. Sem smoke test final no A54. Não classificar o build como instalado.
+## Estado do piloto
+
+Em 21/12/2026 o leitor autorizou a sessão USB e o servidor temporário. O ADB reconheceu um único SM-A546E autorizado. O SHA-256 do manifesto conferiu antes da montagem e o manifesto servido coincidiu com o do artefato. A origem exclusiva em 127.0.0.1 na porta 43871 abriu no Chrome do A54. A leitura de diagnóstico restrita à URL do piloto confirmou perfil sem snapshot, contexto seguro, Web Locks, Legion, Archivum, service worker controlador da própria origem e 13 arquivos no cache de geração 1. Nenhuma sessão de leitura foi iniciada.
+
+Pendente abrir pelo ícone e validar o modo independente sem o servidor.
