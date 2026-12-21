@@ -43,4 +43,16 @@ Build Linux e Windows no commit indicado com o mesmo [manifesto auditado](LEGION
 
 Em 21/12/2026 o leitor autorizou a sessão USB e o servidor temporário. O ADB reconheceu um único SM-A546E autorizado. O SHA-256 do manifesto conferiu antes da montagem e o manifesto servido coincidiu com o do artefato. A origem exclusiva em 127.0.0.1 na porta 43871 abriu no Chrome do A54. A leitura de diagnóstico restrita à URL do piloto confirmou perfil sem snapshot, contexto seguro, Web Locks, Legion, Archivum, service worker controlador da própria origem e 13 arquivos no cache de geração 1. Nenhuma sessão de leitura foi iniciada.
 
-Pendente abrir pelo ícone e validar o modo independente sem o servidor.
+**GO para uso pessoal local de novos registros de Legion no Galaxy A54.** O servidor foi encerrado e o mapeamento USB da porta 43871 foi removido antes da abertura pelo ícone. O leitor confirmou o livro Legion sem barra do navegador. A inspeção final em modo somente leitura confirmou dois contextos da origem do piloto, com o aplicativo visível em modo independente e a aba anterior do Chrome em segundo plano.
+
+| Observação após encerrar o servidor | App pelo ícone | Aba original |
+|---|---|---|
+| Visibilidade | Visível | Oculta |
+| Modo standalone | Sim | Não |
+| Contexto seguro, Web Locks e SW controlador | Sim | Sim |
+| Legion e Archivum carregados | Sim | Sim |
+| Perfil sem snapshot de leitura | Sim | Sim |
+
+Uma consulta anterior à aba oculta expirou. A verificação final respondeu nos dois contextos. O teste comprovou a abertura sem acesso ao servidor do PC, mantendo o cabo apenas para diagnóstico. Não exigiu desligar as redes do aparelho, criar progresso ou repetir a bateria do gate. A instalação do piloto e o cache foram preservados. O encaminhamento de diagnóstico, daemon ADB dedicado e pasta temporária no PC foram removidos. O leitor foi orientado a desligar a depuração USB e desconectar o cabo.
+
+O uso diário dispensa o PC enquanto o cache estiver disponível. Em caso de perda do cache, usar a mesma origem e o build acima. O backup é manual e local. Nenhum histórico anterior foi importado. A v0.19.1 permanece separada. Esta entrega não habilita sincronização, migração, integração Spotify ou publicação.
