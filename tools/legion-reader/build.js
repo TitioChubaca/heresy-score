@@ -96,7 +96,7 @@ function build(out){
   const ui=read(lab+"arq01b2-ux-contract.js")+"\n"+read(lab+"arq01b2-theme-policy.js")+"\n"+view();
   const a={"index.html":html,"theme.css":css,"reader.js":'(()=>{"use strict";const window=Object.create(null);\n'+code+'\nconst {HSLegionLocal}=window;try{\n'+ui+'\n}catch{document.getElementById("main").textContent="Perfil local indisponível ou incompatível. Dados preservados; não foi criada outra instalação."}})();',
     "pwa.js":read(local+"pwa.js").replace("__VERSION__",version),
-    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Legion (local)",short_name:"Heresy Score",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
+    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Legion Lab (local)",short_name:"Legion Lab",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
   for(const [n,p] of Object.entries(assets))a[n]=png(p);
   shell[version]=a;result.versions[version]=Object.fromEntries(Object.entries(a).map(([n,b])=>["/"+n,sha(b)]));
  }

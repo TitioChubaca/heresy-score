@@ -72,6 +72,6 @@ test("two deterministic allowlisted PWA generations; original symbolic pixels on
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-legion-contracts-"));
  try{const a=builder.build(path.join(tmp,"a")),b=builder.build(path.join(tmp,"b"));assert.deepEqual(clone(a),clone(b));
   assert.equal(Object.keys(a.versions["1"]).length,14);assert.equal(Object.keys(a.versions["2"]).length,14);
-  for(const v of ["1","2"]){const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
+  for(const v of ["1","2"]){const manifest=JSON.parse(fs.readFileSync(path.join(tmp,"a","shell-"+v,"app.webmanifest"),"utf8"));assert.equal(manifest.short_name,"Legion Lab");assert.equal(manifest.name,"Heresy Score · Legion Lab (local)");const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
