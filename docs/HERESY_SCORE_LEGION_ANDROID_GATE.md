@@ -1,5 +1,15 @@
 # Heresy Score — Legion | Gate Android físico
 
+## Atualização — primeiro ensaio físico (20/12/2026)
+
+O leitor conectou o aparelho, ativou depuração USB e autorizou os termos e o download gratuito dos Platform-Tools oficiais. ADB 37.0.3 em pasta temporária; após ativar de fato a depuração, exatamente um dispositivo autorizado: **Samsung SM-A546E, Android 16**. Build do código `95752bd1` novamente conferido pelo SHA-256 de auditoria. Origem experimental exclusiva via reverse USB `http://127.0.0.1:61585`, servidor PC restrito a loopback. Não abriu nenhuma página da produção. A primeira tentativa de confirmação HTTP do manifesto falhou por interpretar resposta binária como texto no PowerShell; servidor foi encerrado e nova tentativa, com decodificação UTF-8, confirmou o nome Legion Lab. Isso não exigiu mudança no aplicativo.
+
+**Resultado realmente observado na aba Chrome do Android físico** (controle CDP limitado à URL experimental, viewport CSS 384 × 694): contexto seguro, Web Locks, origem inicialmente vazia e worker gen 1; Biblioteca com 4 livros e sem overflow horizontal; 26 opções Legion; seleção Parte I/03; dois cliques seguidos de início produziram exatamente uma revisão; pausa persistida na revisão 2, sessão sintética 1911 ms. Capturas da página, sem notificações ou dados pessoais: [Biblioteca](legion-android-captures/android-chrome-library.png) e [sessão pausada](legion-android-captures/android-chrome-paused.png). O modo observado foi **navegador normal**, não standalone. Nenhuma conclusão pessoal nem dado antigo foi criado/importado.
+
+O ensaio permanece em andamento, aguardando o leitor instalar Legion Lab pelo menu do Chrome e abrir o ícone independente. Reverse e servidor exclusivos mantidos temporariamente para esse passo; recursos serão encerrados no fechamento do ensaio. Instalação standalone, continuidade após bloqueio/fechamento, restauração, confronto de abas, atualização/rollback e offline físico ainda não demonstrados neste checkpoint. **NO-GO para registro pessoal até completar esses pontos.** A descrição abaixo documenta a preparação anterior (antes da autorização USB) e não deve ser interpretada como o estado atual do teste.
+
+---
+
 **Checkpoint de 20/12/2026 (America/Sao_Paulo): preparação de bancada concluída; ensaio físico PENDENTE. Não é uma aprovação operacional.**
 
 - Base autorizada: `legion/reader-local-candidate` @ `e2cd4c1a9fe73b928696a63896c26b05b6c6f79c`.
