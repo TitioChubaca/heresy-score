@@ -9,7 +9,7 @@ Produzir uma trilha de leitura cinematográfica do livro inteiro, com qualidade 
 - Preservar `main` v0.19.1, seus 67 registros estruturais, dados reais, playlists existentes, Spotify e Supabase de produção. Nenhum merge, deploy, migração, manipulação de conta ou custo sem autorização explícita.
 - O Legion Lab pessoal está separado, offline e sem integração Spotify; música jamais bloqueia leitura.
 - O texto MOBI, mapas narrativos de capítulos futuros, nomes reveladores e âncoras privadas NUNCA entram no Git, PWA, service worker, log, issue, PR ou resposta ao leitor. Só metadados estruturais neutros e agregados.
-- Teto de spoilers público de Legion: **Parte I, capítulo 2 concluído** até confirmação posterior explícita. Não deduzir avanço pelo fato de playlist ou capítulo estar preparado. Consultar a conversa de leitura antes de apresentar material novo.
+- Teto de spoilers público de Legion: **Parte I, capítulo 4 concluído em 2026-12-22**; não expor conteúdo posterior sem confirmação explícita. Não deduzir avanço pelo fato de playlist ou capítulo estar preparado. Consultar a conversa de leitura antes de apresentar material novo.
 - Registrar os resultados e as falhas; nunca afirmar "escutado", "curado com precisão", "aprovado" ou "pronto" sem evidência correspondente.
 - Não inventar APIs, URI Spotify, áudio analisado, ritmo individual ou cenas extraídas. Identificar toda hipótese e dado faltante.
 
