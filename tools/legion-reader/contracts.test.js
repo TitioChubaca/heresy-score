@@ -72,6 +72,27 @@ test("two deterministic allowlisted PWA generations; original symbolic pixels on
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-legion-contracts-"));
  try{const a=builder.build(path.join(tmp,"a")),b=builder.build(path.join(tmp,"b"));assert.deepEqual(clone(a),clone(b));
   assert.equal(Object.keys(a.versions["1"]).length,14);assert.equal(Object.keys(a.versions["2"]).length,14);
-  for(const v of ["1","2"]){const manifest=JSON.parse(fs.readFileSync(path.join(tmp,"a","shell-"+v,"app.webmanifest"),"utf8"));assert.equal(manifest.short_name,"Legion Lab");assert.equal(manifest.name,"Heresy Score · Legion Lab (local)");const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
+  for(const v of ["1","2"]){const manifest=JSON.parse(fs.readFileSync(path.join(tmp,"a","shell-"+v,"app.webmanifest"),"utf8"));assert.equal(manifest.short_name,"Archivum 0.20");assert.equal(manifest.name,"Heresy Score · Archivum 0.20 (local)");const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+test("wrong start, reopen, recovery and second finish retain prior evidence",async()=>{
+ const h=harness(),r=h.create();
+ for(const name of ["start","pause","cancel"])assert.equal(await action(r,name),true,name);
+ assert.equal(r.history().length,0);
+ assert.equal(JSON.parse(h.raw()).reading.books.legion.cancelled.length,1);
+ await action(r,"start");h.tick(3200);await action(r,"finish");await action(r,"note","original");
+ assert.equal(await action(r,"reopen"),true);
+ const restored=h.create();
+ assert.equal(flow(restored).session.elapsedMs,3200);
+ assert.equal(restored.history().length,0);
+ assert.equal(await action(restored,"resume"),true);h.tick(800);
+ assert.equal(await action(restored,"finish"),true);
+ const book=JSON.parse(h.raw()).reading.books.legion;
+ assert.equal(book.superseded[0].record.musicTelemetry.readDurationMs,3200);
+ assert.equal(book.done[1].musicTelemetry.readDurationMs,4000);
+ assert.equal(book.done[1].notes,"original");
+ h.tick(48*3600000+1);
+ assert.equal(await action(restored,"reopen"),false);
+ const other=harness();
+ await assert.rejects(other.create().restoreBackup(h.raw().replace("hs-archivum-backup-020","heresy-score-legion-local-1")));
 });

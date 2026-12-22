@@ -18,18 +18,21 @@ function domain(){
  let w=read(lab+"arq01b3-policy.js");
  w=between(w,"function migrateV1(","root.HSArqLabPolicy=");
  w=replace(w,"{createWriter,migrateV1}","{createWriter}");
- w=replace(w,'["start","pause","resume","finish","reopen","cancel","switchBook","log"]','["start","pause","resume","finish","switchBook","note"]');
+ w=replace(w,'["start","pause","resume","finish","reopen","cancel","switchBook","log"]','["start","pause","resume","finish","switchBook","note","reopen","cancel"]');
  w=replace(w,"const now=scope?Date.now():null;","const now=Date.now();");
  w=between(w,'    else if(command==="log")','    else if(command==="start")');
+ // No remote receipts exist in the strictly local profile.
+ w=between(w,'   if(["finish","cancel"].includes(command)',"   const E=");
  w=between(w,'    else if(command==="reopen")','    else if(command==="pause")');
- w=between(w,'    else if(command==="cancel")','   });','    else if(command==="note"){if(d.active||!d.done[args[0]]||typeof args[1]!=="string"||args[1].length>4000)throw Error("note scope");d.done[args[0]].notes=args[1]}\n');
- for(const n of [1000000,1060000,1120000,1300000])w=replace(w,"now??"+n,"now");
+ w=between(w,'    else if(command==="finish")','   });','    else localAction(d,command,args,now,E);\n');
+ w=read(local+"local-actions.js")+"\n"+w;
+ for(const n of [1000000,1060000,1120000])w=replace(w,"now??"+n,"now");
  w=replace(w,"run:(command,...args)=>run(null,command,...args),","");
- w=replace(w,'["switchBook","start","pause","resume","finish"]','["switchBook","start","pause","resume","finish","note"]');
+ w=replace(w,'["switchBook","start","pause","resume","finish"]','["switchBook","start","pause","resume","finish","note","reopen","cancel"]');
  w=w.replace("ARQ01B3: laboratory policy.","Scoped reading policy.").replaceAll("HSArqLabPolicy","HSReadingPolicy");
  let g=read(lab+"arq01c2-cutover.js");
  g=between(g,"const stable=","function gate(");
- g=replace(g,'["start","pause","resume","finish","cancel","reopen","switchBook","log"]','["start","pause","resume","finish","switchBook","note"]');
+ g=replace(g,'["start","pause","resume","finish","cancel","reopen","switchBook","log"]','["start","pause","resume","finish","switchBook","note","reopen","cancel"]');
  g=replace(g,'!reads.has(command)&&!["push","verify","pull"].includes(command)','!reads.has(command)');
  g=replace(g,"{preview,stageRecovery,gate}","{gate}");
  return mods.join("\n")+"\n"+w+"\n"+g+"\n"+read(local+"local-profile.js");
@@ -37,12 +40,14 @@ function domain(){
 function view(){
  let v=read(lab+"arq01b2-view.js");
  v=replace(v,'const $=id=>document.getElementById(id),nonce=document.querySelector(\'meta[name="arq-nonce"]\')?.content||location.hash.slice(1),origin=document.querySelector(\'meta[name="arq-parent"]\')?.content||new URL(document.referrer).origin;', 'const $=id=>document.getElementById(id); const reader=HSLegionLocal.create({storage:localStorage,locks:navigator.locks,uuid:()=>crypto.randomUUID()});');
- v=replace(v,'"sync","verify"]);','"note"]);');
+ v=replace(v,'"sync","verify"]);','"note","cancel","reopen"]);');
  v=replace(v,'mode="covers",query=""','mode=matchMedia("(max-width: 560px)").matches?"list":"covers",query=""');
- v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note){
+ v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note,intensity){
  if(!flow||flow.busy||!flow.commands.includes(command))return;
+ if(command==="finish"&&!confirm("Concluir esta unidade e registrar o tempo?"))return;
+ if(command==="cancel"&&!confirm("Cancelar a sessão? O tempo ficará no backup. Uma conclusão reaberta será restaurada."))return;
  const t=reader.token();flow={...flow,busy:true,commands:[],status:"working"};render();
- await reader.command(command,book,unit,t,note);refresh();
+ await reader.command(command,book,unit,t,note,intensity);refresh();
 }
 `);
  v=replace(v,'el("span","volume",HSInterface.ordinal(b.order))','numeral(b.order)');
@@ -52,11 +57,11 @@ function view(){
  v=replace(v,'"Exercício de leitura fictício. Nenhum texto do livro ou curadoria é apresentado."','"Leia no seu livro ou Kindle. O cronômetro continua ao fechar o aplicativo; pause ao interromper a leitura."');
  v=replace(v,'flow.connection==="offline"?"Offline — leitura local":flow.connection==="online"?"Conexão verificada na última consulta":"Sessão sem credencial de sincronização"','"Perfil local isolado · sem sincronização remota"');
  v=replace(v,'panel.append(el("p","muted","Local: "+b.completedUnits+" / "+b.totalUnits+" · Confirmados pelo servidor: "+(b.confirmed===null?"não verificados":b.confirmed)));', 'panel.append(el("p","muted","Local: "+b.completedUnits+" / "+b.totalUnits));');
- v=replace(v,'panel.append(el("p","muted","Narrativa: "+(u.narrative?"autorizada":"bloqueada")+" · Música: "+(u.music?"preparação autorizada":"bloqueada")));','panel.append(el("p","muted",b.id==="legion"&&u.id==="p1-ch03"?"Música: proposta de catálogo, sem aprovação de áudio ou do leitor.":"Música: opcional, fora do aplicativo. Nenhum comando Spotify."));');
+ v=replace(v,'panel.append(el("p","muted","Narrativa: "+(u.narrative?"autorizada":"bloqueada")+" · Música: "+(u.music?"preparação autorizada":"bloqueada")));','soundtrack(panel,b.id,u.id);');
  v=between(v," if(flow.session){const secs="," const row=", ' if(flow.session){panel.append(el("p","session-status",(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(flow.session.elapsedMs)));panel.append(el("p","muted","Conclua a sessão antes de trocar de livro."))}\n');
  v=replace(v,',["sync","Sincronizar registro"],["verify","Verificar recibo"]','');
  v=replace(v,'flow.commands.includes(name)||flow.busy&&["start","pause","resume","finish"].includes(name)','flow.commands.includes(name)');
- v=replace(v,'panel.append(feedback);m.append(panel);','panel.append(feedback);m.append(panel);localHistory(m);');
+ v=replace(v,'panel.append(feedback);m.append(panel);','if(flow.commands.includes("cancel"))panel.append(button("Cancelar sessão","cancel"));panel.append(feedback);m.append(panel);localHistory(m);');
  v=replace(v,'const m=$("main");m.replaceChildren();','const m=$("main");m.replaceChildren();if(snapshot)statusBanner(m);');
  v=replace(v,'if(page==="reading"&&flow){reading(m);return}', 'if(page==="reading"&&flow){reading(m);return}if(page==="backup"){backupPage(m);return}');
  v=replace(v,'flow?"ARQ01C3 — LABORATÓRIO FUNCIONAL":"ARQ01B2 · SOMENTE LEITURA"','"ARCHIVUM"');
@@ -86,9 +91,9 @@ function build(out){
  const result={format:"legion-reader-local-audit-1",units,versions:{}},shell={};
  for(const version of ["1","2"]){
   let html=read(lab+"arq01b2-view.html");
-  html=replace(html,"<title>Heresy Score · Home</title>",'<title>Heresy Score · Legion</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0d1510"><link rel="icon" href="/icon-192.png">');
+  html=replace(html,"<title>Heresy Score · Home</title>",'<title>Heresy Score · Archivum 0.20</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0d1510"><link rel="icon" href="/icon-192.png">');
   html=replace(html,'<span class="sigil" aria-hidden="true">✦</span>','<img class="sigil" src="/aquila.png" alt="">');
-  html=replace(html,"Horus Heresy · Biblioteca","Archivum · Leitura local · v"+version);
+  html=replace(html,"Horus Heresy · Biblioteca","Archivum 0.20 · Local · "+version);
   html=replace(html,'<button id="library">Biblioteca</button>','<button id="library">Biblioteca</button><button id="backup">Backup</button>');
   html=replace(html,'<p>Sem projeção autorizada.</p>','<p>Carregando perfil local…</p>');
   html=replace(html,'<script src="/view.js" defer></script>','<script src="/reader.js" defer></script><script src="/pwa.js" defer></script>');
@@ -96,14 +101,14 @@ function build(out){
   const ui=read(lab+"arq01b2-ux-contract.js")+"\n"+read(lab+"arq01b2-theme-policy.js")+"\n"+view();
   const a={"index.html":html,"theme.css":css,"reader.js":'(()=>{"use strict";const window=Object.create(null);\n'+code+'\nconst {HSLegionLocal}=window;try{\n'+ui+'\n}catch{document.getElementById("main").textContent="Perfil local indisponível ou incompatível. Dados preservados; não foi criada outra instalação."}})();',
     "pwa.js":read(local+"pwa.js").replace("__VERSION__",version),
-    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Legion Lab (local)",short_name:"Legion Lab",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
+    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Archivum 0.20 (local)",short_name:"Archivum 0.20",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
   for(const [n,p] of Object.entries(assets))a[n]=png(p);
   shell[version]=a;result.versions[version]=Object.fromEntries(Object.entries(a).map(([n,b])=>["/"+n,sha(b)]));
  }
  const hashes=JSON.stringify(result.versions);
  for(const version of ["1","2"]){
   const dir=path.join(out,"shell-"+version);fs.mkdirSync(dir,{recursive:true});
-  const a=shell[version];a["sw.js"]=read(lab+"arq01b2-sw.js").replaceAll("arq-b2-shell-","hs-legion-local-shell-").replace("/demo","/index.html").replace("__SHELL_VERSION__",version).replace("__SHELL_HASHES__",hashes);
+  const a=shell[version];a["sw.js"]=read(lab+"arq01b2-sw.js").replaceAll("arq-b2-shell-","hs-archivum-020-shell-").replace("/demo","/index.html").replace("__SHELL_VERSION__",version).replace("__SHELL_HASHES__",hashes);
   for(const [n,b] of Object.entries(a)){fs.writeFileSync(path.join(dir,n),b);if(n.endsWith(".js"))new vm.Script(b.toString())}
   result.versions[version]["/sw.js"]=sha(a["sw.js"]);
  }
@@ -115,7 +120,7 @@ function audit(out){
  assert.deepEqual(fs.readdirSync(out).sort(),["audit-manifest.json","shell-1","shell-2"]);
  for(const version of ["1","2"]){
   const dir=path.join(out,"shell-"+version);assert.deepEqual(fs.readdirSync(dir).sort(),allow);
-  for(const n of allow){const b=fs.readFileSync(path.join(dir,n));assert.equal(sha(b),m.versions[version]["/"+n]);if(n.endsWith(".png")){for(let i=8;i<b.length;){const len=b.readUInt32BE(i),t=b.toString("ascii",i+4,i+8);assert(["IHDR","IDAT","IEND"].includes(t));i+=len+12}}else assert(!/https?:\/\/|reading_logs|heresy-score-v01|service_role|x-sync-token|accessToken|refreshToken|private-maps|\.mobi|SYNTH_|\/grant|\/sync|MockPlaylist|reader-confirmed|test-control|window\.arq/.test(b.toString()),"forbidden distribution marker "+n)}
+  for(const n of allow){const b=fs.readFileSync(path.join(dir,n));assert.equal(sha(b),m.versions[version]["/"+n]);if(n.endsWith(".png")){for(let i=8;i<b.length;){const len=b.readUInt32BE(i),t=b.toString("ascii",i+4,i+8);assert(["IHDR","IDAT","IEND"].includes(t));i+=len+12}}else assert(!/https?:\/\/|reading_logs|heresy-score-v01|service_role|x-sync-token|accessToken|refreshToken|private-maps|\.mobi|SYNTH_|\/grant|\/sync|MockPlaylist|reader-confirmed|test-control|window\.arq/.test(n==="reader.js"?b.toString().replace('link.href="https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0";',""):b.toString()),"forbidden distribution marker "+n)}
  }
  console.log("Legion audit PASS: 93 units, exact historical 67, allowlist + hashes, no narrative, transport or metadata chunks.");
  return m;

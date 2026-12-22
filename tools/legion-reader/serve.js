@@ -2,7 +2,7 @@
 // Explicit loopback-only artifact server. No repository files, state, auth, or control HTTP routes.
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{audit}=require("./build");
 const [dirArg,portArg="8765",versionArg="1"]=process.argv.slice(2);
-if(!dirArg||!/^\d+$/.test(portArg)||+portArg<1024||+portArg>65535)throw Error("usage: node serve.js BUILD_DIRECTORY PORT 1|2|@VERSION_FILE");
+if(!dirArg||!/^\d+$/.test(portArg)||+portArg===43871||+portArg<1024||+portArg>65535)throw Error("usage: node serve.js BUILD_DIRECTORY PORT 1|2|@VERSION_FILE");
 const dir=path.resolve(dirArg),manifest=audit(dir),port=+portArg;
 const kind=n=>n.endsWith(".png")?"image/png":n.endsWith(".js")?"text/javascript; charset=utf-8":n.endsWith(".css")?"text/css; charset=utf-8":n.endsWith(".webmanifest")?"application/manifest+json":"text/html; charset=utf-8";
 const server=http.createServer((req,res)=>{

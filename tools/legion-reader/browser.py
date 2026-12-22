@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-KEY = "hs-legion-reader-local-v1"
+KEY = "hs-archivum-020"
 def check(label, predicate):
     assert predicate, label
     print("PASS", label, flush=True)
@@ -77,6 +77,13 @@ def main():
             page.locator('[data-command="start"]').evaluate("(b)=>{b.click();b.click()}")
             expect(page.get_by_role("button",name="Pausar",exact=True)).to_be_enabled()
             check("one command persisted",state(page)["revision"]==1)
+            link=page.get_by_role("link",name="Abrir no Spotify ↗")
+            expect(link).to_have_attribute("href","https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0")
+            expect(link).to_have_attribute("rel","noopener noreferrer")
+            # Capture navigation inside a disposable page without contacting Spotify.
+            page.evaluate("""document.querySelector(".spotify-link").addEventListener("click",e=>{e.preventDefault();document.body.dataset.target=e.currentTarget.href})""")
+            link.click()
+            check("correct external destination",page.locator("body").get_attribute("data-target")==link.get_attribute("href"))
             expect(two.get_by_text("Escrita bloqueada",exact=True)).to_be_visible()
             check("stale tab cannot start",two.get_by_role("button",name="Iniciar",exact=True).count()==0)
             page.wait_for_timeout(1200);click(page,"Pausar")
@@ -93,13 +100,20 @@ def main():
             page=ctx.pages[0];page.on("pageerror",lambda exc:errors.append(str(exc)));page.goto(url);reading(page)
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline browser restart preserved state",state(page)==paused)
+            page.on("dialog",lambda d:d.accept())
             click(page,"Retomar");page.wait_for_timeout(1100);click(page,"Concluir")
             expect(page.get_by_label("Notas da unidade")).to_be_visible()
+            page.get_by_label("Intensidade da trilha").select_option("Adequada")
             page.get_by_label("Notas da unidade").fill("Nota sintética <b>não HTML</b>");click(page,"Salvar notas")
             expect(page.get_by_text("Nota sintética <b>não HTML</b>",exact=True)).to_be_visible()
             page.wait_for_function("(key)=>JSON.parse(localStorage.getItem(key)).revision===5",arg=KEY)
             complete=state(page);check("offline finish and note",complete["revision"]==5 and complete["reading"]["done"]["4"]["cloudSynced"] is False)
+            check("feedback saved",complete["reading"]["done"]["4"]["intensity"]=="Adequada")
+            click(page,"Reabrir leitura");click(page,"Cancelar sessão")
+            expect(page.get_by_label("Notas da unidade")).to_be_visible()
+            check("cancel restores evidence",state(page)["reading"]["done"]==complete["reading"]["done"])
             page.get_by_label("Unidade de leitura").select_option("p2-ch03");click(page,"Iniciar");click(page,"Concluir");expect(page.get_by_label("Notas da unidade")).to_be_visible()
+            expect(page.locator(".spotify-link")).to_have_count(0)
             check("same chapter number in different parts distinct",set(state(page)["reading"]["done"])=={"4","16"})
             click(page,"Biblioteca");page.locator('[data-book="fulgrim"]').click()
             expect(page.get_by_label("Unidade de leitura")).to_be_visible()
@@ -116,13 +130,13 @@ def main():
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             before=state(page);ctx.set_offline(False);version.write_text("2")
             page.evaluate("async()=>{await (await navigator.serviceWorker.getRegistration()).update()}")
-            page.wait_for_function("""async()=> (await caches.keys()).includes("hs-legion-local-shell-2")""")
+            page.wait_for_function("""async()=> (await caches.keys()).includes("hs-archivum-020-shell-2")""")
             page.wait_for_function("""async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&r.active?.state==='activated'}""",timeout=15000)
-            worker(page,2);page.reload();expect(page.get_by_text("Archivum · Leitura local · v2",exact=True)).to_be_visible()
+            worker(page,2);page.reload();expect(page.get_by_text("Archivum 0.20 · Local · 2",exact=True)).to_be_visible()
             check("v1 -> v2 preserved paused session + history",state(page)==before)
-            ctx.set_offline(True);page.on("dialog",lambda d:d.accept());page.locator(".pwa-status summary").click();click(page,"Retornar à geração 1")
-            page.wait_for_function("""async()=>{const c=await caches.open("hs-legion-local-shell-control"),r=await c.match("/selected");return r&&await r.text()==="1"}""")
-            page.reload();expect(page.get_by_text("Archivum · Leitura local · v1",exact=True)).to_be_visible()
+            ctx.set_offline(True);page.locator(".pwa-status summary").click();click(page,"Retornar à geração 1")
+            page.wait_for_function("""async()=>{const c=await caches.open("hs-archivum-020-shell-control"),r=await c.match("/selected");return r&&await r.text()==="1"}""")
+            page.reload();expect(page.get_by_text("Archivum 0.20 · Local · 1",exact=True)).to_be_visible()
             check("v2 -> v1 offline rollback preserved state",state(page)==before)
             check("legacy key untouched",page.evaluate("localStorage.getItem('heresy-score-v01')")=="synthetic-legacy-canary")
             print("Non-loopback network origins:",external,flush=True);print("Non-network request schemes:",sorted(set(nonnetwork)),flush=True);check("no outbound app requests",not external);check("only expected non-network schemes",all(s in ("about","data","blob","chrome-error") for s,_ in nonnetwork))

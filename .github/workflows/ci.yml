@@ -55,3 +55,13 @@ jobs:
             echo 'Private book source must never be committed.'
             exit 1
           fi
+      - name: Archivum 0.20 local regression suite
+        run: |
+          node --test tests/m01b-backup-protection.js tests/m02{a1,a2,a3,b1,b2,c,d1,d2a,d2b,d3b}-*.js tools/legion-reader/contracts.test.js
+      - name: Archivum mobile and offline E2E
+        run: |
+          python3 -m venv "$RUNNER_TEMP/archivum-env"
+          source "$RUNNER_TEMP/archivum-env/bin/activate"
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tools/legion-reader/browser.py

@@ -3,7 +3,7 @@
 (function(root){
 "use strict";
 const R=root.HSBookRegistry,B=root.HSBooks,E=root.HSReadingEngine,P=root.HSPersistence;
-const KEY="hs-legion-reader-local-v1",FORMAT="heresy-score-legion-local-1",MAX=2000000,MAX_NOTE=4000;
+const KEY="hs-archivum-020",FORMAT="hs-archivum-backup-020",MAX=2000000,MAX_NOTE=4000;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const same=(a,b)=>stable(a)===stable(b);
@@ -27,7 +27,8 @@ function session(a,slug){
 function record(r){
  // Strictly constrain to the local engine's natural output. No legacy or remote receipts.
  keys(r,["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers"],
- ["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers","notes"]);
+ ["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers","notes","intensity"]);
+ if(Object.hasOwn(r,"intensity")&&!["Sem avaliação","Não ouvi","Fraca","Adequada","Excessiva"].includes(r.intensity))fail();
  if(r.cloudSynced!==false||!same(r.trackFeedback,[])||!same(r.sceneMarkers,[])||
   !integer(r.minutes)||r.minutes<1||typeof r.startedAt!=="string"||typeof r.finishedAt!=="string"||
   !Number.isFinite(Date.parse(r.startedAt))||!Number.isFinite(Date.parse(r.finishedAt))||
@@ -48,12 +49,27 @@ function validate(p){
  if(Object.hasOwn(s,"spotify")&&!same(s.spotify,{...emptyMusic,playlistId:"",playlistUrl:""}))fail();
  for(const meta of R.list()){
   const b=s.books[meta.slug];
-  keys(b,["slug","title","chapterCount","status","done","active"],["slug","title","chapterCount","status","done","active","recentFinishSnapshot","spotifyAuditSnapshot"]);
+  keys(b,["slug","title","chapterCount","status","done","active"],["slug","title","chapterCount","status","done","active","recentFinishSnapshot","spotifyAuditSnapshot","pendingReopens","cancelled","superseded"]);
   if(b.slug!==meta.slug||b.title!==meta.title||b.chapterCount!==meta.unitCount||
    !["not-started","completed"].includes(b.status)||!plain(b.done))fail();
   if(b.status==="completed"&&Object.keys(b.done).length!==meta.unitCount)fail();
   for(const [n,r] of Object.entries(b.done)){if(!/^[1-9][0-9]*$/.test(n)||!R.unit(meta.slug,+n))fail();record(r)}
   session(b.active,meta.slug);
+  for(const field of ["cancelled","superseded"])if(Object.hasOwn(b,field)&&!Array.isArray(b[field]))fail();
+  for(const a of b.cancelled||[]){session(a,meta.slug);if(!a?.paused)fail()}
+  for(const old of b.superseded||[]){
+   keys(old,["chapter","record"]);if(!R.unit(meta.slug,old.chapter))fail();record(old.record);
+  }
+  if(Object.hasOwn(b,"pendingReopens")){
+   if(!b.active||b.recentFinishSnapshot)fail();
+   keys(b.pendingReopens,[String(b.active.chapter)]);
+   const old=b.pendingReopens[b.active.chapter];
+   keys(old,["record","reopenedAt"]);record(old.record);
+   if(typeof old.reopenedAt!=="string"||!Number.isFinite(Date.parse(old.reopenedAt))||
+      Date.parse(old.reopenedAt)<Date.parse(old.record.finishedAt)||
+      Date.parse(old.record.startedAt)!==b.active.startedAt||
+      b.active.elapsedMs<old.record.musicTelemetry.readDurationMs)fail();
+  }
   if(b.active&&(meta.slug!==s.activeBookSlug||b.done[b.active.chapter]))fail();
   if(Object.hasOwn(b,"spotifyAuditSnapshot")&&!same(b.spotifyAuditSnapshot,emptyMusic))fail();
   if(Object.hasOwn(b,"recentFinishSnapshot")){
@@ -99,11 +115,13 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
  function tokenCurrent(t){return t.raw===raw&&t.book===state.activeBookSlug&&t.unit===unit&&t.session===(state.active?JSON.stringify(state.active):null)&&check()}
  function commands(){
   if(busy||!check()||!locks)return [];
-  if(state.active)return state.active.paused?["resume","finish"]:["pause","finish"];
+  if(state.active)return state.active.paused?["resume","finish","cancel"]:["pause","finish"];
   const u=R.unitById(state.activeBookSlug,unit);
-  return ["selectBook","selectUnit",...(state.done[u.index]?["note"]:["start"])]
+  const reopen=state.books[state.activeBookSlug].recentFinishSnapshot?.chapter===u.index&&
+   E.latestDone(state.done)===u.index&&E.recentlyFinished(state.done,u.index,now());
+  return ["selectBook","selectUnit",...(state.done[u.index]?reopen?["note","reopen"]:["note"]:["start"])]
  }
- async function command(name,book,id,t,note){
+ async function command(name,book,id,t,note,intensity){
   if(!t||!tokenCurrent(t)||!commands().includes(name)||busy){status="blocked";return false}
   const u=R.unitById(book,id);
   if(!u||(name!=="selectBook"&&book!==state.activeBookSlug)||
@@ -114,7 +132,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   busy=true;
   try{
    const scope={current:()=>tokenCurrent(t)};
-   const result=await gate(name==="selectBook"?"switchBook":name,scope,...(name==="selectBook"?[book]:name==="note"?[u.index,note]:[u.index]));
+   const result=await gate(name==="selectBook"?"switchBook":name,scope,...(name==="selectBook"?[book]:name==="note"?[u.index,note,intensity]:[u.index]));
    if(!result.ok||!check()){status="blocked";return false}
    if(name==="selectBook")unit=next(book);
    status="ok";return true;
