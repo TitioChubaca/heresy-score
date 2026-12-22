@@ -1,6 +1,6 @@
 # AGENTS.md — Heresy Score | Instruções operacionais de agentes
 
-Estas instruções se aplicam ao trabalho nesta branch e suas descendentes. Fonte de verdade: `docs/editorial/OPERATING_SYSTEM.md` e `docs/editorial/LEGION_STATUS.json`. Leia os dois antes de propor playlists, alterações no app, avaliações ou handoffs.
+Estas instruções se aplicam ao trabalho nesta branch e suas descendentes. Fonte de verdade: `docs/HERESY_SCORE_ROADMAP_INTEGRADO_2026-12-22.md` (visão de produto), `docs/editorial/OPERATING_SYSTEM.md` e `docs/editorial/LEGION_STATUS.json` (curadoria). Leia os três antes de propor playlists, alterações no app, avaliações ou handoffs. Evite microgates e microbranches sem ganho integrado; agrupe testes automatizados e deixe o ensaio físico para a candidata completa.
 
 ## Missão
 Produzir uma trilha de leitura cinematográfica do livro inteiro, com qualidade editorial por cena, leitmotifs justificáveis, adaptação ao leitor e continuidade. Não reduzir a tarefa a tempo de playlist, catálogo de gênero ou "X faixas por capítulo".
