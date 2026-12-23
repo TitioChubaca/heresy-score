@@ -180,7 +180,20 @@ def main():
             page.wait_for_function("""async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&r.active?.state==='activated'}""",timeout=15000)
             worker(page,2);page.reload();expect(page.get_by_text("Archivum 0.20 · Local · 2",exact=True)).to_be_visible()
             check("v1 -> v2 preserved paused session + history",state(page)==before)
-            ctx.set_offline(True);page.locator(".pwa-status summary").click();click(page,"Retornar à geração 1")
+            ctx.set_offline(True);page.locator(".pwa-status summary").click()
+            page.evaluate("""async()=>{
+                const cache=await caches.open('hs-archivum-020-shell-1');
+                window.originalCSS=await cache.match('/theme.css');
+                await cache.delete('/theme.css');
+            }""")
+            click(page,"Retornar à geração 1")
+            expect(page.locator(".pwa-status summary")).to_contain_text("não confirmado",timeout=20000)
+            expect(page.locator("body")).to_have_attribute("data-generation","2")
+            check("incomplete rollback rejected without data loss",state(page)==before)
+            page.evaluate("""async()=>{const cache=await caches.open('hs-archivum-020-shell-1');await cache.put('/theme.css',window.originalCSS)}""")
+            click(page,"Retornar à geração 1")
+            expect(page.get_by_text("Archivum 0.20 · Local · 1",exact=True)).to_be_visible(timeout=20000)
+            expect(page.locator(".pwa-status summary")).to_contain_text("geração 1")
             page.wait_for_function("""async()=>{const c=await caches.open("hs-archivum-020-shell-control"),r=await c.match("/selected");return r&&await r.text()==="1"}""")
             page.reload();expect(page.get_by_text("Archivum 0.20 · Local · 1",exact=True)).to_be_visible()
             check("v2 -> v1 offline rollback preserved state",state(page)==before)

@@ -1,52 +1,55 @@
-# Archivum 0.20 • candidata local da issue #12
+# Heresy Score v0.20 — paridade após R2
 
-Use Node 22 na raiz da branch candidata. O build exige um diretório novo.
-Sirva apenas os arquivos gerados. A raiz do repositório contém a aplicação legada.
+**Estado de decisão** — desenvolvimento isolado. A revisão atende à [direção pós-R2](https://github.com/TitioChubaca/heresy-score/issues/12#issuecomment-7994671978). Permanecem pendências de paridade e comprovação externa. Não há liberação para distribuição, migração ou ensaio físico.
+
+## Base e evidência
+
+A referência funcional é main em 39957fe. O ponto de partida do PR #14 foi 80652c7. O catálogo editorial de R2 foi preservado. A implementação combina os módulos de leitura e persistência M02A–C, o adaptador M02D2A, os contratos de transporte, o motor M02D3C, o laboratório PostgreSQL M02D4A e a composição de identidade ARQ01B1. Mantém a interface e o fluxo de R2. A evolução de curadoria da issue #11 é independente.
+
+**Paridade local** significa que a operação foi observada com entradas de teste. **Parcial** indica uma diferença concreta. **Sandbox** indica integração apenas com identidades sintéticas e destino descartável. **Não autorizado** refere-se ao escopo desta execução. Nenhuma contagem abaixo comprova funcionamento em um aparelho físico.
+
+| Capacidade e referência v0.19.1 | R2 | Revisão pós-R2 | Evidência ou limite |
+|---|---|---|---|
+| Biblioteca, leitor e cronômetro em index.html, book-state e reading-engine | 93 unidades, navegação por parte e capítulo | Paridade local, preservados IV–VII, seleção e pausa, recuperação após fechar, notas em andamento e total por livro | browser.py, contracts.test.js |
+| Seleção de trilha, spotifyEnsurePlaylist | Um vínculo de catálogo e estimativa offline | Parcial. Validação de ID por livro e unidade, URI ou URL longa, escolha paginada em Minhas playlists, confirmação pessoal, vínculo no backup. Um vínculo pessoal substitui o de catálogo somente naquela unidade | catalog.test.js e integrated.py separam I/3 de II/3. Sem lista cadastrada, continua disponível a leitura independente |
+| Início, spotifyStartPlaylist | Link e retorno sem controle | Parcial. Iniciar e abrir Spotify confirma antes a gravação da sessão e aciona um link HTTPS. Iniciar + tocar usa player autenticado e contexto da unidade. Iniciar simples preserva a escolha de ler sem música | Abertura e retorno testados em aba interceptada. A decisão de abrir aplicativo, navegador ou pedir interação é do ambiente Android |
+| Player, refreshPlayer e spotifyPlayback | Sem API | Parcial. PKCE S256, estado temporário, renovação em memória, seleção de aparelho, pausa e retomada, próxima e anterior, consulta, seek ±30 s, vínculo opcional ao relógio e pausa na conclusão | Leitura antes e depois dos comandos. Troca de playlist bloqueia comandos relativos. HTTP 204 sozinho não confirma áudio. Não há monitoramento contínuo em segundo plano |
+| Posição, spotify-chapter-resume.js | Referência pelo tempo e ajuste visual | Parcial. Guarda URI e posição observadas por ação ou pausa acoplada confirmada. Retoma ponto salvo depois de conferir lista e unicidade. Reutiliza locate para estimativa independente e ajuste pelo relógio | Ponto salvo persiste na reabertura e no backup. Duração desconhecida, item ausente ou ambíguo bloqueia a recuperação precisa |
+| Final protegido, spotifyFinalCue | Referência manual à faixa opcional | Parcial. Final opcional só para catálogo com cauda separada, contagem e durações conferidas na mesma ordem. Vínculo pessoal não herda esse índice | player.test.js. Duração coincidente não certifica versão da gravação |
+| Construção e edição automática de listas, spotifySyncChapter | Ausentes | Regressão conhecida e escrita real não autorizada. O leitor não cria listas, não substitui itens e não renomeia qualquer playlist | Diferença de implementação e de escopo. Nenhuma evidência de proibição geral da API |
+| Notas, feedback, histórico e scene-transition-markers | Avaliações detalhadas, histórico pesquisável | Paridade local nos fluxos testados. Sete critérios, avaliação de faixa observada, duas marcas temporais, busca por faixa e revisão da unidade. A anotação acompanha a transação de pausa ou marca | Arquivos contracts.test.js e integrated.py. As marcas temporais não contêm narrativa |
+| Cancelar, reabrir e preservar registros | Reabertura conservadora e arquivo de cancelamentos | Paridade local. Reabrir preserva avaliações, posição, notas e marcas. Cancelar reabertura restaura a conclusão. A última conclusão elegível precisa ser a de maior índice em até 48 horas | Não converte tempo de sessão cancelada em conclusão |
+| Dramatis Personae, visual-registry e arquivo | Sem painel operacional | Parcial. Fichas pesquisáveis, filtro de grupo, vínculos de Fulgrim, arte local de Caliban e fichas pessoais nas notas. 26 entradas em IV, 38 em V e 16 em VI | Sem acervo editorial liberado para VII, sem imagens externas ou inclusão de material futuro de Legion |
+| Proteção de spoilers | Apenas estrutura | Parcial. Prefixo contíguo por livro, fatos e relações filtrados, pranchas de VI somente a partir da quarta unidade. Reabertura reduz o nível visível | O servidor local verifica a origem. O nível pedido pelo perfil local não é prova de autorização remota |
+| Backup e recuperação, book-backup.js | JSON Archivum, restauração vazia | Parcial. Conferência de ausentes e ocupados para Archivum e legado v4. Restauração exata só de Archivum em destino vazio. Validação de vínculos, marcas e tamanho em bytes | Não executa importação do legado nem atualização de perfil ocupado. O JSON contém notas e vínculos em claro. Não inclui tokens da sessão |
+| Identidade e sincronização, cloudPushChapter e cloudPullLogs | Somente local | Sandbox. Perfil sintético real do motor local, cópia isolada, identidade, HTTP local, CAS, políticas por linha, recibos, conflito, recuperação após perda de resposta e encerramento após reabertura | sync-sandbox.js e contrato PostgreSQL. A PWA não sincroniza com Supabase. Autenticação real, migração e deploy não autorizados |
+| Auditoria de música, telemetria e curadoria | Uma lista conferida | Parcial. Preserva a distinção entre catálogo, vínculo pessoal e qualidade editorial | Não recupera todo o painel editorial legado. Não atribui validação musical a I/5 ou qualquer capítulo por inferência |
+
+## Contrato Spotify e limites de evidência
+
+A projeção editorial instalada contém apenas Legion I/3, 16 itens. O aplicativo não reconstrói vínculos a partir do nome de uma faixa. O destino de qualquer ação é a chave livro + unidade. O modo externo não exige credencial e não promete Play. A opção de controlar o player durante a leitura dura a sessão e não bloqueia o salvamento local se o Spotify recusar a operação.
+
+O fluxo autenticado utiliza um Client ID público, redirecionamento registrado no caminho /index.html da origem de teste e os escopos user-read-playback-state, user-modify-playback-state e playlist-read-private. Não há segredo embutido. Credenciais duram a página. Recarregar ou voltar em outro contexto de navegador pode exigir nova autorização. Esse é um limite da integração atual. A API de controle pressupõe conta elegível, Premium e player disponível. Dispositivo restrito, autorização, modo do aplicativo, acesso aos itens e limites de chamadas podem impedir operações. A posição estimada não considera mudanças externas, repetição ou reprodução aleatória.
+
+O ambiente devolveu HTTP 403 na consulta à documentação pública, inclusive na tentativa com permissão ampliada. Essa recusa não veio de uma reprodução real. Os testes demonstram como o código trata respostas simuladas e não permitem confirmar as regras vigentes de uma conta. A conferência independente pode usar as referências de [PKCE](https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow), [redirecionamento](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri), [reprodução](https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback), [posição](https://developer.spotify.com/documentation/web-api/reference/seek-to-position-in-currently-playing-track) e [itens](https://developer.spotify.com/documentation/web-api/reference/get-playlists-tracks).
+
+## Limites dos dados e da distribuição
+
+O acervo histórico fica fora do shell e de seu service worker. O primeiro carregamento de cada nível requer o servidor local. A última projeção pode ficar no armazenamento local, mas só é exibida no nível correspondente. Não há apagamento retroativo de conteúdo já visto. Quem controla o PC ou modifica chamadas locais pode ler o acervo histórico. A implementação não deve ser usada como servidor de material privado. Sessões do laboratório e do leitor usam origens distintas. As portas 43871, 43872 e 43873 estão reservadas. O fluxo antigo de empacotamento da R2 não é alvo desta revisão.
+
+O banco de teste nasce com credencial aleatória e aceita apenas loopback. A ponte usa papéis sintéticos. A confirmação de uma cópia de teste nunca transforma o perfil local em um registro sincronizado. O teste recupera o registro validado em outro perfil descartável, conserva o original e rejeita a restauração sobre perfil ocupado. A checagem v4 não constitui migração. O contrato SQL em tests/labs não é uma migração Supabase.
+
+## Evidência local e reprodução
+
+- Node 22. Os 19 scripts de regressão do CI de origem passaram. A bateria adicional de 122 testes Node passou sem pulos. Três testes de áudio sintético passaram. Os testes da interface legada são uma referência de regressão separada dos testes da candidata.
+- Chromium móvel em browser.py confirmou gravação antes de abrir a lista, duas abas, navegação, temporizador, modo offline, reinício, download, restauração em perfil vazio, atualização e retorno do cache. A reversão agora aguarda a confirmação do cache íntegro. Um ensaio adicional recusou o cache incompleto e confirmou a mesma geração no HTML e no código em três recargas offline após reversão válida. Em integrated.py, todas as chamadas externas foram interceptadas. O teste exercitou autorização simulada, aparelho, playlist, seek, retomada, nota em andamento, marca temporal, avaliação, outro contexto, dispositivo restrito, 403, 204 sem confirmação, histórico, backup, prévia v4, retorno ao leitor, fichas e reabertura.
+- PostgreSQL 17.12 descartável. As 12 verificações M02D4A passaram, além da integração do perfil Archivum com dois leitores, falha de comunicação após commit, verificação sem reenvio, restauração isolada, divergência e revisões 1, 2 e 3 de Legion II/3. O cluster foi removido pelo executor.
+
+A bateria está em .github/workflows/ci.yml. Para repetir o trecho de integração em um Linux com Node 22, Playwright Python, Chromium e binários do PostgreSQL disponíveis, use a raiz do checkout. Não forneça URL de banco, conta ou arquivo pessoal.
 
 ```bash
-out=$(mktemp -d)/archivum
-node tools/legion-reader/build.js "$out"
-node tools/legion-reader/serve.js "$out" 43873 1
+node --test tests/m01b-backup-protection.js tests/m02{a1,a2,a3,b1,b2,c,d1,d2a,d2b,d3a,d3b,d3c-consolidated}-*.js tools/legion-reader/*.test.js
+python3 tools/legion-reader/browser.py /usr/bin/chromium
+python3 tools/legion-reader/integrated.py /usr/bin/chromium
+HS_PG_BIN="$(pg_config --bindir)" HS_ARCHIVUM_SANDBOX=1 node tests/m02d4a-postgres-contract.js
 ```
-
-Abra `http://127.0.0.1:43873/index.html` em perfil de teste e mantenha a mesma origem para conservar seus registros. As portas 43871 e 43872 ficam reservadas ao piloto e à candidata anterior. Não instale sobre a PWA publicada. Os nomes de cache, a chave local e o formato de backup são exclusivos desta candidata.
-
-Para gerar o kit Windows, execute `python tools/legion-reader/package-a54.py Archivum-020-A54-R2.zip` com um destino novo. A geração não aciona ADB. Com autorização para o ensaio físico, o lançador exige um único A54 conectado, usa reverse sem substituir mapeamentos e remove o encaminhamento ao encerrar normalmente. Não usa a instalação publicada.
-
-## Recuperação de funções na R2
-
-| Referência | Reuso e limites |
-|---|---|
-| c7e52d1, leitor C4 | Mesma sessão e mesmos registros. Atalho Leitura, navegação anterior/próxima e primeiro pendente, seletor com indicação de Spotify, tema persistente. |
-| 39957fe, scripts/spotify-chapter-resume.js | Extrai locate para estimar faixa e posição com ajuste visual de 30 s. Não injeta OAuth, Spotify Connect nem comandos de gravação. |
-| da706c1, projeção de LEGION_STATUS e conferência Spotify de 16 itens | catalog.json registra apenas chave, URI e durações da lista verificada. catalog.js valida identidade no registro M02B, contagem e somas antes de projetar o catálogo. Novas playlists exigem nova verificação e build. |
-| 39957fe, debrief e histórico | Notas durante leitura, sete avaliações, busca por unidade, texto e avaliação, total e média. Sem acesso ao arquivo narrativo de produção. |
-| M01B, M02C, C4 e D1 | Backup local, cancelamento, reabertura e preservação de rascunhos em transições. O formato local aceita os campos anteriores. A candidata antiga pode rejeitar backups com os novos campos. |
-
-Fora do pacote ficam arquivo narrativo e retratos, autenticação, criação ou edição de playlists, reprodução automática, controle remoto, dados de usuários e migração. O catálogo é uma fotografia técnica, sem certificação artística ou atualização em tempo real.
-
-## Demonstração
-
-1. Em Biblioteca, selecione Legion e Parte I, capítulo 3. Use Iniciar e abrir Spotify. O estado é gravado antes de abrir o link. O relógio continua ao sair da página.
-2. Confira o destino de Abrir no Spotify. O link externo é opcional e requer rede. Para QA isolado, use o teste abaixo que intercepta o clique. O aplicativo não observa nem controla o player.
-3. Volte ao leitor, pause, retome e confirme a conclusão. Escolha a intensidade, abra Avaliação detalhada, escreva uma nota e toque em Salvar notas. Confira o histórico e o progresso.
-4. Em Backup exporte o JSON e guarde-o em local privado. As notas estão em claro. Restaure apenas em perfil vazio da mesma versão. Não há mesclagem, migração, conta ou sincronização.
-5. Compare com Parte II, capítulo 3. A leitura continua disponível sem herdar a playlist da Parte I.
-
-Para corrigir um início errado, pause e cancele. O backup preserva a sessão cancelada sem contabilizar conclusão. Para corrigir uma conclusão, selecione a unidade recém-concluída e use Reabrir leitura em até 48 horas. Por segurança, só a última conclusão do livro que também seja a unidade de maior índice concluída é elegível. A sessão volta pausada. Cancelar recupera o registro original. Concluir novamente mantém notas, avaliação e o registro anterior no backup. Exporte regularmente, pois o armazenamento do navegador tem limite e pode ser removido.
-
-## Origem dos componentes e limites
-
-| Referência | Decisão |
-|---|---|
-| 39957fe, index.html e sw.js | A aplicação publicada inclui dados e integrações legadas. Nenhum desses dois arquivos entra na distribuição. |
-| b227951, tools/legion-reader e scripts/legion-registry.js | Base do piloto local com quatro livros e 93 unidades. Mantém arte simbólica e biblioteca sem narrativas futuras. |
-| 3823564, scripts/reading-engine.js | Reutiliza o motor M02C. A política local preserva evidências sem fabricar recibos remotos. |
-| 3015965, tests/labs/m02d4a/arq01b2-sw.js | Cache com hashes e retorno à primeira geração dentro da candidata. |
-| 8bf929e UX3B3 e 5094776 SEC02B3 | A interface sintética e as concessões de narrativa não são dados reais. O build usa apenas a estrutura autorizada, sem mapas privados. |
-| d77a743 ARQ01D2 | Identidade e CAS/RLS permanecem fora da candidata. |
-| 65f1ddf9, docs/editorial/LEGION_STATUS.json, issue #11 | Somente legion/p1-ch03 possui URI e catálogo verificados nesse recorte. Sem aprovação de áudio ou alinhamento. Não há descoberta automática de links. |
-
-## Verificação
-
-Execute os passos de .github/workflows/ci.yml. Para o E2E local com Playwright Python instalado, use `python3 tools/legion-reader/browser.py /usr/bin/chromium`. O script cria perfis temporários, verifica o destino sem contato externo e testa reinício offline, feedback, cancelamento, backup, atualização e reversão. A validação física no Galaxy A54 e a abertura real do aplicativo Spotify dependem de autorização separada.

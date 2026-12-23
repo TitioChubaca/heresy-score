@@ -153,3 +153,59 @@ test("session annotation and timer commit together or both remain unchanged",asy
  assert.equal(h.raw(),before);
  await assert.rejects(harness().create().restoreBackup(before.replaceAll('"Conservar"','null')));
 });
+test("per-unit links survive restore, reject injected URLs and cannot switch during reading",async()=>{
+ const h=harness(),a=h.create(),id="a".repeat(22);
+ assert.equal(await a.setLink("https://invalid",a.token()),false);
+ const prior=a.token();
+ assert.equal(await a.setLink(id,prior),true);
+ assert.equal(await a.setLink(null,prior),false);
+ await action(a,"start");
+ assert.equal(await a.setLink(null,a.token()),false);
+ assert.equal(await action(a,"bookmark",{playlistId:id,uri:"invalid",positionMs:0}),false);
+ const b=harness();await b.create().restoreBackup(a.exportBackup());
+ const restored=b.create();
+ assert.equal(restored.linked(),id);
+ await action(restored,"pause");await action(restored,"cancel");
+ await call(restored,"selectUnit","legion","p2-ch03");
+ assert.equal(restored.linked(),null);
+ const forged=JSON.parse(a.exportBackup());
+ forged.links["legion:p1-ch90"]=id;
+ await assert.rejects(harness().create().restoreBackup(JSON.stringify(forged)));
+});
+test("historical projection gates facts, artwork and relationships; no Legion or raw data in shell",()=>{
+ const {project}=require("./archive-server"),tmp=fs.mkdtempSync(path.join(os.tmpdir(),"archivum-qa-"));
+ try{
+  const dir=path.join(tmp,"app");builder.build(dir);
+  const data=JSON.parse(fs.readFileSync(path.join(dir,"archive.json")));
+  for(const prefix of [0,-1,1.1,26,"1",null])assert.equal(project(data,"fulgrim",prefix),null);
+  assert.equal(project(data,"legion",1),null);
+  for(const book of Object.keys(data.books)){
+   for(const n of [1,2,3,4,6]){
+    const x=project(data,book,n);
+    assert(x.cards.length);
+    for(const c of x.cards){assert(c.unlock<=n);assert(c.facts.every(f=>f.ch<=n))}
+    if(n<4||book!=="descent-of-angels")assert(!x.places&&!x.portraits);
+   }
+  }
+  for(const gen of ["1","2"]){
+   for(const file of ["index.html","reader.js","sw.js","app.webmanifest"]){
+    const s=fs.readFileSync(path.join(dir,"shell-"+gen,file),"utf8");
+    assert(!s.includes("Aldurukh")&&!s.includes("Mortarion")&&!s.includes("caliban-characters")&&!s.includes("supabase.co"));
+   }
+  }
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+test("timed markers survive pause, reopen and backup without recording while paused",async()=>{
+ const h=harness(),r=h.create();
+ await action(r,"start");h.tick(11000);
+ assert.equal(await action(r,"scene","unexpected"),false);
+ assert.equal(await action(r,"scene","need-action"),true);
+ await action(r,"pause");
+ assert.equal(await action(r,"scene","need-calm"),false);
+ await action(r,"finish");
+ assert.equal(await action(r,"reopen"),true);
+ await action(r,"finish");
+ const loaded=harness(r.exportBackup()).create();
+ const marks=loaded.history()[0].record.sceneMarkers;
+ assert.equal(marks.length,1);assert.equal(marks[0].elapsedMs,11000);
+});

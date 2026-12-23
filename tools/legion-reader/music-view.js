@@ -15,20 +15,13 @@ function deck(panel,book,unit){
  }
  if(!flow.session)panel.append(nav);
 }
-function soundtrack(panel,book,unit){
- const score=scoreFor(book,unit);
- const box=el("section","soundtrack");
- panel.append(box);
- if(!score){
-  box.append(el("p","muted","Sem link verificado para esta unidade. Você pode ler sem música."));
-  return;
- }
+function externalList(box,book,unit,score){
  const link=el("a","spotify-link","Abrir no Spotify ↗");
  link.href="https://open.spotify.com/playlist/"+score.id;
  link.target="_blank";link.rel="noopener noreferrer";
- box.append(el("strong","","Spotify · "+score.durations.length+" faixas · "+formatTime(score.total)));
+ if(score.durations)box.append(el("strong","","Spotify · "+score.durations.length+" faixas · "+formatTime(score.total)));
  const action=flow.commands.find(c=>c==="start"||c==="resume");
- if(action){
+ if(action&&!player.connected()){
   const launch=el("button","listen",(action==="start"?"Iniciar":"Retomar")+" e abrir Spotify ↗");
   launch.onclick=async()=>{
    if(!reader.available()||flow.book!==book||flow.unit!==unit)return;
@@ -40,8 +33,8 @@ function soundtrack(panel,book,unit){
   };
   box.append(launch);
  }
- box.append(link,el("small","muted","Lista conferida. Toque em Play no Spotify e volte aqui. Pausar o relógio não pausa o áudio."));
- if(flow.session){
+ box.append(link);if(!player.connected())box.append(el("small","muted","Toque em Play no Spotify e volte aqui. Pausar o relógio não pausa o áudio."));
+ if(flow.session&&score.durations){
   const tracks=score.durations.map(durationMs=>({durationMs}));
   const marker=el("strong","music-position"),adjust=el("div","time-adjust");
   let delta=0;

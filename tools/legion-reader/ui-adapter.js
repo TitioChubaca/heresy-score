@@ -49,10 +49,33 @@ function notePanel(m,r){
   request("note",flow.book,flow.unit,note.value,ratings?.intensity==="Não ouvi"?{intensity:"Não ouvi"}:ratings);
  };
  panel.append(note,save);
+ if(!active){
+  const card=section("Criar ficha pessoal nas notas");
+  const fields=["Personagem ou lugar","Grupo","Descrição sem spoilers"].map(label=>{
+   const input=el("input","note-input");input.placeholder=label;input.setAttribute("aria-label",label);
+   card.append(input);return input;
+  });
+  const info=el("p","muted","A ficha aparece no acervo após salvar as notas e concluir as unidades anteriores.");
+  card.append(actionButton("Inserir nas notas",()=>{
+   const values=fields.map(f=>f.value.trim());
+   const text=(note.value?note.value+"\n":"")+"@"+values.join(" | ");
+   if(values.some(v=>!v||v.includes("|"))||text.length>note.maxLength){
+    info.textContent="Complete os campos sem barras verticais e respeite o limite de 4000 caracteres.";return;
+   }
+   note.value=noteDraft.notes=text;card.open=false;note.focus();
+  }),info);
+  panel.insertBefore(card,save);
+ }
  if(flow.commands.includes("reopen"))panel.append(button("Reabrir leitura","reopen"));
  m.append(panel);
 }
+const transitions={"need-action":"Começou ação / música calma","need-calm":"Terminou ação / música intensa"};
 function localHistory(m){
+ if(flow.commands.includes("scene")){
+  const drawer=section("Marcar transição musical");
+  for(const [type,label] of Object.entries(transitions))drawer.append(actionButton(label,()=>request("scene",flow.book,flow.unit,type)));
+  m.append(drawer);
+ }
  const r=reader.selectedRecord();
  if(flow.session||r)notePanel(m,r);
  else noteDraft=undefined;
@@ -68,15 +91,20 @@ function localHistory(m){
  const rows=el("div"),empty=el("p","muted","Nenhum resultado neste livro.");
  empty.hidden=true;
  const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
- const entries=history.map(({label,record})=>{
+ const entries=history.map(({label,record,id})=>{
   const item=el("div","history-row");
   item.append(el("strong","",label),el("span","muted",formatTime(record.musicTelemetry.readDurationMs)+" · "+new Date(record.finishedAt).toLocaleDateString("pt-BR")));
   const ratings=Object.entries(ratingFields).filter(([k])=>record[k]&&record[k]!==ungraded)
    .map(([k,[title]])=>title+" · "+record[k]);
   if(ratings.length)item.append(el("p","muted",ratings.join(" / ")));
+  for(const mark of record.sceneMarkers)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+transitions[mark.kind]));
+  for(const mark of record.trackFeedback)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+mark.title+" · "+mark.verdict));
+  if(flow.commands.includes("selectUnit")&&id!==flow.unit)item.append(actionButton("Revisar "+label,async()=>{
+   await request("selectUnit",flow.book,id);document.querySelector(".reading-panel")?.scrollIntoView();
+  }));
   if(record.notes)item.append(el("p","history-note",record.notes));
   rows.append(item);
-  return {item,text:normalize([label,...ratings,record.notes].join(" "))};
+  return {item,text:normalize([label,...ratings,record.notes,...record.trackFeedback.map(t=>t.title)].join(" "))};
  });
  search.oninput=()=>{
   const q=normalize(search.value.trim());
@@ -90,7 +118,7 @@ function formatTime(ms){
  return p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);
 }
 function backupPage(m){
- m.append(el("h1","","Backup local"),el("p","note","Notas e registros em texto aberto. Só aceita backups do Archivum 0.20. Não importa backups da versão publicada. Guarde o arquivo em local privado."));
+ m.append(el("h1","","Backup local"),el("p","note","Dados em texto aberto. Confira um backup v4 ou restaure o Archivum apenas em perfil vazio. Guarde o arquivo em local privado."));
  const panel=el("section","reading-panel"),msg=el("p","note");msg.setAttribute("role","status");
  const exp=el("button","","Exportar backup");exp.disabled=!reader.available()||!reader.hasStorage();
  exp.onclick=()=>{try{
@@ -104,6 +132,7 @@ function backupPage(m){
   restore.disabled=true;
   try{await reader.restoreBackup(await f.text());location.reload()}catch{msg.textContent="Restauração bloqueada. Nenhum dado existente foi sobrescrito.";restore.disabled=!reader.canRestore()}
  };
+ reviewBackup(input,msg,restore);
  panel.append(exp,input,restore,msg);m.append(panel);
 }
 function statusBanner(m){

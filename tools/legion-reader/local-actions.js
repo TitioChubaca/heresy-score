@@ -1,7 +1,16 @@
 // Inside the locked C4 transaction. Only local records can reach this writer.
 function localAction(d,command,args,now,E){
  const book=d.books[d.activeBookSlug],chapter=args[0],r=d.done[chapter];
- if(command==="note"){
+ if(command==="scene"){
+  if(!d.active||d.active.chapter!==chapter||d.active.paused)throw Error("inactive marker");
+  (d.active.sceneMarkers??=[]).push({kind:args[1],elapsedMs:E.elapsed(d,now),at:new Date(now).toISOString()});
+ }else if(command==="bookmark"){
+  if(!d.active||d.active.chapter!==chapter)throw Error("bookmark scope");
+  d.active.lastSpotifyProgress={...args[1],capturedAt:now};
+ }else if(command==="mark"){
+  if(!d.active||d.active.chapter!==chapter)throw Error("mark scope");
+  d.active.trackFeedback.push({...args[1],elapsedMs:E.elapsed(d,now),markedAt:new Date(now).toISOString()});
+ }else if(command==="note"){
   const [,notes,ratings]=args;
   if(d.active){
    if(d.active.chapter!==chapter||Object.keys(ratings).length)throw Error("note scope");
@@ -15,8 +24,8 @@ function localAction(d,command,args,now,E){
   if(!E.recentlyFinished(d.done,chapter,now)||book.recentFinishSnapshot?.chapter!==chapter)throw Error("expired");
   E.reopen(d,chapter,now);
   if(r.notes!==undefined)d.active.notes=r.notes;
-  // The isolated format never carries player state.
-  for(const k of ["sceneMarkers","musicOffsetMs","lastSpotifyProgress","resumeFromSavedPoint"])delete d.active[k];
+  // Retain only an explicitly validated bookmark.
+  for(const k of ["musicOffsetMs","resumeFromSavedPoint"])delete d.active[k];
   delete book.recentFinishSnapshot;
   book.status="not-started";
  }else if(command==="cancel"||command==="finish"){

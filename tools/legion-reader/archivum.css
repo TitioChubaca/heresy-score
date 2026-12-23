@@ -64,3 +64,23 @@ select.note-input{color:var(--ink);background:var(--raised)}
 .reading-panel .note:empty{display:none}
 .reading-panel h2{margin-bottom:.2rem}
 .reading-panel .unit-picker{font-size:.92rem}
+.drawer{border-top:1px solid var(--edge);margin-top:.65rem}
+.drawer summary{cursor:pointer;min-height:46px;display:list-item;padding:.85rem .2rem;color:var(--accent);font-weight:600}
+.drawer input.note-input{min-height:46px;margin-block:.4rem}
+.music-controls,.playlist-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.65rem}
+.music-controls button,.playlist-picker button,.drawer button{min-height:46px;overflow-wrap:anywhere;font-size:.94rem}
+.music-result:empty{display:none}
+.music-result{color:var(--accent);overflow-wrap:anywhere}
+.music-mode{display:flex;align-items:center;gap:.65rem;min-height:48px;line-height:1.4;margin:.5rem 0}
+.music-mode input{flex:none;width:22px;height:22px;accent-color:var(--accent)}
+.soundtrack .muted{overflow-wrap:anywhere}
+.soundtrack .note-input{font-size:1rem}
+.cards article{padding:1rem;background:var(--surface);border-radius:8px;margin:.75rem 0}
+.cards strong{font:1.4rem Georgia,serif;color:var(--accent)}
+.tile{width:min(100%,16rem);aspect-ratio:1;overflow:hidden;border-radius:6px;position:relative}
+.tile img{position:absolute;width:200%;height:200%;max-width:none;left:0;top:0}
+.tile[class*=" p"] img{width:400%}
+.ne img,.se img,.p1 img,.p5 img{left:-100%}
+.p2 img,.p6 img{left:-200%}
+.p3 img,.p7 img{left:-300%}
+.sw img,.se img,.p4 img,.p5 img,.p6 img{top:-100%}
