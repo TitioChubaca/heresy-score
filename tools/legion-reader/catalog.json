@@ -1,0 +1,30 @@
+[
+  {
+    "book": "legion",
+    "unitId": "p1-ch03",
+    "sequenceIndex": 4,
+    "catalog": "VERIFIED",
+    "spotifyPlaylistUri": "spotify:playlist:2RIbcZaWryxP2kKw4GhEi0",
+    "tracksVerified": 16,
+    "mainRuntimeMs": 3077770,
+    "withOptionalTailMs": 3173316,
+    "durations": [
+      180066,
+      114520,
+      236345,
+      160480,
+      160168,
+      197301,
+      168253,
+      214800,
+      222880,
+      211458,
+      141480,
+      161050,
+      286441,
+      306128,
+      316400,
+      95546
+    ]
+  }
+]

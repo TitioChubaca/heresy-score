@@ -2,38 +2,128 @@
 function refresh(){
  const data=reader.snapshot();snapshot=safe(data.snapshot);flow=safeFlow(data.flow,snapshot);render();
 }
+const ratingFields=HSLegionLocal.feedback;
+const ungraded="Sem avaliação";
+let noteDraft;
+function notePanel(m,r){
+ const active=!!flow.session;
+ // Retain text on transient storage failures without writing to a second store.
+ const scope=JSON.stringify([flow.book,flow.unit,active,reader.revision()]);
+ if(!noteDraft||noteDraft.scope!==scope)noteDraft={scope,notes:active?reader.activeNote():r.notes||"",ratings:{}};
+ const panel=el("section","reading-panel"),note=el("textarea","note-input");
+ note.maxLength=4000;note.rows=4;note.value=noteDraft.notes;
+ note.setAttribute("aria-label",active?"Notas em andamento":"Notas da unidade");
+ note.oninput=()=>{noteDraft.notes=note.value};
+ const save=el("button","flow-action",active?"Salvar anotação":"Salvar notas");
+ save.disabled=note.disabled=!flow.commands.includes("note");
+ panel.append(el("h2","",active?"Notas em andamento":"Notas e feedback"));
+ if(active){
+  panel.append(el("p","muted","Salve antes de sair. A anotação acompanha a sessão no backup local."));
+ }else{
+  panel.append(el("p","muted","Tempo medido · "+formatTime(r.musicTelemetry.readDurationMs)));
+  const more=el("details"),fields=el("div","feedback-fields"),inputs={};
+  more.append(el("summary","","Avaliação detalhada"),fields);
+  function toggle(){
+   const unheard=inputs.intensity.value==="Não ouvi";
+   for(const [key,select] of Object.entries(inputs)){
+    if(key==="intensity")continue;
+    select.disabled=unheard||save.disabled;
+   }
+   if(unheard)more.open=false;
+  }
+  for(const [key,[label,...options]] of Object.entries(ratingFields)){
+   const select=el("select","note-input");
+   select.setAttribute("aria-label",label);
+   for(const value of [ungraded,...options])select.append(el("option","",value));
+   select.value=noteDraft.ratings[key]??r[key]??ungraded;
+   select.disabled=save.disabled;
+   inputs[key]=select;
+   select.onchange=()=>{noteDraft.ratings[key]=select.value;toggle()};
+   const row=el("label","muted",label);row.append(select);
+   (key==="intensity"?panel:fields).append(row);
+  }
+  panel.append(more);toggle();
+ }
+ save.onclick=()=>{
+  const ratings=active?undefined:{...noteDraft.ratings};
+  request("note",flow.book,flow.unit,note.value,ratings?.intensity==="Não ouvi"?{intensity:"Não ouvi"}:ratings);
+ };
+ panel.append(note,save);
+ if(!active){
+  const card=section("Criar ficha pessoal nas notas");
+  const fields=["Personagem ou lugar","Grupo","Descrição sem spoilers"].map(label=>{
+   const input=el("input","note-input");input.placeholder=label;input.setAttribute("aria-label",label);
+   card.append(input);return input;
+  });
+  const info=el("p","muted","A ficha aparece no acervo após salvar as notas e concluir as unidades anteriores.");
+  card.append(actionButton("Inserir nas notas",()=>{
+   const values=fields.map(f=>f.value.trim());
+   const text=(note.value?note.value+"\n":"")+"@"+values.join(" | ");
+   if(values.some(v=>!v||v.includes("|"))||text.length>note.maxLength){
+    info.textContent="Complete os campos sem barras verticais e respeite o limite de 4000 caracteres.";return;
+   }
+   note.value=noteDraft.notes=text;card.open=false;note.focus();
+  }),info);
+  panel.insertBefore(card,save);
+ }
+ if(flow.commands.includes("reopen"))panel.append(button("Reabrir leitura","reopen"));
+ m.append(panel);
+}
+const transitions={"need-action":"Começou ação / música calma","need-calm":"Terminou ação / música intensa"};
 function localHistory(m){
+ if(flow.commands.includes("scene")){
+  const drawer=section("Marcar transição musical");
+  for(const [type,label] of Object.entries(transitions))drawer.append(actionButton(label,()=>request("scene",flow.book,flow.unit,type)));
+  m.append(drawer);
+ }
  const r=reader.selectedRecord();
- if(r){
-  const panel=el("section","reading-panel");
-  const note=el("textarea","note-input");note.maxLength=4000;note.rows=4;note.value=r.notes||"";note.setAttribute("aria-label","Notas da unidade");
-  const save=el("button","flow-action","Salvar notas");save.disabled=!flow.commands.includes("note");
-  save.onclick=()=>request("note",flow.book,flow.unit,note.value);
-  panel.append(el("h2","","Notas"),el("p","muted","Tempo medido: "+formatTime(r.musicTelemetry.readDurationMs)),note,save);
-  m.append(panel);
- }
- const history=reader.history(),list=el("section","reading-panel");
+ if(flow.session||r)notePanel(m,r);
+ else noteDraft=undefined;
+ const history=reader.history().sort((a,b)=>Date.parse(b.record.finishedAt)-Date.parse(a.record.finishedAt));
+ const list=el("section","reading-panel");
  list.append(el("h2","","Histórico local"));
- if(!history.length)list.append(el("p","muted","Nenhuma unidade registrada neste livro."));
- for(const entry of history){
-  const item=el("div","history-row");
-  item.append(el("strong","",entry.label),el("span","muted",formatTime(entry.record.musicTelemetry.readDurationMs)+" · "+new Date(entry.record.finishedAt).toLocaleDateString("pt-BR")));
-  if(entry.record.notes)item.append(el("p","history-note",entry.record.notes));
-  list.append(item);
- }
  m.append(list);
+ if(!history.length){list.append(el("p","muted","Nenhuma unidade registrada neste livro."));return}
+ const total=history.reduce((ms,e)=>ms+e.record.musicTelemetry.readDurationMs,0);
+ list.append(el("p","history-summary","Tempo total · "+formatTime(total)+" · Média por unidade · "+formatTime(total/history.length)));
+ const search=el("input","search history-search");search.type="search";
+ search.setAttribute("aria-label","Buscar no histórico");search.placeholder="Unidade, anotação ou avaliação";
+ const rows=el("div"),empty=el("p","muted","Nenhum resultado neste livro.");
+ empty.hidden=true;
+ const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const entries=history.map(({label,record,id})=>{
+  const item=el("div","history-row");
+  item.append(el("strong","",label),el("span","muted",formatTime(record.musicTelemetry.readDurationMs)+" · "+new Date(record.finishedAt).toLocaleDateString("pt-BR")));
+  const ratings=Object.entries(ratingFields).filter(([k])=>record[k]&&record[k]!==ungraded)
+   .map(([k,[title]])=>title+" · "+record[k]);
+  if(ratings.length)item.append(el("p","muted",ratings.join(" / ")));
+  for(const mark of record.sceneMarkers)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+transitions[mark.kind]));
+  for(const mark of record.trackFeedback)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+mark.title+" · "+mark.verdict));
+  if(flow.commands.includes("selectUnit")&&id!==flow.unit)item.append(actionButton("Revisar "+label,async()=>{
+   await request("selectUnit",flow.book,id);document.querySelector(".reading-panel")?.scrollIntoView();
+  }));
+  if(record.notes)item.append(el("p","history-note",record.notes));
+  rows.append(item);
+  return {item,text:normalize([label,...ratings,record.notes,...record.trackFeedback.map(t=>t.title)].join(" "))};
+ });
+ search.oninput=()=>{
+  const q=normalize(search.value.trim());
+  const matches=entries.filter(entry=>entry.text.includes(q));
+  rows.replaceChildren(...matches.map(e=>e.item));empty.hidden=!!matches.length;
+ };
+ list.append(search,empty,rows);
 }
 function formatTime(ms){
  const s=Math.floor(ms/1000),p=n=>String(n).padStart(2,"0");
  return p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);
 }
 function backupPage(m){
- m.append(el("h1","","Backup local"),el("p","note","Somente registros deste perfil experimental. Não importa backups da versão publicada. Guarde o arquivo em local privado."));
+ m.append(el("h1","","Backup local"),el("p","note","Dados em texto aberto. Confira um backup v4 ou restaure o Archivum apenas em perfil vazio. Guarde o arquivo em local privado."));
  const panel=el("section","reading-panel"),msg=el("p","note");msg.setAttribute("role","status");
  const exp=el("button","","Exportar backup");exp.disabled=!reader.available()||!reader.hasStorage();
  exp.onclick=()=>{try{
   const url=URL.createObjectURL(new Blob([reader.exportBackup()],{type:"application/json"})),a=el("a");
-  a.href=url;a.download="heresy-score-legion-local-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);msg.textContent="Backup exportado.";
+  a.href=url;a.download="archivum-020-"+Date.now()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);msg.textContent="Download solicitado. Confira o arquivo em Downloads.";
  }catch{msg.textContent="Exportação bloqueada. Estado preservado."}};
  const input=el("input");input.type="file";input.accept=".json,application/json";input.disabled=!reader.canRestore();input.setAttribute("aria-label","Backup local compatível");
  const restore=el("button","","Restaurar em perfil vazio");restore.disabled=!reader.canRestore();
@@ -42,6 +132,7 @@ function backupPage(m){
   restore.disabled=true;
   try{await reader.restoreBackup(await f.text());location.reload()}catch{msg.textContent="Restauração bloqueada. Nenhum dado existente foi sobrescrito.";restore.disabled=!reader.canRestore()}
  };
+ reviewBackup(input,msg,restore);
  panel.append(exp,input,restore,msg);m.append(panel);
 }
 function statusBanner(m){

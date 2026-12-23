@@ -11,9 +11,11 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -55,3 +57,18 @@ jobs:
             echo 'Private book source must never be committed.'
             exit 1
           fi
+      - name: Archivum 0.20 local regression suite
+        run: |
+          node --test tests/m01b-backup-protection.js tests/m02{a1,a2,a3,b1,b2,c,d1,d2a,d2b,d3a,d3b,d3c-consolidated}-*.js tools/legion-reader/*.test.js
+      - name: Archivum mobile and offline E2E
+        run: |
+          python3 -m venv "$RUNNER_TEMP/archivum-env"
+          source "$RUNNER_TEMP/archivum-env/bin/activate"
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tools/legion-reader/browser.py
+          python tools/legion-reader/integrated.py
+      - name: Synthetic reader identities and disposable PostgreSQL
+        run: |
+          export HS_PG_BIN="$(pg_config --bindir)"
+          HS_ARCHIVUM_SANDBOX=1 node tests/m02d4a-postgres-contract.js

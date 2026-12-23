@@ -23,7 +23,7 @@ CREATE TABLE hs_lab.reading_logs(
  tombstone boolean NOT NULL DEFAULT false,
  payload jsonb NOT NULL CHECK(jsonb_typeof(payload)='object'),
  PRIMARY KEY(owner_hash,book_slug,chapter),
- CHECK(chapter BETWEEN 1 AND CASE book_slug WHEN 'flight-of-the-eisenstein' THEN 17 WHEN 'fulgrim' THEN 25 WHEN 'descent-of-angels' THEN 25 ELSE 0 END)
+ CHECK(chapter BETWEEN 1 AND CASE book_slug WHEN 'flight-of-the-eisenstein' THEN 17 WHEN 'fulgrim' THEN 25 WHEN 'descent-of-angels' THEN 25 WHEN 'legion' THEN 26 ELSE 0 END)
 );
 CREATE TABLE hs_lab.receipts(
  owner_hash text NOT NULL,
@@ -56,7 +56,7 @@ BEGIN
  IF o IS NULL THEN RAISE EXCEPTION 'identity required' USING ERRCODE='42501'; END IF;
  IF p_operation IS NULL OR p_operation !~ '^[a-zA-Z0-9_-]{1,100}$'
     OR p_action IS NULL OR p_action NOT IN ('save','reopen','complete')
-    OR p_book IS NULL OR p_chapter IS NULL OR (p_chapter NOT BETWEEN 1 AND (CASE p_book WHEN 'flight-of-the-eisenstein' THEN 17 WHEN 'fulgrim' THEN 25 WHEN 'descent-of-angels' THEN 25 ELSE 0 END))
+    OR p_book IS NULL OR p_chapter IS NULL OR (p_chapter NOT BETWEEN 1 AND (CASE p_book WHEN 'flight-of-the-eisenstein' THEN 17 WHEN 'fulgrim' THEN 25 WHEN 'descent-of-angels' THEN 25 WHEN 'legion' THEN 26 ELSE 0 END))
     OR p_expected IS NOT NULL AND p_expected<1
     OR p_payload IS NULL OR jsonb_typeof(p_payload)<>'object' OR octet_length(p_payload::text)>100000
     OR (p_action='reopen' AND p_payload<>'{}'::jsonb)

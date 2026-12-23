@@ -33,7 +33,7 @@ async function main(){
  run("initdb",["-D",data,"-U","hs_lab_admin","--auth=scram-sha-256","--pwfile="+pwfile,"--encoding=UTF8","--locale=C","--no-instructions"]);
  fs.unlinkSync(pwfile);
  attempted=true;
- try{run("pg_ctl",["-D",data,"-l",path.join(tmp,"postgres.log"),"-o","-h 127.0.0.1 -p "+port,"-w","-t","20","start"],{stdio:"ignore",timeout:30000})}catch(e){try{console.error(fs.readFileSync(path.join(tmp,"postgres.log"),"utf8").slice(-5000))}catch{}throw e}
+ try{run("pg_ctl",["-D",data,"-l",path.join(tmp,"postgres.log"),"-o","-c unix_socket_directories= -h 127.0.0.1 -p "+port,"-w","-t","20","start"],{stdio:"ignore",timeout:30000})}catch(e){try{console.error(fs.readFileSync(path.join(tmp,"postgres.log"),"utf8").slice(-5000))}catch{}throw e}
  started=true;
  assert.equal(q("SELECT current_user"),"hs_lab_admin");assert.equal(q("SHOW data_directory").replaceAll("\\","/").toLowerCase(),data.replaceAll("\\","/").toLowerCase());
  run("psql",["-X","-w","-v","ON_ERROR_STOP=1","-q","-h","127.0.0.1","-p",String(port),"-U","hs_lab_admin","-d","postgres","-f",path.join(__dirname,"labs","m02d4a","contract.sql")],{env:pgEnv()});
@@ -69,6 +69,7 @@ async function main(){
  await until(()=>q("SELECT count(*) FROM pg_stat_activity WHERE application_name='hs-snapshot' AND wait_event='PgSleep'")==="1");
  apply(4,null,"new-page");const counts=(await snapshot).split(/\r?\n/).filter(x=>/^\d+$/.test(x));assert.equal(counts.length,2);assert.equal(counts[0],counts[1]);assert.equal(+q("SELECT count(*) FROM hs_lab.reading_logs","hs_a"),+counts[0]+1);pass("repeatable-read snapshot remains stable despite concurrent insert");
  const valid=apply(25,null,"aftermath","save",{minutes:5},"hs_a");assert.equal(valid.row.chapter,25);const bad=spawnSync(exe("psql"),args("SET SESSION AUTHORIZATION hs_a; "+call(26,null,"invalid")),{env:pgEnv(),encoding:"utf8",windowsHide:true});assert.notEqual(bad.status,0);assert.match(bad.stderr,/invalid operation/);const book=apply(1,null,"other-book","save",{minutes:3},"hs_a","fulgrim");assert.equal(book.row.book_slug,"fulgrim");pass("unit bounds and book isolation preserve existing identity");
+ if(process.env.HS_ARCHIVUM_SANDBOX==="1")await require("../tools/legion-reader/sync-sandbox")({query:(sql,role)=>asyncQ(sql,role,"archivum-loopback")});
  console.log("M02D4A POSTGRES PASS "+passed+"/12"); if(process.env.HS_ARQ01B1==="1") await require("./labs/m02d4a/arq01b1-integration")({query:(sql,role)=>asyncQ(sql,role,"arq-http"),tmp,q}); if(process.env.HS_ARQ01B2==="1") await require("./labs/m02d4a/arq01b2-run")({query:(sql,role)=>asyncQ(sql,role,"arq-b2"),tmp,q}); if(process.env.HS_ARQ01C4==="1") await require("./labs/m02d4a/arq01c4-run")({query:(sql,role)=>asyncQ(sql,role,"arq-c4"),tmp,q});
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{
