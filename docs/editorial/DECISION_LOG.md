@@ -63,3 +63,13 @@ A revisão pediu evidência artística. Retomei o anexo em privado por padrões 
 A segunda passagem interna rejeitou uma substituição que confundia intensidade com velocidade, deslocou uma textura que apagava a articulação e retirou a extensão automática. Riscos restantes incluem uma ponte decorativa e dois gestos de conclusão. Mesma autoria, sem ouvinte externo. Spotify confirmou 18 URIs, álbuns, durações e disponibilidade. Nenhuma coincide com as 16 de I/3. I/2 e I/4 ainda sem readback identificado.
 
 Após a curadoria, simulação central em ritmo constante teve até 25 s de desvio de entrada e 14 s de lacuna de cobertura. Ao variar ±15% o tempo dos parágrafos iniciados por aspas, houve até 124 s de déficit entre os três ritmos. QA_FAILED mantido. Sem áudio analisado, aprovação, publicação ou alteração de produto. Próxima decisão exige escuta comparativa das transições e verificação semântica direta.
+
+## 2026-12-23 · Marco 008 — #11, terceira montagem privada apenas de I/5
+
+A crítica à ponte ornamental e à sensação de duas conclusões motivou uma mudança de ordem. Retirei a ligação avulsa e separei os retornos por função. Um retoma o desenho em forma curta, o outro muda o arranjo. A versão central usa doze gravações e deixa só uma família responsável pela conclusão. Risco a verificar em escuta é a perda de contraste no bloco de câmara. Mantive as alternativas rejeitadas no caderno privado. Contraleitura no mesmo modelo, sem parecer humano independente.
+
+A análise local passou a distinguir trechos entre aspas de parágrafos inteiros, inclusive intervenções após a voz narrativa. Indicadores gramaticais de anterioridade, negação e intensidade apoiaram a revisão. O método não comprova a função de toda fala nem substitui leitura literária integral. Preservar NOT_MAPPED.
+
+Confrontei as 18 candidatas anteriores e conferi as 18 gravações distintas das três sequências revistas no Spotify por URI, artista, álbum, versão, duração e disponibilidade. Nenhuma URI coincide com I/3. Ainda sem comparação integral de I/2 e I/4. Guia e pacote privados com links, sem reprodução nem escrita Spotify. Catálogo de playlist permanece NONE.
+
+Após a revisão artística, HSScoreAlignment passou nos oito marcos provisórios de cada ritmo uniforme. Com variação de ±15% do tempo dos parágrafos iniciados por aspas o déficit máximo ficou em 118 s, ante 124 s na montagem anterior. Com o recorte diferente de trechos entre aspas chegou a 132 s. Manter QA_FAILED. HSMusicQA indica FULL_AUDIO_REVIEW_PENDING. Não acrescentar extensão para mascarar desalinhamento. Sem aprovação, publicação ou expansão para outras unidades.
