@@ -2,31 +2,88 @@
 function refresh(){
  const data=reader.snapshot();snapshot=safe(data.snapshot);flow=safeFlow(data.flow,snapshot);render();
 }
+const ratingFields=HSLegionLocal.feedback;
+const ungraded="Sem avaliação";
+let noteDraft;
+function notePanel(m,r){
+ const active=!!flow.session;
+ // Retain text on transient storage failures without writing to a second store.
+ const scope=JSON.stringify([flow.book,flow.unit,active,reader.revision()]);
+ if(!noteDraft||noteDraft.scope!==scope)noteDraft={scope,notes:active?reader.activeNote():r.notes||"",ratings:{}};
+ const panel=el("section","reading-panel"),note=el("textarea","note-input");
+ note.maxLength=4000;note.rows=4;note.value=noteDraft.notes;
+ note.setAttribute("aria-label",active?"Notas em andamento":"Notas da unidade");
+ note.oninput=()=>{noteDraft.notes=note.value};
+ const save=el("button","flow-action",active?"Salvar anotação":"Salvar notas");
+ save.disabled=note.disabled=!flow.commands.includes("note");
+ panel.append(el("h2","",active?"Notas em andamento":"Notas e feedback"));
+ if(active){
+  panel.append(el("p","muted","Salve antes de sair. A anotação acompanha a sessão no backup local."));
+ }else{
+  panel.append(el("p","muted","Tempo medido · "+formatTime(r.musicTelemetry.readDurationMs)));
+  const more=el("details"),fields=el("div","feedback-fields"),inputs={};
+  more.append(el("summary","","Avaliação detalhada"),fields);
+  function toggle(){
+   const unheard=inputs.intensity.value==="Não ouvi";
+   for(const [key,select] of Object.entries(inputs)){
+    if(key==="intensity")continue;
+    select.disabled=unheard||save.disabled;
+   }
+   if(unheard)more.open=false;
+  }
+  for(const [key,[label,...options]] of Object.entries(ratingFields)){
+   const select=el("select","note-input");
+   select.setAttribute("aria-label",label);
+   for(const value of [ungraded,...options])select.append(el("option","",value));
+   select.value=noteDraft.ratings[key]??r[key]??ungraded;
+   select.disabled=save.disabled;
+   inputs[key]=select;
+   select.onchange=()=>{noteDraft.ratings[key]=select.value;toggle()};
+   const row=el("label","muted",label);row.append(select);
+   (key==="intensity"?panel:fields).append(row);
+  }
+  panel.append(more);toggle();
+ }
+ save.onclick=()=>{
+  const ratings=active?undefined:{...noteDraft.ratings};
+  request("note",flow.book,flow.unit,note.value,ratings?.intensity==="Não ouvi"?{intensity:"Não ouvi"}:ratings);
+ };
+ panel.append(note,save);
+ if(flow.commands.includes("reopen"))panel.append(button("Reabrir leitura","reopen"));
+ m.append(panel);
+}
 function localHistory(m){
  const r=reader.selectedRecord();
- if(r){
-  const panel=el("section","reading-panel");
-  const note=el("textarea","note-input");note.maxLength=4000;note.rows=4;note.value=r.notes||"";note.setAttribute("aria-label","Notas da unidade");
-  const save=el("button","flow-action","Salvar notas");save.disabled=!flow.commands.includes("note");
-  save.onclick=()=>request("note",flow.book,flow.unit,note.value,rating.value);
-  const rating=el("select","note-input");rating.setAttribute("aria-label","Intensidade da trilha");
-  for(const value of ["Sem avaliação","Não ouvi","Fraca","Adequada","Excessiva"])rating.append(el("option","",value));
-  rating.value=r.intensity||"Sem avaliação";
-  panel.append(el("h2","","Notas e feedback"),el("p","muted","Intensidade da trilha"),rating,el("p","muted","Tempo medido: "+formatTime(r.musicTelemetry.readDurationMs)),note,save);
-  if(flow.commands.includes("reopen"))panel.append(button("Reabrir leitura","reopen"));
-  m.append(panel);
- }
- const history=reader.history(),list=el("section","reading-panel");
+ if(flow.session||r)notePanel(m,r);
+ else noteDraft=undefined;
+ const history=reader.history().sort((a,b)=>Date.parse(b.record.finishedAt)-Date.parse(a.record.finishedAt));
+ const list=el("section","reading-panel");
  list.append(el("h2","","Histórico local"));
- if(!history.length)list.append(el("p","muted","Nenhuma unidade registrada neste livro."));
- for(const entry of history){
-  const item=el("div","history-row");
-  item.append(el("strong","",entry.label),el("span","muted",formatTime(entry.record.musicTelemetry.readDurationMs)+" · "+new Date(entry.record.finishedAt).toLocaleDateString("pt-BR")));
-  if(entry.record.intensity)item.append(el("p","muted","Trilha · "+entry.record.intensity));
-  if(entry.record.notes)item.append(el("p","history-note",entry.record.notes));
-  list.append(item);
- }
  m.append(list);
+ if(!history.length){list.append(el("p","muted","Nenhuma unidade registrada neste livro."));return}
+ const total=history.reduce((ms,e)=>ms+e.record.musicTelemetry.readDurationMs,0);
+ list.append(el("p","history-summary","Tempo total · "+formatTime(total)+" · Média por unidade · "+formatTime(total/history.length)));
+ const search=el("input","search history-search");search.type="search";
+ search.setAttribute("aria-label","Buscar no histórico");search.placeholder="Unidade, anotação ou avaliação";
+ const rows=el("div"),empty=el("p","muted","Nenhum resultado neste livro.");
+ empty.hidden=true;
+ const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const entries=history.map(({label,record})=>{
+  const item=el("div","history-row");
+  item.append(el("strong","",label),el("span","muted",formatTime(record.musicTelemetry.readDurationMs)+" · "+new Date(record.finishedAt).toLocaleDateString("pt-BR")));
+  const ratings=Object.entries(ratingFields).filter(([k])=>record[k]&&record[k]!==ungraded)
+   .map(([k,[title]])=>title+" · "+record[k]);
+  if(ratings.length)item.append(el("p","muted",ratings.join(" / ")));
+  if(record.notes)item.append(el("p","history-note",record.notes));
+  rows.append(item);
+  return {item,text:normalize([label,...ratings,record.notes].join(" "))};
+ });
+ search.oninput=()=>{
+  const q=normalize(search.value.trim());
+  const matches=entries.filter(entry=>entry.text.includes(q));
+  rows.replaceChildren(...matches.map(e=>e.item));empty.hidden=!!matches.length;
+ };
+ list.append(search,empty,rows);
 }
 function formatTime(ms){
  const s=Math.floor(ms/1000),p=n=>String(n).padStart(2,"0");
@@ -53,19 +110,4 @@ function statusBanner(m){
  if(reader.available())return;
  const p=el("section","reading-panel"),reload=el("button","","Recarregar");
  reload.onclick=()=>location.reload();p.append(el("strong","","Escrita bloqueada"),el("p","note","Outra aba pode ter alterado o perfil, ou o armazenamento/lock está indisponível. Recarregue para confirmar o estado; não reenvie comandos."),reload);m.append(p);
-}
-
-// Editorial snapshot 65f1ddf9, LEGION_STATUS.json. Catalog check only.
-function soundtrack(panel,book,unit){
- const box=el("section","soundtrack");
- box.append(el("strong","","Trilha sonora"));
- if(book==="legion"&&unit==="p1-ch03"){
-  const link=el("a","spotify-link","Abrir no Spotify ↗");
-  link.href="https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0";
-  link.target="_blank";link.rel="noopener noreferrer";
-  box.append(el("p","muted","Parte I · 3 — Lista conferida. Áudio e sincronização ainda sem avaliação. Volte ao Archivum para controlar o tempo."),link);
- }else{
-  box.append(el("p","muted","Sem link verificado para esta unidade. Você pode ler sem música."));
- }
- panel.append(box);
 }

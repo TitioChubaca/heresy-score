@@ -6,16 +6,30 @@ Sirva apenas os arquivos gerados. A raiz do repositório contém a aplicação l
 ```bash
 out=$(mktemp -d)/archivum
 node tools/legion-reader/build.js "$out"
-node tools/legion-reader/serve.js "$out" 8765 1
+node tools/legion-reader/serve.js "$out" 43873 1
 ```
 
-Abra `http://127.0.0.1:8765/index.html` em perfil de teste e mantenha a mesma origem para conservar seus registros. A porta 43871 pertence exclusivamente ao piloto. Não instale sobre a PWA publicada. Os nomes de cache, a chave local e o formato de backup são exclusivos desta candidata.
+Abra `http://127.0.0.1:43873/index.html` em perfil de teste e mantenha a mesma origem para conservar seus registros. As portas 43871 e 43872 ficam reservadas ao piloto e à candidata anterior. Não instale sobre a PWA publicada. Os nomes de cache, a chave local e o formato de backup são exclusivos desta candidata.
+
+Para gerar o kit Windows, execute `python tools/legion-reader/package-a54.py Archivum-020-A54-R2.zip` com um destino novo. A geração não aciona ADB. Com autorização para o ensaio físico, o lançador exige um único A54 conectado, usa reverse sem substituir mapeamentos e remove o encaminhamento ao encerrar normalmente. Não usa a instalação publicada.
+
+## Recuperação de funções na R2
+
+| Referência | Reuso e limites |
+|---|---|
+| c7e52d1, leitor C4 | Mesma sessão e mesmos registros. Atalho Leitura, navegação anterior/próxima e primeiro pendente, seletor com indicação de Spotify, tema persistente. |
+| 39957fe, scripts/spotify-chapter-resume.js | Extrai locate para estimar faixa e posição com ajuste visual de 30 s. Não injeta OAuth, Spotify Connect nem comandos de gravação. |
+| da706c1, projeção de LEGION_STATUS e conferência Spotify de 16 itens | catalog.json registra apenas chave, URI e durações da lista verificada. catalog.js valida identidade no registro M02B, contagem e somas antes de projetar o catálogo. Novas playlists exigem nova verificação e build. |
+| 39957fe, debrief e histórico | Notas durante leitura, sete avaliações, busca por unidade, texto e avaliação, total e média. Sem acesso ao arquivo narrativo de produção. |
+| M01B, M02C, C4 e D1 | Backup local, cancelamento, reabertura e preservação de rascunhos em transições. O formato local aceita os campos anteriores. A candidata antiga pode rejeitar backups com os novos campos. |
+
+Fora do pacote ficam arquivo narrativo e retratos, autenticação, criação ou edição de playlists, reprodução automática, controle remoto, dados de usuários e migração. O catálogo é uma fotografia técnica, sem certificação artística ou atualização em tempo real.
 
 ## Demonstração
 
-1. Em Biblioteca, selecione Legion e Parte I, capítulo 3. Inicie a sessão. O relógio continua ao sair da página.
+1. Em Biblioteca, selecione Legion e Parte I, capítulo 3. Use Iniciar e abrir Spotify. O estado é gravado antes de abrir o link. O relógio continua ao sair da página.
 2. Confira o destino de Abrir no Spotify. O link externo é opcional e requer rede. Para QA isolado, use o teste abaixo que intercepta o clique. O aplicativo não observa nem controla o player.
-3. Volte ao leitor, pause, retome e confirme a conclusão. Escolha a intensidade, escreva uma nota e toque em Salvar notas. Confira o histórico e o progresso.
+3. Volte ao leitor, pause, retome e confirme a conclusão. Escolha a intensidade, abra Avaliação detalhada, escreva uma nota e toque em Salvar notas. Confira o histórico e o progresso.
 4. Em Backup exporte o JSON e guarde-o em local privado. As notas estão em claro. Restaure apenas em perfil vazio da mesma versão. Não há mesclagem, migração, conta ou sincronização.
 5. Compare com Parte II, capítulo 3. A leitura continua disponível sem herdar a playlist da Parte I.
 

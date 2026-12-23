@@ -17,7 +17,7 @@ def click(page, name):
     page.get_by_role("button", name=name, exact=True).click()
 def reading(page):
     click(page, "Continuar leitura")
-    expect(page.get_by_label("Unidade de leitura")).to_be_visible()
+    expect(page.locator(".reading-panel").first).to_be_visible()
 def worker(page, expected):
     page.wait_for_function("() => !!navigator.serviceWorker.controller")
     last=None
@@ -52,6 +52,7 @@ def main():
                 if edge.exists(): browser_args["executable_path"]=str(edge)
             # New profile, never browser's real data. Android Chrome UA/device emulation only.
             device={k:v for k,v in p.devices["Pixel 7"].items() if k!="default_browser_type"}
+            device.update(viewport={"width":384,"height":832},device_scale_factor=2.8125)
             profile=tmp/"profile"
             ctx=p.chromium.launch_persistent_context(str(profile),**browser_args,**device,accept_downloads=True)
             page=ctx.pages[0]; errors=[]; external=[]; nonnetwork=[]
@@ -72,14 +73,36 @@ def main():
             click(page,"Início");reading(page)
             page.get_by_label("Unidade de leitura").select_option("p1-ch03")
             check("26 unit options",page.get_by_label("Unidade de leitura").locator("option").count()==26)
+            click(page,"Próximo capítulo")
+            expect(page.locator(".spotify-link")).to_have_count(0)
+            click(page,"Capítulo anterior")
+            page.get_by_label("Tema").select_option("gothic")
+            # Capture at the document level across transactional re-renders.
+            page.evaluate("""document.addEventListener("click",e=>{
+              if(e.target.matches(".spotify-link")){
+                e.preventDefault();document.body.dataset.target=e.target.href;
+                document.body.dataset.events=String(1+Number(document.body.dataset.events||0));
+                document.body.dataset.saved=String(!!JSON.parse(localStorage.getItem("hs-archivum-020")).reading.active);
+              }
+            })""")
             two=ctx.new_page();two.goto(url);reading(two)
             # Only one action even with double click plus stale second tab.
-            page.locator('[data-command="start"]').evaluate("(b)=>{b.click();b.click()}")
+            page.locator('.listen').evaluate("(b)=>{b.click();b.click()}")
             expect(page.get_by_role("button",name="Pausar",exact=True)).to_be_enabled()
             check("one command persisted",state(page)["revision"]==1)
             link=page.get_by_role("link",name="Abrir no Spotify ↗")
             expect(link).to_have_attribute("href","https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0")
             expect(link).to_have_attribute("rel","noopener noreferrer")
+            expect(page.locator("body")).to_have_attribute("data-events","1")
+            check("combined start saved before Spotify handoff",page.locator("body").get_attribute("data-saved")=="true" and page.locator("body").get_attribute("data-target")==link.get_attribute("href"))
+            click(page,"+30 s")
+            expect(page.locator(".music-position")).to_contain_text("00:00:3")
+            click(page,"Relógio")
+            expect(page.locator(".music-position")).to_contain_text("00:00:0")
+            page.get_by_label("Notas em andamento").fill("Rascunho no leitor")
+            page.evaluate("scrollTo(0,0)")
+            check("pause visible without scrolling",page.get_by_role("button",name="Pausar",exact=True).evaluate("(el)=>el.getBoundingClientRect().bottom<innerHeight-68 && el.getBoundingClientRect().top>=0"))
+            check("reader fits narrow mobile viewport",page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             # Capture navigation inside a disposable page without contacting Spotify.
             page.evaluate("""document.querySelector(".spotify-link").addEventListener("click",e=>{e.preventDefault();document.body.dataset.target=e.currentTarget.href})""")
             link.click()
@@ -100,15 +123,38 @@ def main():
             page=ctx.pages[0];page.on("pageerror",lambda exc:errors.append(str(exc)));page.goto(url);reading(page)
             expect(page.get_by_role("button",name="Retomar",exact=True)).to_be_enabled()
             check("offline browser restart preserved state",state(page)==paused)
+            expect(page.get_by_label("Notas em andamento")).to_have_value("Rascunho no leitor")
+            expect(page.get_by_label("Tema")).to_have_value("gothic")
+            expect(page.get_by_role("button",name="Retomar e abrir Spotify ↗")).to_be_visible()
             page.on("dialog",lambda d:d.accept())
-            click(page,"Retomar");page.wait_for_timeout(1100);click(page,"Concluir")
+            page.evaluate("""document.addEventListener("click",e=>{
+              if(e.target.matches(".spotify-link")){e.preventDefault();document.body.dataset.resume=e.target.href}
+            })""")
+            click(page,"Retomar e abrir Spotify ↗")
+            expect(page.locator("body")).to_have_attribute("data-resume","https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0")
+            click(page,"Biblioteca");click(page,"Leitura")
+            expect(page.get_by_role("button",name="Pausar",exact=True)).to_be_visible()
+            check("resume and return retained active session",not state(page)["reading"]["active"]["paused"])
+            page.wait_for_timeout(1100);click(page,"Concluir")
             expect(page.get_by_label("Notas da unidade")).to_be_visible()
+            expect(page.get_by_label("Notas da unidade")).to_have_value("Rascunho no leitor")
             page.get_by_label("Intensidade da trilha").select_option("Adequada")
+            page.get_by_text("Avaliação detalhada").click()
+            page.get_by_label("Transições",exact=True).select_option("Naturais")
+            page.get_by_label("Duração da trilha").select_option("Curta")
             page.get_by_label("Notas da unidade").fill("Nota sintética <b>não HTML</b>");click(page,"Salvar notas")
             expect(page.get_by_text("Nota sintética <b>não HTML</b>",exact=True)).to_be_visible()
             page.wait_for_function("(key)=>JSON.parse(localStorage.getItem(key)).revision===5",arg=KEY)
             complete=state(page);check("offline finish and note",complete["revision"]==5 and complete["reading"]["done"]["4"]["cloudSynced"] is False)
             check("feedback saved",complete["reading"]["done"]["4"]["intensity"]=="Adequada")
+            check("detailed feedback persisted",complete["reading"]["done"]["4"]["transitions"]=="Naturais" and complete["reading"]["done"]["4"]["length"]=="Curta")
+            search=page.get_by_label("Buscar no histórico")
+            search.fill("ausente")
+            expect(page.locator(".history-row")).to_have_count(0)
+            search.fill("sintetica")
+            expect(page.locator(".history-row")).to_have_count(1)
+            expect(page.locator(".history-summary")).to_be_visible()
+            if os.environ.get("HS_LEGION_CAPTURE_DIR"): page.screenshot(path=str(pathlib.Path(os.environ["HS_LEGION_CAPTURE_DIR"])/"history.png"),full_page=True)
             click(page,"Reabrir leitura");click(page,"Cancelar sessão")
             expect(page.get_by_label("Notas da unidade")).to_be_visible()
             check("cancel restores evidence",state(page)["reading"]["done"]==complete["reading"]["done"])

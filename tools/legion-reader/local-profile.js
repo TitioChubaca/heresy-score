@@ -12,6 +12,24 @@ const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const keys=(x,required,allowed=required)=>{if(!plain(x)||!required.every(k=>Object.hasOwn(x,k))||Object.keys(x).some(k=>!allowed.includes(k)))fail()};
 const integer=x=>Number.isSafeInteger(x)&&x>=0;
 const uid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
+const range=["Fraca","Adequada","Excessiva"];
+const feedback={
+ intensity:["Intensidade da trilha","Não ouvi",...range],
+ length:["Duração da trilha","Curta","Adequada","Longa"],
+ opening:["Abertura",...range],peak:["Pico",...range],
+ ending:["Encerramento",...range],ambience:["Ambiência",...range],
+ transitions:["Transições","Naturais","Adiantadas","Atrasadas","Irregulares"]
+};
+const feedbackKeys=Object.keys(feedback);
+function validateFeedback(values){
+ for(const k of feedbackKeys){
+  if(!Object.hasOwn(values,k)||values[k]==="Sem avaliação")continue;
+  if(k!=="intensity"&&values.intensity==="Não ouvi")fail();
+  if(!feedback[k].slice(1).includes(values[k]))fail();
+ }
+}
+const validNote=x=>typeof x==="string"&&x.length<=MAX_NOTE;
+const sessionCommands=["pause","resume","cancel","finish"];
 const emptyMusic={chapterRuntime:{},scoreDurations:{},auditResults:{}};
 function fresh(id){
  const books=Object.fromEntries(R.list().map(b=>[b.slug,{done:{},active:null,status:"not-started"}]));
@@ -19,7 +37,9 @@ function fresh(id){
 }
 function session(a,slug){
  if(a===null)return;
- keys(a,["chapter","startedAt","resumedAt","elapsedMs","paused","pausedAt","currentTrack","trackFeedback"]);
+ const required=["chapter","startedAt","resumedAt","elapsedMs","paused","pausedAt","currentTrack","trackFeedback"];
+ keys(a,required,[...required,"notes"]);
+ if(Object.hasOwn(a,"notes")&&!validNote(a.notes))fail();
  if(!R.unit(slug,a.chapter)||![a.startedAt,a.resumedAt,a.elapsedMs].every(integer)||a.resumedAt<a.startedAt||
   typeof a.paused!=="boolean"||a.currentTrack!==null||!same(a.trackFeedback,[])||
   (a.paused?(!integer(a.pausedAt)||a.pausedAt<a.resumedAt):a.pausedAt!==null))fail();
@@ -27,12 +47,12 @@ function session(a,slug){
 function record(r){
  // Strictly constrain to the local engine's natural output. No legacy or remote receipts.
  keys(r,["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers"],
- ["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers","notes","intensity"]);
- if(Object.hasOwn(r,"intensity")&&!["Sem avaliação","Não ouvi","Fraca","Adequada","Excessiva"].includes(r.intensity))fail();
+ ["minutes","startedAt","finishedAt","trackFeedback","musicTelemetry","cloudSynced","sceneMarkers","notes",...feedbackKeys]);
+ validateFeedback(r);
  if(r.cloudSynced!==false||!same(r.trackFeedback,[])||!same(r.sceneMarkers,[])||
   !integer(r.minutes)||r.minutes<1||typeof r.startedAt!=="string"||typeof r.finishedAt!=="string"||
   !Number.isFinite(Date.parse(r.startedAt))||!Number.isFinite(Date.parse(r.finishedAt))||
-  Date.parse(r.finishedAt)<Date.parse(r.startedAt)||Object.hasOwn(r,"notes")&&(typeof r.notes!=="string"||r.notes.length>MAX_NOTE))fail();
+  Date.parse(r.finishedAt)<Date.parse(r.startedAt)||Object.hasOwn(r,"notes")&&!validNote(r.notes))fail();
  const t=r.musicTelemetry;
  keys(t,["source","readDurationMs","auditedScoreDurationMs","estimatedUnusedMs","estimatedRemainingTracks","lastObservedTrack","lastSpotifyProgress","sceneAccuracyVerified"]);
  if(t.source!=="passive-reading-timer-estimate"||!integer(t.readDurationMs)||t.sceneAccuracyVerified!==false||
@@ -108,31 +128,54 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
  }
  // All persisted reader commands pass through the scoped policy and this transactional commit.
  const facade={setItem(key,value){if(key!==KEY)throw Error("key");write({...profile,revision:profile.revision+1,reading:JSON.parse(value)})}};
- const commit=mutate=>P.transact(facade,KEY,state,B,mutate);
- const writer=root.HSReadingPolicy.createWriter({lock,current,commit,inspect:()=>({pending:{},conflicts:{},reopened:{},receipts:{}}),registry:R,state,owner:profile.id});
- const gate=root.HSArqCutover.gate({current:check,reading:(command,scope,...args)=>writer.runScoped(scope,command,...args),sync:async()=>({ok:false,code:"remote-disabled"})});
+ function runReading(command,scope,...args){
+  // Apply text still in the editor and the session transition under the same writer lock.
+  const commit=mutate=>P.transact(facade,KEY,state,B,draft=>{
+   if(sessionCommands.includes(command)&&args[1]!==undefined)draft.active.notes=args[1];
+   return mutate(draft);
+  });
+  const writer=root.HSReadingPolicy.createWriter({lock,current,commit,inspect:()=>({pending:{},conflicts:{},reopened:{},receipts:{}}),registry:R,state,owner:profile.id});
+  return writer.runScoped(scope,command,...args);
+ }
+ const gate=root.HSArqCutover.gate({current:check,reading:runReading,sync:async()=>({ok:false,code:"remote-disabled"})});
  function token(){return {raw,book:state.activeBookSlug,unit,session:state.active?JSON.stringify(state.active):null}}
  function tokenCurrent(t){return t.raw===raw&&t.book===state.activeBookSlug&&t.unit===unit&&t.session===(state.active?JSON.stringify(state.active):null)&&check()}
  function commands(){
   if(busy||!check()||!locks)return [];
-  if(state.active)return state.active.paused?["resume","finish","cancel"]:["pause","finish"];
+  if(state.active)return state.active.paused?["resume","finish","cancel","note"]:["pause","finish","note"];
   const u=R.unitById(state.activeBookSlug,unit);
   const reopen=state.books[state.activeBookSlug].recentFinishSnapshot?.chapter===u.index&&
    E.latestDone(state.done)===u.index&&E.recentlyFinished(state.done,u.index,now());
   return ["selectBook","selectUnit",...(state.done[u.index]?reopen?["note","reopen"]:["note"]:["start"])]
  }
- async function command(name,book,id,t,note,intensity){
+ async function command(name,book,id,t,note,ratings){
   if(!t||!tokenCurrent(t)||!commands().includes(name)||busy){status="blocked";return false}
   const u=R.unitById(book,id);
   if(!u||(name!=="selectBook"&&book!==state.activeBookSlug)||
       (!["selectBook","selectUnit"].includes(name)&&id!==unit)||
-      (name==="selectBook"&&state.active)||(name==="note"&&(typeof note!=="string"||note.length>MAX_NOTE))){status="blocked";return false}
+      (name==="selectBook"&&state.active)||((name==="note"||sessionCommands.includes(name)&&note!==undefined)&&!validNote(note))){status="blocked";return false}
   if(name==="selectUnit"){unit=id;status="ready";return true}
   if(name==="selectBook"&&book===state.activeBookSlug){unit=id;return true}
   busy=true;
   try{
+   let args=[u.index];
+   if(name==="selectBook")args=[book];
+   if(name==="note"){
+    // Older clients send only the intensity string.
+    if(typeof ratings==="string")ratings={intensity:ratings};
+    if(ratings!==undefined){
+     if(state.active)fail();
+     keys(ratings,[],feedbackKeys);
+     validateFeedback(ratings);
+     if(ratings.intensity==="Não ouvi"){
+      ratings=Object.fromEntries(feedbackKeys.map(k=>[k,k==="intensity"?"Não ouvi":"Sem avaliação"]));
+     }
+    }
+    args=[u.index,note,{...ratings}];
+   }
+   if(sessionCommands.includes(name))args.push(note);
    const scope={current:()=>tokenCurrent(t)};
-   const result=await gate(name==="selectBook"?"switchBook":name,scope,...(name==="selectBook"?[book]:name==="note"?[u.index,note,intensity]:[u.index]));
+   const result=await gate(name==="selectBook"?"switchBook":name,scope,...args);
    if(!result.ok||!check()){status="blocked";return false}
    if(name==="selectBook")unit=next(book);
    status="ok";return true;
@@ -160,8 +203,8 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   try{await lock(()=>{if(raw!==null||!current())throw Error("Destino ocupado");write(parsed);blocked=true})}
   finally{busy=false}
  }
- return Object.freeze({token,command,snapshot,selectedRecord,history,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
+ return Object.freeze({token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
   available:()=>check()&&!!locks,hasStorage:()=>raw!==null,elapsed:()=>state.active?Math.max(0,E.elapsed(state,now())):null});
 }
-root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT});
+root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT,feedback:copy(feedback)});
 })(typeof window!=="undefined"?window:globalThis);

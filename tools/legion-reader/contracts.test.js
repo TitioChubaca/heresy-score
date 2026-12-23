@@ -96,3 +96,60 @@ test("wrong start, reopen, recovery and second finish retain prior evidence",asy
  const other=harness();
  await assert.rejects(other.create().restoreBackup(h.raw().replace("hs-archivum-backup-020","heresy-score-legion-local-1")));
 });
+test("active annotations survive pause, restore, resume, finish and cancelled reopen without double counting",async()=>{
+ const h=harness(),r=h.create();
+ assert.equal(await action(r,"start"),true);
+ h.tick(5000);
+ assert.equal(await action(r,"note","Primeira anotação"),true);
+ assert.equal(h.create().activeNote(),"Primeira anotação");
+ assert.equal(await action(r,"pause","Texto da pausa"),true);
+ assert.equal(r.history().length,0);
+ const copy=harness();copy.tick(5000);
+ await copy.create().restoreBackup(r.exportBackup());
+ const restored=copy.create();assert.equal(restored.activeNote(),"Texto da pausa");
+ copy.tick(30000);assert.equal(await action(restored,"note","Em pausa"),true);
+ assert.equal(await action(restored,"resume"),true);assert.equal(restored.activeNote(),"Em pausa");
+ copy.tick(1500);assert.equal(await action(restored,"finish","Revisada"),true);
+ const record=restored.selectedRecord();
+ assert.equal(record.notes,"Revisada");assert.equal(record.musicTelemetry.readDurationMs,6500);
+ assert.equal(await action(restored,"reopen"),true);assert.equal(restored.activeNote(),"Revisada");
+ assert.equal(await action(restored,"cancel","Rascunho alternativo"),true);
+ assert.deepEqual(restored.selectedRecord(),record);
+ assert.equal(JSON.parse(copy.raw()).reading.books.legion.cancelled[0].notes,"Rascunho alternativo");
+});
+test("local feedback fields round-trip, reject tampering and survive reopening with deliberate note deletion",async()=>{
+ const h=harness(),r=h.create();
+ await action(r,"start");h.tick(5000);await action(r,"finish");
+ const ratings={intensity:"Fraca",length:"Curta",opening:"Adequada",peak:"Excessiva",ending:"Fraca",ambience:"Adequada",transitions:"Atrasadas"};
+ const save=value=>r.command("note",flow(r).book,flow(r).unit,r.token(),"Sintética",value);
+ assert.equal(await save(ratings),true);
+ const before=r.exportBackup();
+ for(const bad of [{intensity:"Não ouvi",peak:"Fraca"},{unknown:"Adequada"},{length:23},{peak:""},null,[],{transitions:"inválida"}]){
+  assert.equal(await save(bad),false);assert.equal(h.raw(),before);
+ }
+ assert.equal(await save("Não ouvi"),true);
+ assert.equal(r.selectedRecord().peak,"Sem avaliação");
+ const target=harness();target.tick(5000);
+ await target.create().restoreBackup(before);
+ const x=target.create();
+ assert.equal(await call(x,"selectUnit","legion","opening"),true);
+ assert.equal(await action(x,"reopen"),true);
+ assert.equal(await action(x,"finish",""),true);
+ const done=x.selectedRecord();
+ assert.equal(done.notes,"");
+ for(const [k,v] of Object.entries(ratings))assert.equal(done[k],v);
+ assert.equal(JSON.parse(target.raw()).reading.books.legion.superseded[0].record.notes,"Sintética");
+ await assert.rejects(harness().create().restoreBackup(before.replaceAll("Atrasadas","Outro valor")));
+});
+test("session annotation and timer commit together or both remain unchanged",async()=>{
+ const h=harness(),r=h.create();
+ await action(r,"start");await action(r,"note","Conservar");
+ const before=r.exportBackup();
+ for(const value of ["a".repeat(4001),12,null,{}])assert.equal(await action(r,"pause",value),false);
+ assert.equal(await r.command("note","legion","opening",r.token(),"novo",{peak:"Adequada"}),false);
+ assert.equal(await call(r,"note","legion","p1-ch04","outro"),false);
+ h.fail(true);assert.equal(await action(r,"pause","Outro texto"),false);h.fail(false);
+ assert.equal(r.activeNote(),"Conservar");assert.equal(flow(r).session.paused,false);
+ assert.equal(h.raw(),before);
+ await assert.rejects(harness().create().restoreBackup(before.replaceAll('"Conservar"','null')));
+});
