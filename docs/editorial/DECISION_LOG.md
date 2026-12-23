@@ -30,3 +30,12 @@ Este arquivo é **append-only em espírito**: não apagar críticas, medições 
 
 ## Modelo para novas entradas
 `Data / decisão / evidência verificável / falha ou hipótese / mudança executada / teste e resultado / impacto em cenas-motivos-duração / riscos e spoilers / próximo gate`.
+
+## 2026-12-23 · Marco 005 — #11, I/5 depende da fonte privada
+
+MOBI integral não localizado no ambiente, Drive ou anexos consultados. A estrutura aproximada não permite conferir limites, falas ou mudanças de ritmo. Mantidos os seis estados de I/5 e a Bíblia pendente. Nenhum áudio ouvido. Sem escrita Spotify.
+
+- Reproduzir com `node tools/editorial/pace.cjs` e `node tools/editorial/pace.test.cjs`. As 26 unidades usam os três cenários do handoff, sem atribuí-los ao leitor. I/5 tem ~5.402 palavras. A diferença de 7min17s entre extremos impede usar uma duração única como prova de cobertura. Os tempos pressupõem leitura uniforme e faixas consecutivas sem crossfade.
+- Controle I/3 via Spotify get_collection_items em 23/12. 16 URIs distintas, 3.077.770 ms até a opcional e 3.173.316 ms no total, confirmando os totais anteriores. A 135 ppm a versão estrutural de 7.394 palavras deixa 113 s sem música mesmo com a opcional. A contagem alternativa de 7.219 no handoff altera a estimativa. Reconciliar a edição antes de ajustar qualquer faixa. Sem medição pessoal. I/2 e I/4 ainda sem identificação inequívoca para comparar repetições.
+- Controle I/4 rejeitado apesar de ~39:15 exceder até a estimativa lenta de 34:35. Alongar a lista não corrige a falta de intensidade ou o uso de fundo genérico. Teste sintético com duração exata e entrada 120 s atrasada detectou desvio. O cálculo local reutiliza HSScoreAlignment e informa déficit separadamente. Não certifica a intenção do final.
+- Retomar com o MOBI privado integral. Conferir limites e aspas, estabelecer famílias musicais pelo livro e mapear I/5 antes de pesquisar versões. Em revisão independente, confrontar cada retorno com os três capítulos anteriores e testar também silêncio ou substituição, picos tardios sobre fala, transições e final nos três ritmos. Exigir evidência auditiva separada. Só após autorização criar lista nova e reler ordem, URIs e durações. Prosseguir na mesma fila sem expor mapas.

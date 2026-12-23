@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hs-editorial-state-1.0",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "sourceOfTruth": "docs/editorial/OPERATING_SYSTEM.md",
   "book": {
     "slug": "legion",
@@ -128,7 +128,7 @@
       "reader": "NOT_READ",
       "spotifyPlaylistUri": null,
       "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "notes": "NO-GO: MOBI integral indisponível. Estimativas estruturais a 135, 145 e 165 ppm: 40:01, 37:15 e 32:44. Sem seleção, escuta ou alinhamento. Ver Marco 005."
     },
     {
       "unitId": "p1-ch06",
