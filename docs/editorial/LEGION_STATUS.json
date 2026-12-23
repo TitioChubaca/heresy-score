@@ -121,14 +121,14 @@
       "unitId": "p1-ch05",
       "sequenceIndex": 6,
       "source": "NOT_MAPPED",
-      "editorial": "NOT_STARTED",
+      "editorial": "DRAFT",
       "catalog": "NONE",
-      "temporal": "NOT_TESTED",
+      "temporal": "QA_FAILED",
       "audio": "UNVERIFIED",
       "reader": "NOT_READ",
       "spotifyPlaylistUri": null,
       "catalogEvidence": null,
-      "notes": "NO-GO: MOBI integral indisponível. Estimativas estruturais a 135, 145 e 165 ppm: 40:01, 37:15 e 32:44. Sem seleção, escuta ou alinhamento. Ver Marco 005."
+      "notes": "Marco 006. MOBI integral disponível nesta execução. Perfil lexical privado e três montagens provisórias. Variação interna falhou. Sem mapa semântico integral, playlist criada, escuta ou aprovação."
     },
     {
       "unitId": "p1-ch06",

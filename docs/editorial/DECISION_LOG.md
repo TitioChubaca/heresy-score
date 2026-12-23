@@ -39,3 +39,19 @@ MOBI integral não localizado no ambiente, Drive ou anexos consultados. A estrut
 - Controle I/3 via Spotify get_collection_items em 23/12. 16 URIs distintas, 3.077.770 ms até a opcional e 3.173.316 ms no total, confirmando os totais anteriores. A 135 ppm a versão estrutural de 7.394 palavras deixa 113 s sem música mesmo com a opcional. A contagem alternativa de 7.219 no handoff altera a estimativa. Reconciliar a edição antes de ajustar qualquer faixa. Sem medição pessoal. I/2 e I/4 ainda sem identificação inequívoca para comparar repetições.
 - Controle I/4 rejeitado apesar de ~39:15 exceder até a estimativa lenta de 34:35. Alongar a lista não corrige a falta de intensidade ou o uso de fundo genérico. Teste sintético com duração exata e entrada 120 s atrasada detectou desvio. O cálculo local reutiliza HSScoreAlignment e informa déficit separadamente. Não certifica a intenção do final.
 - Retomar com o MOBI privado integral. Conferir limites e aspas, estabelecer famílias musicais pelo livro e mapear I/5 antes de pesquisar versões. Em revisão independente, confrontar cada retorno com os três capítulos anteriores e testar também silêncio ou substituição, picos tardios sobre fala, transições e final nos três ritmos. Exigir evidência auditiva separada. Só após autorização criar lista nova e reler ordem, URIs e durações. Prosseguir na mesma fila sem expor mapas.
+
+## 2026-12-23 · Marco 006 — #11, fonte recebida e estudo privado de I/5
+
+O anexo privado resolveu a ausência do Marco 005 nesta execução. PalmDOC com tamanho descomprimido conferido e UTF-8 estrito. Perfil lexical das 26 unidades, excluindo sumários e material posterior. Caderno privado iniciado. A leitura semântica completa do livro e a Bíblia consolidada continuam pendentes. NOT_MAPPED preservado.
+
+I/5 tem 5.275 tokens lexicais incluindo subtítulo e 104 parágrafos iniciados por aspas. Estes somam 1.871 tokens e são uma aproximação de fala. A diferença ante 5.402 decorre das contagens distintas. O arquivo estrutural histórico fica intacto.
+
+| ppm | leitura uniforme | sequência em ms | saldo arredondado | déficit se blocos com aspas levam 15% mais tempo |
+| --- | --- | --- | --- | --- |
+| 135 | 39:04 | 2400310 | +56 s | 69 s |
+| 145 | 36:23 | 2218236 | +35 s | 81 s |
+| 165 | 31:58 | 1941045 | +23 s | 79 s |
+
+Três ordens privadas, 18 gravações distintas mais uma reserva de 147093 ms. Spotify query_catalog e get_entity conferidos por URI, álbum, duração e disponibilidade nesta sessão. Zero coincidência de URI com I/3, comparação incompleta com I/2 e I/4. Sem playlist criada ou readback de lista, manter NONE. Sem escuta, manter UNVERIFIED.
+
+Primeiro ensaio teve entrada 43 s antecipada e cobertura deslocada em 85 s. Após revisão, cinco entradas e três coberturas provisórias por versão tiveram desvios máximos de 29 s e 4 s em ritmo constante. Estresse ±15% no tempo dos parágrafos iniciados por aspas excedeu os limites, com desvio de entrada de até 134 s. QA_FAILED. A reserva cobre duração, sem corrigir sincronismo. Conferência independente dos cumulativos a partir do CSV exportado, sem validação humana ou segundo editor. Duas sequências concentram 7/12 faixas de um álbum. Comparar alternativas em escuta e confrontar todas as hipóteses com leitura integral antes de aprovar. Nenhuma mudança de produto.
