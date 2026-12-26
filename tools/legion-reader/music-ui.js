@@ -131,6 +131,11 @@ function soundtrack(panel){
  box.append(status);
  if(!flow.session)linking(box);
  else box.append(el("small","muted","Vínculo fixo durante a sessão. Volte aqui para controlar o cronômetro."));
+ if(flow.session&&id){
+  const monitor=el("p","player-observation muted");
+  monitor.textContent=reader.bookmark()?.playlistId===id?"Posição salva nesta sessão.":"";
+  box.append(monitor);
+ }
  const settings=section("Conexão Spotify");
  if(player.connected())settings.append(actionButton("Desconectar",()=>{coupled=false;player.disconnect();refresh()}));
  else{
@@ -166,4 +171,40 @@ async function restoreLogin(){
  if(book===flow.book&&unit&&flow.commands.includes("selectUnit"))await reader.command("selectUnit",book,unit,reader.token());
  if(key)announce("Spotify conectado. Escolha como controlar a música.");
  refresh();
+}
+
+// Preserve the live form, focus and scroll across Android app switches.
+// Only the short, locked local commit is shared with manual commands.
+let pendingObservation=null;
+function watchReturn(){
+ let timer;
+ async function check(returning){
+  if(document.hidden||page!=="reading"||!flow?.session||flow.busy||!reader.available())return;
+  const node=document.querySelector(".player-observation"),id=playlist();
+  if(!node||!id)return;
+  if(!player.connected()||!navigator.onLine){
+   if(returning)node.textContent="Leitura preservada. Confira a reprodução no Spotify.";
+   return;
+  }
+  if(flow.session.paused&&!returning)return;
+  const result=await player.observe(id);
+  if(!result||!node.isConnected||document.hidden||flow.busy||playlist()!==id)return;
+  node.textContent=result.text;
+  const point=result.point,last=reader.bookmark();
+  if(!point||flow.session.paused||pendingObservation||
+     last?.playlistId===id&&last.uri===point.uri&&last.positionMs===point.positionMs)return;
+  const editor=document.querySelector('[aria-label="Notas em andamento"]');
+  pendingObservation=reader.command("bookmark",flow.book,flow.unit,reader.token(),point,editor?.value);
+  try{
+   if(!await pendingObservation){node.textContent+=" · posição não salva";return}
+   if(noteDraft&&editor?.isConnected)noteDraft.scope=JSON.stringify([flow.book,flow.unit,true,reader.revision()]);
+  }finally{pendingObservation=null}
+ }
+ function resume(){
+  clearTimeout(timer);
+  if(!document.hidden)timer=setTimeout(()=>check(true),250);
+ }
+ document.addEventListener("visibilitychange",resume);
+ for(const event of ["pageshow","focus","online","offline"])addEventListener(event,resume);
+ setInterval(()=>check(false),12000);
 }

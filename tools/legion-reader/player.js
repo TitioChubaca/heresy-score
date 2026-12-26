@@ -2,6 +2,7 @@
 // Session credentials are held in memory. No account or token in the reading profile.
 function createPlayer(scope,display){
  const redirect=location.origin+"/index.html",pendingKey="archivum-pkce";
+ let observing=false,observationEpoch=0;
  let preferred=null,auth={},generation=0,busy=false,blockedUntil=0,deferredPause=null;
  const current=t=>generation===t.generation&&t.scope===scope()&&reader.available();
  const capture=()=>({generation,scope:scope()});
@@ -29,9 +30,11 @@ function createPlayer(scope,display){
  const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
  async function login(clientId){
   if(!/^[a-fA-F0-9]{32}$/.test(clientId))return display("Confira o Client ID público de 32 caracteres.");
+  const before=capture();
   const verifier=base64(crypto.getRandomValues(new Uint8Array(48))),state=crypto.randomUUID();
   const challenge=base64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(pendingKey,JSON.stringify({clientId,verifier,state,time:Date.now(),key:scope()}));
+  if(!current(before))return display("A unidade mudou. Autorize novamente.");
+  sessionStorage.setItem(pendingKey,JSON.stringify({clientId,verifier,state,time:Date.now(),key:before.scope,revision:reader.revision()}));
   const params=new URLSearchParams({client_id:clientId,response_type:"code",redirect_uri:redirect,state,
    scope:"user-read-playback-state user-modify-playback-state playlist-read-private",code_challenge_method:"S256",code_challenge:challenge});
   location.assign("https://accounts.spotify.com/authorize?"+params);
@@ -42,7 +45,9 @@ function createPlayer(scope,display){
   history.replaceState(null,"",redirect);
   try{
    const data=JSON.parse(sessionStorage.getItem(pendingKey));sessionStorage.removeItem(pendingKey);
-   if(!data||data.state!==q.get("state")||Date.now()-data.time>600000||!q.get("code")||q.has("error"))throw Error();
+   if(!data||q.getAll("state").length!==1||q.getAll("code").length!==1||!q.get("code")||q.has("error")||
+      data.state!==q.get("state")||!Number.isFinite(data.time)||data.time>Date.now()||Date.now()-data.time>600000||
+      data.revision!==reader.revision()||!reader.available())throw Error();
    auth.clientId=data.clientId;
    await read.token({grant_type:"authorization_code",client_id:data.clientId,code:q.get("code"),redirect_uri:redirect,code_verifier:data.verifier});
    return data.key;
@@ -93,8 +98,29 @@ function createPlayer(scope,display){
  }
  function choose(device){
   if(busy)return display("Aguarde o player antes de trocar de aparelho.");
-  preferred=device;
+  observationEpoch++;preferred=device;
   display(device?"Destino para início · "+device.name:"Usando o aparelho ativo no Spotify.");
+ }
+ // Passive reads never send a command or change the timer. Reject a result if
+ // a user action, account switch, device change or newer session overtook it.
+ async function observe(id){
+  if(observing||busy||!auth.accessToken||!id||!navigator.onLine||Date.now()<blockedUntil)return;
+  const epoch=observationEpoch,t=capture(),revision=reader.revision();
+  const valid=()=>epoch===observationEpoch&&current(t)&&revision===reader.revision();
+  observing=true;
+  try{
+   const p=await read.query("/me/player");
+   if(!valid())return;
+   if(!p.device?.id||p.device.is_active!==true||p.device.is_restricted||p.device.is_private_session||
+      preferred&&preferred.id!==p.device.id)return {text:"Player indisponível ou restrito."};
+   if(p.context?.uri!=="spotify:playlist:"+id)return {text:"Outra lista ativa ou contexto indisponível."};
+   if(!/^spotify:track:[A-Za-z0-9]{22}$/.test(p.item?.uri)||!Number.isSafeInteger(p.progress_ms)||
+      p.progress_ms<0||!Number.isSafeInteger(p.item.duration_ms)||p.progress_ms>=p.item.duration_ms||
+      typeof p.is_playing!=="boolean")return {text:"Sem posição confirmada."};
+   return {text:(p.is_playing?"Tocando":"Em pausa")+" · "+(p.item.name||"Faixa")+" · "+formatTime(p.progress_ms),
+    point:{uri:p.item.uri,positionMs:p.progress_ms,playlistId:id}};
+  }catch(e){if(valid())return {text:message(e.status)}}
+  finally{observing=false}
  }
  async function run(action,id,verdict){
   if(busy){
@@ -103,7 +129,7 @@ function createPlayer(scope,display){
   }
   if(!auth.accessToken||!id||!navigator.onLine)return display("Leitura independente. Confira conexão e vínculo com Spotify.");
   if(Date.now()<blockedUntil)return display(message(429));
-  busy=true;
+  observationEpoch++;busy=true;
   const t=capture(),uri="spotify:playlist:"+id;
   display("Consultando o player…");
   try{
@@ -128,6 +154,8 @@ function createPlayer(scope,display){
     return display((player.is_playing?"Tocando":"Em pausa")+" · "+(player.item?.name||"Faixa indisponível")+" · "+formatTime(player.progress_ms||0));
    }
    if(!["start","restore"].includes(action)&&!match)return display("Outra lista ou contexto ausente. Nenhum comando enviado. Use Tocar do início para selecionar esta unidade.");
+   const restriction={pause:"pausing",resume:"resuming",next:"skipping_next",previous:"skipping_prev"}[action];
+   if(restriction&&player.actions?.disallows?.[restriction])return display("Controle indisponível neste player.");
    if(action==="pause"&&!player.is_playing)return display("Spotify já está pausado.");
    if(action==="resume"&&player.is_playing)return display("Playlist já está tocando.");
    let device=player.device;
@@ -160,7 +188,8 @@ function createPlayer(scope,display){
    if(!current(t))return;
    const after=await read.query("/me/player");
    if(!current(t))return;
-   const observed=(op!=="seek"||after.item?.uri===player.item.uri&&Number.isInteger(after.progress_ms)&&Math.abs(after.progress_ms-position)<3500)&&
+   const observed=!!after.item?.uri&&after.device?.is_active===true&&!after.device?.is_restricted&&
+    (op!=="seek"||after.item?.uri===player.item.uri&&Number.isInteger(after.progress_ms)&&Math.abs(after.progress_ms-position)<3500)&&
     (!target||(after.item?.uri===target.uri&&Number.isInteger(after.progress_ms)&&Math.abs(after.progress_ms-target.positionMs)<3500))&&
     (!["next","previous"].includes(op)||!!after.item?.uri&&after.item.uri!==player.item?.uri)&&after.context?.uri===uri&&after.device?.id===device.id&&after.is_playing===(op==="seek"?player.is_playing:op!=="pause");
    if(observed&&flow.session?.paused&&action==="pause"&&after.item?.uri?.startsWith("spotify:track:")&&Number.isInteger(after.progress_ms)){
@@ -176,5 +205,5 @@ function createPlayer(scope,display){
    if(queued&&current(queued.t))run("pause",queued.id);
   }
  }
- return {devices,choose,preferred:()=>preferred,login,callback,disconnect,run,lists,redirect,connected:()=>!!auth.accessToken,isBusy:()=>busy};
+ return {observe,devices,choose,preferred:()=>preferred,login,callback,disconnect,run,lists,redirect,connected:()=>!!auth.accessToken,isBusy:()=>busy};
 }

@@ -231,3 +231,16 @@ test("gap recovery is same-profile, idempotent, stale-safe and atomic",async()=>
  assert(await call(r,"selectUnit","legion","p1-ch05"));assert(await action(r,"start"));
  await assert.rejects(r.recoverMissing(text));
 });
+test("a corrected track verdict replaces the old one in history and backup",async()=>{
+ const h=harness(),r=h.create();
+ await action(r,"start");
+ for(const verdict of ["Encaixou","Fora de cena"]){
+  h.tick(2000);
+  assert(await action(r,"mark",{uri:"spotify:track:"+"b".repeat(22),title:"Teste",artist:"A",verdict}));
+ }
+ await action(r,"finish");
+ const dest=harness();await dest.create().restoreBackup(r.exportBackup());
+ const marks=dest.create().history()[0].record.trackFeedback;
+ assert.equal(marks.length,1);assert.equal(marks[0].verdict,"Fora de cena");
+ assert.equal(marks[0].elapsedMs,4000);
+});

@@ -35,7 +35,15 @@ function externalList(box,book,unit,score){
   };
   box.append(launch);
  }
- box.append(link);if(!player.connected())box.append(el("small","muted","Toque em Play no Spotify e volte aqui. Pausar o relógio não pausa o áudio."));
+ box.append(link);
+ if(/Android/i.test(navigator.userAgent)){
+  const native=el("a","android-link","Abrir no aplicativo Android ↗");
+  native.href="intent://open.spotify.com/playlist/"+score.id+
+   "#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url="+encodeURIComponent(link.href)+";end";
+  native.rel="noopener noreferrer";native.target="_blank";
+  box.append(native);
+ }
+ if(!player.connected())box.append(el("small","muted","Toque em Play no Spotify e volte aqui. Pausar o relógio não pausa o áudio."));
  if(flow.session&&score.durations){
   const tracks=score.durations.map(durationMs=>({durationMs}));
   const marker=el("strong","music-position"),adjust=el("div","time-adjust");

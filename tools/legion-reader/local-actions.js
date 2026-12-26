@@ -9,7 +9,9 @@ function localAction(d,command,args,now,E){
   d.active.lastSpotifyProgress={...args[1],capturedAt:now};
  }else if(command==="mark"){
   if(!d.active||d.active.chapter!==chapter)throw Error("mark scope");
-  d.active.trackFeedback.push({...args[1],elapsedMs:E.elapsed(d,now),markedAt:new Date(now).toISOString()});
+  const marks=d.active.trackFeedback,idx=marks.findIndex(m=>m.uri===args[1].uri);
+  const mark={...args[1],elapsedMs:E.elapsed(d,now),markedAt:new Date(now).toISOString()};
+  if(idx<0)marks.push(mark);else marks[idx]=mark;
  }else if(command==="note"){
   const [,notes,ratings]=args;
   if(d.active){

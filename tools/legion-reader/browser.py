@@ -93,6 +93,11 @@ def main():
             link=page.get_by_role("link",name="Abrir no Spotify ↗")
             expect(link).to_have_attribute("href","https://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0")
             expect(link).to_have_attribute("rel","noopener noreferrer")
+            from urllib.parse import unquote
+            native=page.locator(".android-link")
+            target=native.get_attribute("href")
+            assert target.startswith("intent://open.spotify.com/playlist/2RIbcZaWryxP2kKw4GhEi0#Intent;scheme=https;package=com.spotify.music;")
+            check("Android intent targets the same list and HTTPS fallback",unquote(target.split("S.browser_fallback_url=")[1])==link.get_attribute("href")+";end")
             expect(page.locator("body")).to_have_attribute("data-events","1")
             check("combined start saved before Spotify handoff",page.locator("body").get_attribute("data-saved")=="true" and page.locator("body").get_attribute("data-target")==link.get_attribute("href"))
             click(page,"+30 s")

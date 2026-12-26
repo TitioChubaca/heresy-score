@@ -353,6 +353,30 @@ def exercise(browser, url, tmp):
     expect(page.get_by_label("Notas em andamento")).to_have_value("preservada ao conectar")
     assert state(page)["reading"]["active"]["chapter"]==6
     print("PASS active Legion I/5 draft survives authorization redirect")
+    monitor=page.locator(".player-observation")
+    assert monitor.count()==1
+    saved_writes=len(writes)
+    player["context"]={"uri":"spotify:playlist:"+LISTS[5][0]}
+    player.update(is_playing=True,progress_ms=8700)
+    draft=page.get_by_label("Notas em andamento")
+    draft.fill("retorno preservado")
+    page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    expect(monitor).to_contain_text("Teste A")
+    page.wait_for_function("()=>JSON.parse(localStorage.getItem('hs-archivum-020')).reading.active.lastSpotifyProgress?.positionMs===8700")
+    expect(draft).to_be_focused()
+    expect(draft).to_have_value("retorno preservado")
+    player["context"]={"uri":"spotify:playlist:"+LISTS[6][0]}
+    page.evaluate("window.dispatchEvent(new Event('focus'))")
+    expect(monitor).to_contain_text("Outra lista")
+    assert state(page)["reading"]["active"]["lastSpotifyProgress"]["positionMs"]==8700
+    context.set_offline(True)
+    expect(monitor).to_contain_text("Leitura preservada")
+    context.set_offline(False)
+    expect(monitor).to_contain_text("Outra lista")
+    assert len(writes)==saved_writes
+    click(page,"Pausar")
+    assert state(page)["reading"]["active"]["paused"]
+    print("PASS pageshow, focus, offline and online preserve position and draft without playback writes")
     assert not errors, errors
     print("PASS mobile archive, visibility, search, original art, no external traffic")
     context.close()

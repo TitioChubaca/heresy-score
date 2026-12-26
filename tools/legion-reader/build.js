@@ -49,6 +49,7 @@ function view(){
  v=replace(v,'"sync","verify"]);','"note","bookmark","scene","mark","cancel","reopen"]);');
  v=replace(v,'mode="covers",query=""','mode=matchMedia("(max-width: 560px)").matches?"list":"covers",query=""');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note,intensity){
+ if(pendingObservation)await pendingObservation;
  if(!flow||flow.busy||!flow.commands.includes(command))return;
  if(player.isBusy()&&coupled&&["start","resume"].includes(command))return announce("Aguarde a resposta do player.");
  if(command==="finish"&&!confirm("Concluir esta unidade e registrar o tempo?"))return;
@@ -93,7 +94,7 @@ addEventListener("storage",e=>{if(e.key===HSLegionLocal.KEY||e.key===null)refres
 setInterval(()=>{document.querySelector(".music-position")?.update();const node=document.querySelector(".session-status");if(node&&flow?.session)node.textContent=(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(reader.elapsed())},250);
 function numeral(n){const img=el("img","numeral");img.src="/numeral-"+n+".png";img.alt=HSInterface.ordinal(n);return img}
 $("reader").onclick=()=>{page="reading";render()};
-refresh();restoreLogin();`);
+refresh();restoreLogin();watchReturn();`);
  v=replace(v,'panel.append(sel,el("h2","",u.label),el("p","flow-state",labels[u.status]));','if(flow.session)panel.append(el("h2","",u.label));else{panel.append(sel);deck(panel,b.id,u)}');
  v=replace(v,'panel.append(el("p","muted","Perfil local isolado · sem sincronização remota"));','');
  v=replace(v,'panel.append(feedback);soundtrack','if(feedback.textContent&&flow.status!=="ok")panel.append(feedback);soundtrack');
