@@ -218,4 +218,18 @@ def main():
             try: process.wait(timeout=10)
             except subprocess.TimeoutExpired: process.kill();process.wait()
 
-if __name__=="__main__": main()
+def run_mobile(suite):
+    try:
+        suite()
+    except Exception as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            # Expose source locations even when the log download is unavailable.
+            # Never include page contents, response bodies or OAuth parameters.
+            import traceback
+            for frame in traceback.extract_tb(error.__traceback__):
+                source = pathlib.Path(frame.filename).resolve()
+                if source.parent == ROOT / "tools/legion-reader":
+                    print(f"::error file={source.relative_to(ROOT)},line={frame.lineno}::{type(error).__name__} in {frame.name}", flush=True)
+        raise
+
+if __name__=="__main__": run_mobile(main)

@@ -10,7 +10,7 @@ import tempfile
 import time
 from urllib.parse import parse_qs, urlsplit, urlencode
 from playwright.sync_api import sync_playwright, expect
-from browser import click, reading, state
+from browser import click, reading, state, run_mobile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PLAYLIST = "A" * 22
@@ -375,6 +375,7 @@ def exercise(browser, url, tmp):
     expect(monitor).to_contain_text("Outra lista")
     assert len(writes)==saved_writes
     click(page,"Pausar")
+    expect(page.get_by_role("button", name="Retomar", exact=True)).to_be_visible()
     assert state(page)["reading"]["active"]["paused"]
     print("PASS pageshow, focus, offline and online preserve position and draft without playback writes")
     assert not errors, errors
@@ -406,4 +407,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_mobile(main)
