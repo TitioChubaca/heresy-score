@@ -246,6 +246,39 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
    return true;
   })}catch{return false}finally{busy=false}
  }
+ function stats(slug){
+  const b=state.books[slug],logs=Object.values(b.done);
+  return {total:logs.reduce((n,r)=>n+r.musicTelemetry.readDurationMs,0),
+   latest:logs.reduce((n,r)=>Math.max(n,Date.parse(r.finishedAt)),0),
+   paused:b.active?.paused,chapter:b.active?.chapter};
+ }
+ // Same-profile gap recovery. No trust in preview counts, no changes to live sessions or credentials.
+ async function recoverMissing(text){
+  if(!locks||busy||!raw||!check()||state.active)fail();
+  const incoming=parse(text);
+  if(incoming.id!==profile.id||incoming.revision<1)fail();
+  busy=true;
+  try{return await lock(()=>{
+   if(!current())fail();
+   const draft=copy(profile),s=draft.reading;
+   let added=0;
+   for(const [slug,source] of Object.entries(incoming.reading.books)){
+    const target=s.books[slug];
+    for(const [n,r] of Object.entries(source.done)){
+     if(target.done[n]||target.pendingReopens?.[n]||target.active?.chapter===+n)continue;
+     target.done[n]=r;
+     added++;
+    }
+   }
+   if(!added)return 0;
+   s.done=s.books[s.activeBookSlug].done;
+   draft.revision++;
+   write(draft);
+   state=s;
+   unit=next(state.activeBookSlug);
+   return added;
+  })}finally{busy=false}
+ }
  function selectedRecord(){const u=R.unitById(state.activeBookSlug,unit);return copy(state.done[u.index]||null)}
  function history(){return R.get(state.activeBookSlug).units.filter(u=>state.done[u.index]).map(u=>({id:u.id,label:u.label,record:copy(state.done[u.index])}))}
  function exportBackup(){if(!check()||busy||raw===null)throw Error("Sem snapshot persistido");return raw}
@@ -256,7 +289,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   try{await lock(()=>{if(raw!==null||!current())throw Error("Destino ocupado");write(parsed);blocked=true})}
   finally{busy=false}
  }
- return Object.freeze({bookmark:()=>copy(state.active?.lastSpotifyProgress||null),linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
+ return Object.freeze({bookmark:()=>copy(state.active?.lastSpotifyProgress||null),stats,recoverMissing,linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
   available:()=>check()&&!!locks,hasStorage:()=>raw!==null,elapsed:()=>state.active?Math.max(0,E.elapsed(state,now())):null});
 }
 root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT,feedback:copy(feedback)});

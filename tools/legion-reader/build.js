@@ -67,6 +67,10 @@ function view(){
  return ok;
 }
 `);
+ v=replace(v,"info.append(bar);",`info.append(bar);
+ const stat=reader.stats(b.id);
+ if(stat.latest)info.append(el("p","book-time muted","Tempo concluído · "+formatTime(stat.total)+" · Último registro em "+new Date(stat.latest).toLocaleDateString("pt-BR")));
+ if(stat.chapter)info.append(el("strong","book-session",(stat.paused?"Pausada":"Em leitura")+" · "+flow.units.find(x=>x.index===stat.chapter)?.label));`);
  v=replace(v,'el("span","volume",HSInterface.ordinal(b.order))','numeral(b.order)');
  v=replace(v,'["Sincronização",b.confirmed===null?"Não confirmada":b.confirmed+(b.confirmed===1?" registro confirmado":" registros confirmados")],["Narrativa",b.prefix+(b.prefix===1?" unidade autorizada":" unidades autorizadas")],["Música",b.prepared===null?"Não preparada":"Preparação autorizada · unidade "+b.prepared]', '["Sincronização","Somente local"],["Acervo",b.id==="legion"?"Fichas pessoais":"Por progresso"],["Música","Spotify por unidade"]');
  v=replace(v,'info.append(el("p","muted",summary?.pending===null?"Diário não verificado":(summary?.pending??0)+" pendências · "+(summary?.conflicts??0)+" conflitos"));','');

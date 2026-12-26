@@ -26,5 +26,41 @@
       316400,
       95546
     ]
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch05",
+    "sequenceIndex": 6,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:2jfRvtEJhRVRE80FesUinY",
+    "tracksVerified": 13,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch06",
+    "sequenceIndex": 7,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:0FBFOlTm2DXRplGmkLNxcG",
+    "tracksVerified": 12,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch07",
+    "sequenceIndex": 8,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:2KN1IVRhrJKFjxCmO3uKKr",
+    "tracksVerified": 17,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch08",
+    "sequenceIndex": 9,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:3N3sH9nZgrUK2M3iefjPRB",
+    "tracksVerified": 9,
+    "editorial": "provisional"
   }
 ]

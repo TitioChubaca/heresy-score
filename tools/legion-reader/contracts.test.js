@@ -179,8 +179,11 @@ test("historical projection gates facts, artwork and relationships; no Legion or
   const data=JSON.parse(fs.readFileSync(path.join(dir,"archive.json")));
   for(const prefix of [0,-1,1.1,26,"1",null])assert.equal(project(data,"fulgrim",prefix),null);
   assert.equal(project(data,"legion",1),null);
+  assert.equal(project(data,"flight-of-the-eisenstein",18),null);
+  assert.equal(project(data,"descent-of-angels",6).cards.length,16);
+  assert.equal(project(data,"descent-of-angels",8).cards.length,19);
   for(const book of Object.keys(data.books)){
-   for(const n of [1,2,3,4,6]){
+   for(const n of [1,2,3,4,6,7,8,17]){
     const x=project(data,book,n);
     assert(x.cards.length);
     for(const c of x.cards){assert(c.unlock<=n);assert(c.facts.every(f=>f.ch<=n))}
@@ -208,4 +211,23 @@ test("timed markers survive pause, reopen and backup without recording while pau
  const loaded=harness(r.exportBackup()).create();
  const marks=loaded.history()[0].record.sceneMarkers;
  assert.equal(marks.length,1);assert.equal(marks[0].elapsedMs,11000);
+});
+test("gap recovery is same-profile, idempotent, stale-safe and atomic",async()=>{
+ const h=harness(),r=h.create();
+ assert(await action(r,"start"));h.tick(75000);assert(await action(r,"finish","retida"));
+ const before=r.exportBackup(),backup=JSON.parse(before);
+ const record=backup.reading.done[1];
+ backup.reading.books.fulgrim.done[1]=clone(record);
+ record.notes=backup.reading.books.legion.done[1].notes="conflito";
+ const text=JSON.stringify(backup),stale=h.create();
+ await assert.rejects(r.recoverMissing(JSON.stringify({...backup,id:crypto.randomUUID()})));
+ h.fail(true);await assert.rejects(r.recoverMissing(text));h.fail(false);
+ assert.equal(h.raw(),before);
+ assert.equal(await r.recoverMissing(text),1);
+ assert.equal(await r.recoverMissing(text),0);
+ await assert.rejects(stale.recoverMissing(text));
+ assert.equal(r.stats("fulgrim").total,75000);
+ assert.equal(h.create().history()[0].record.notes,"retida");
+ assert(await call(r,"selectUnit","legion","p1-ch05"));assert(await action(r,"start"));
+ await assert.rejects(r.recoverMissing(text));
 });

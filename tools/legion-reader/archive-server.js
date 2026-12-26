@@ -2,7 +2,7 @@
 // PC-only extraction. No legacy scripts, future books, external URLs or atlas in the PWA.
 const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
 function extract(read,repo){
- const context={window:{}};
+ const context={window:{HS_DESCENT_DATA:{slug:"descent-of-angels",people:[],archive:[]}}};
  for(const file of ["eisenstein-compendium","fulgrim-score","visual-registry"])
   vm.runInNewContext(read("data/"+file+".js"),context);
  const v=context.window.HS_FULGRIM_DATA;
@@ -17,8 +17,8 @@ function extract(read,repo){
    ...records.map(p=>({name:p.name,role:p.kindLabel,group:p.kindLabel,kind:"Arquivo",unlock:p.unlock,facts:[]}))]
  }
  const atlas=file=>fs.readFileSync(path.join(repo,"assets/visuals",file)).toString("base64");
- const vi=context.window.HSReaderVisuals.known("descent-of-angels",6);
- return {relations,books:{
+ const vi=context.window.HSReaderVisuals.known("descent-of-angels",25);
+ return {relations,calibanRelations:context.window.HS_DESCENT_DATA.relations,books:{
   "flight-of-the-eisenstein":historical(context.people,context.archiveRecords),
   fulgrim:historical(v.people,v.archive),
   "descent-of-angels":vi.map(p=>({
@@ -29,12 +29,12 @@ function extract(read,repo){
  },portraits:atlas("caliban-characters-v0190.webp"),places:atlas("caliban-first-archive.webp")};
 }
 function project(data,book,prefix){
- if(!Object.hasOwn(data.books,book)||!Number.isInteger(prefix)||prefix<1||prefix>25)return null;
+ if(!Object.hasOwn(data.books,book)||!Number.isInteger(prefix)||prefix<1||prefix>(book==="flight-of-the-eisenstein"?17:25))return null;
  const cards=data.books[book].filter(p=>Number.isInteger(p.unlock)&&p.unlock>=1&&p.unlock<=prefix)
   .map(p=>({...p,facts:p.facts.filter(f=>f.ch>0&&f.ch<=prefix)}));
- if(book==="fulgrim"){
+ if(book==="fulgrim"||book==="descent-of-angels"){
   const names=new Set(cards.filter(p=>p.kind==="Pessoa").map(p=>p.name));
-  for(const rel of data.relations){
+  for(const rel of book==="fulgrim"?data.relations:data.calibanRelations){
    if(rel.unlock>prefix||!names.has(rel.a)||!names.has(rel.b))continue;
    for(const p of cards)if(p.name===rel.a||p.name===rel.b)
     p.facts.push({ch:rel.unlock,text:rel.label+" · "+(p.name===rel.a?rel.b:rel.a)});

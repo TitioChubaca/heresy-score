@@ -64,6 +64,8 @@ function createPlayer(scope,display){
     tracks.push({uri:track.uri,title:track.name,durationMs:track.duration_ms});
    }
    if(!page.next){
+    const catalog=reader.linked()?null:scoreFor(flow.book,flow.unit);
+    if(catalog?.count&&(catalog.id!==id||tracks.length!==catalog.count))return null;
     const saved=reader.bookmark();
     if(delta==="tail"){
      const score=scoreFor(flow.book,flow.unit);
@@ -76,7 +78,7 @@ function createPlayer(scope,display){
      const index=tracks.findIndex(x=>x.uri===saved.uri);
      return saved.positionMs<tracks[index].durationMs?{index,positionMs:saved.positionMs,uri:saved.uri}:null;
     }
-    const ms=reader.elapsed()+delta;
+    const ms=Math.max(0,reader.elapsed()+delta);
     if(ms>=tracks.reduce((sum,x)=>sum+x.durationMs,0))return null;
     const target=locate(tracks,ms);
     return {...target,uri:tracks[target.index].uri};

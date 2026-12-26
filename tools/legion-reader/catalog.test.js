@@ -4,7 +4,7 @@ const w={};vm.runInNewContext(domain(),{window:w});
 const registry=w.HSBookRegistry,base=rows[0];
 test("playlist belongs only to verified full unit identity",()=>{
  const c=project(registry,rows);
- assert.equal(Object.keys(c).length,1);
+ assert.equal(Object.keys(c).length,5);
  assert.equal(c["legion:4"].total,3173316);
  assert(!c["legion:16"]);
  assert.deepEqual(project(registry,[{...base,catalog:"PLAYLIST_EXISTS_UNVERIFIED"}]),{});
@@ -12,4 +12,21 @@ test("playlist belongs only to verified full unit identity",()=>{
   assert.throws(()=>project(registry,[{...base,...change}]));
  }
  assert.throws(()=>project(registry,[base,base]));
+});
+
+test("issue 12 order confirmations are exclusive to Legion I/5–8",()=>{
+ const expected=new Map([
+  [5,{id:"2jfRvtEJhRVRE80FesUinY",count:13,provisional:true}],
+  [6,{id:"0FBFOlTm2DXRplGmkLNxcG",count:12,provisional:true}],
+  [7,{id:"2KN1IVRhrJKFjxCmO3uKKr",count:17,provisional:true}],
+  [8,{id:"3N3sH9nZgrUK2M3iefjPRB",count:9,provisional:true}],
+ ]);
+ const c=project(registry,rows);
+ for(const b of registry.list())for(const u of b.units){
+  const actual=c[registry.playlistKey(b.slug,u.index)];
+  if(b.slug==="legion"&&u.id==="p1-ch03")continue;
+  assert.deepEqual(actual,b.slug==="legion"&&u.part===1?expected.get(u.chapterNumber):undefined);
+ }
+ for(const change of [{tracksVerified:0},{editorial:"approved"},{durations:[]},{unitId:"p2-ch05"},{book:"fulgrim"}])
+  assert.throws(()=>project(registry,[{...rows[1],...change}]));
 });

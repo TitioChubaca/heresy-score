@@ -18,6 +18,14 @@ URI = "spotify:playlist:" + PLAYLIST
 TRACK = "spotify:track:" + "B" * 22
 
 
+LISTS = {
+    5: ("2jfRvtEJhRVRE80FesUinY", 13),
+    6: ("0FBFOlTm2DXRplGmkLNxcG", 12),
+    7: ("2KN1IVRhrJKFjxCmO3uKKr", 17),
+    8: ("3N3sH9nZgrUK2M3iefjPRB", 9),
+}
+
+
 def exercise(browser, url, tmp):
     context = browser.new_context(viewport={"width": 384, "height": 824}, service_workers="block")
     page = context.new_page()
@@ -37,7 +45,7 @@ def exercise(browser, url, tmp):
         u = urlsplit(req.url)
         if req.url.startswith(url.removesuffix("index.html")):
             return route.continue_()
-        if u.hostname == "open.spotify.com" and u.path == "/playlist/2RIbcZaWryxP2kKw4GhEi0":
+        if u.hostname == "open.spotify.com" and u.path in ["/playlist/2RIbcZaWryxP2kKw4GhEi0", *["/playlist/"+key for key, _ in LISTS.values()]]:
             return route.fulfill(body="<title>Isolated handoff</title>", content_type="text/html")
         if u.hostname == "accounts.spotify.com" and u.path == "/authorize":
             q = parse_qs(u.query)
@@ -58,7 +66,7 @@ def exercise(browser, url, tmp):
             return route.fulfill(json={"devices": [device, {"id":"skip","name":"Restrito","is_restricted":True}]})
         if req.method == "GET" and u.path == "/v1/me/player":
             return route.fulfill(json=player)
-        if req.method == "GET" and u.path == "/v1/playlists/" + PLAYLIST + "/items":
+        if req.method == "GET" and u.path in ["/v1/playlists/" + key + "/items" for key in (PLAYLIST,LISTS[5][0])]:
             return route.fulfill(json={"items": [{"item": {"uri": TRACK, "name": "Teste A", "duration_ms": 180000}}]})
         if req.method == "GET" and u.path == "/v1/me/playlists":
             return route.fulfill(json={"items": [{"name": "Lista pessoal", "id": PLAYLIST}]})
@@ -87,6 +95,40 @@ def exercise(browser, url, tmp):
     expect(page.locator(".music-result")).to_contain_text("não concluída")
     assert not auth
     unit = page.get_by_label("Unidade de leitura")
+    for chapter, (identifier, count) in LISTS.items():
+        unit.select_option(f"p2-ch{chapter:02}")
+        expect(page.locator(".spotify-link")).to_have_count(0)
+        unit.select_option(f"p1-ch{chapter:02}")
+        link = "https://open.spotify.com/playlist/" + identifier
+        expect(page.locator(".spotify-link")).to_have_attribute("href", link)
+        expect(page.locator(".catalog-status")).to_have_text(f"{count} faixas · seleção provisória")
+        with context.expect_page() as popup:
+            click(page, "Iniciar e abrir Spotify ↗")
+        tab = popup.value
+        tab.wait_for_load_state()
+        assert tab.url == link and tab.title() == "Isolated handoff"
+        assert state(page)["reading"]["active"]["chapter"] == chapter + 1
+        tab.close()
+        page.bring_to_front()
+        expect(page.locator(".music-position")).to_have_count(0)
+        click(page, "Pausar")
+        expect(page.get_by_role("button", name="Retomar", exact=True)).to_be_visible()
+        page.reload()
+        reading(page)
+        expect(page.locator(".spotify-link")).to_have_attribute("href", link)
+        with context.expect_page() as popup:
+            click(page, "Retomar e abrir Spotify ↗")
+        tab = popup.value
+        tab.wait_for_load_state()
+        assert tab.url == link and not state(page)["reading"]["active"]["paused"]
+        tab.close()
+        click(page, "Pausar")
+        click(page, "Cancelar sessão")
+        expect(unit).to_be_enabled()
+    unit.select_option("p1-ch09")
+    expect(page.locator(".spotify-link")).to_have_count(0)
+    assert not state(page)["reading"]["done"] and not writes
+    print("PASS 4 exact Legion links/counts, 8 isolated handoffs, reload, no Part II or I/9 fallback")
     unit.select_option("p2-ch03")
     page.get_by_text("Conexão Spotify", exact=True).click()
     page.get_by_label("Client ID público").fill("1" * 32)
@@ -94,6 +136,27 @@ def exercise(browser, url, tmp):
     status = page.locator(".music-result")
     expect(status).to_contain_text("Spotify conectado")
     expect(unit).to_have_value("p2-ch03")
+    for chapter,(identifier,count) in LISTS.items():
+        unit.select_option(f"p1-ch{chapter:02}")
+        expect(page.locator(".catalog-status")).to_contain_text(f"{count} faixas")
+        click(page,"Iniciar + tocar")
+        expect(status).to_contain_text("Tocando")
+        assert writes[-1]==("play",{"context_uri":"spotify:playlist:"+identifier,"offset":{"position":0},"position_ms":0})
+        click(page,"Pausar")
+        expect(status).to_contain_text("Em pausa")
+        assert state(page)["reading"]["active"]["lastSpotifyProgress"]["playlistId"]==identifier
+        if chapter==5:
+            click(page,"Retomar leitura no ponto salvo")
+            expect(status).to_contain_text("Posição não verificável")
+            assert len(writes)==2
+            click(page,"Pausar")
+            expect(status).to_contain_text("já está pausado")
+        click(page,"Cancelar sessão")
+        expect(unit).to_be_enabled()
+    assert len(writes)==8
+    writes.clear()
+    unit.select_option("p2-ch03")
+    print("PASS four Connect contexts, saved playlist identity and mismatched count rejected")
     page.get_by_text("Vincular playlist desta unidade").click()
     page.get_by_label("Link ou URI da playlist Spotify").fill("https://open.spotify.com.evil.test/playlist/" + PLAYLIST)
     click(page, "Salvar vínculo")
@@ -134,9 +197,10 @@ def exercise(browser, url, tmp):
     expect(status).to_contain_text("Em pausa")
     expect(page.get_by_label("Notas em andamento")).to_have_value("rascunho durante música")
     assert state(page)["reading"]["active"]["lastSpotifyProgress"]["positionMs"] == 4200
-    click(page, "Retomar")
+    player["context"] = {"uri":"spotify:playlist:other"}
+    click(page, "Retomar leitura no ponto salvo")
     expect(status).to_contain_text("Tocando")
-    assert writes[-2:] == [("pause", None), ("play", None)]
+    assert writes[-2:] == [("pause", None), ("play", {"context_uri":URI, "offset":{"position":0}, "position_ms":4200})]
     player["context"] = {"uri": "spotify:playlist:other"}
     click(page, "Próxima")
     expect(status).to_contain_text("Nenhum comando")
@@ -198,6 +262,18 @@ def exercise(browser, url, tmp):
     expect(page.get_by_role("status")).to_contain_text("Legado v4")
     expect(page.get_by_role("button", name="Restaurar em perfil vazio")).to_be_disabled()
     assert state(page) == backup
+    extra=json.loads(json.dumps(backup))
+    extra["reading"]["books"]["fulgrim"]["done"]["1"]=record
+    for done in [extra["reading"]["books"]["legion"]["done"],extra["reading"]["done"]]:
+        done["16"]["notes"]="do not replace"
+    picker.set_input_files({"name":"second.json","mimeType":"application/json","buffer":json.dumps(extra,separators=(",",":"),ensure_ascii=False).encode()})
+    click(page,"Recuperar conclusões ausentes")
+    expect(page.get_by_role("status")).to_contain_text("1 conclusão recuperada")
+    assert state(page)["reading"]["books"]["fulgrim"]["done"]["1"]==record
+    assert state(page)["reading"]["done"]==backup["reading"]["done"]
+    click(page,"Biblioteca")
+    expect(page.locator(".book-time")).to_have_count(2)
+    print("PASS same profile recovery preserves existing notes, updates library totals")
     page.evaluate("localStorage.clear()")  # disposable context only
     page.reload()
     click(page, "Backup")
@@ -246,8 +322,15 @@ def exercise(browser, url, tmp):
     drawer.click()
     expect(page.locator(".cards article").first).to_be_visible()
     assert page.locator(".tile img").count() > 0
+    page.get_by_label("Tipo de ficha").select_option(label="Com ilustração")
+    page.get_by_role("button", name="Ampliar ilustração").first.click()
+    expect(page.locator(".art-detail .tile img")).to_be_visible()
+    click(page,"Fechar")
+    page.get_by_label("Tipo de ficha").select_option(index=0)
+    page.get_by_label("Buscar no arquivo").fill("Liderança da Ordem")
+    expect(page.locator(".cards article")).to_have_count(2)
     page.get_by_label("Buscar no arquivo").fill("Luther")
-    expect(page.locator(".cards article")).to_have_count(1)
+    expect(page.locator(".cards article")).to_have_count(2)  # person plus unlocked relationship
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     context.set_offline(True)
     drawer.click()
@@ -256,6 +339,20 @@ def exercise(browser, url, tmp):
     click(page, "Reabrir leitura")
     drawer.click()
     expect(page.locator(".tile img")).to_have_count(0)
+    context.set_offline(False)
+    click(page,"Cancelar sessão")
+    click(page,"Biblioteca")
+    page.locator('[data-book="legion"]').click()
+    unit.select_option("p1-ch05")
+    click(page,"Iniciar")
+    page.get_by_label("Notas em andamento").fill("preservada ao conectar")
+    page.get_by_text("Conexão Spotify",exact=True).click()
+    page.get_by_label("Client ID público").fill("1"*32)
+    click(page,"Autorizar no Spotify")
+    expect(status).to_contain_text("Spotify conectado")
+    expect(page.get_by_label("Notas em andamento")).to_have_value("preservada ao conectar")
+    assert state(page)["reading"]["active"]["chapter"]==6
+    print("PASS active Legion I/5 draft survives authorization redirect")
     assert not errors, errors
     print("PASS mobile archive, visibility, search, original art, no external traffic")
     context.close()

@@ -36,6 +36,38 @@ module.exports=async function run({query}){
  const source=reader(),book="legion",id="p2-ch03",unit=R.unitById(book,id).index;
  const run=async(name,...args)=>assert.equal(await source.command(name,book,id,source.token(),...args),true,name);
  try{
+  // A synthetic v4 export shaped like the original book-backup.js payload.
+  const legacy={schemaVersion:4,exportVersion:"reading-backup-v2",books:{"flight-of-the-eisenstein":{done:{
+   17:{minutes:1,startedAt:"2026-12-01T10:00:00Z",finishedAt:"2026-12-01T10:01:00Z",
+    notes:"synthetic legacy",trackFeedback:[],intensity:"good",length:"short",peak:"high",
+    cloudSynced:true,musicTelemetry:{source:"passive-reading-timer-estimate",readDurationMs:60000}}
+  },token:"do-not-transfer"}}};
+  const convert=x=>require("./legacy-sandbox").convert(w,JSON.stringify(x));
+  const converted=convert(legacy),destLegacy=memory();
+  assert.notEqual(converted.id,convert(legacy).id);
+  assert(!JSON.stringify(converted).includes("do-not-transfer"));
+  assert(legacy.books["flight-of-the-eisenstein"].done[17].cloudSynced);
+  const incompatible=copy(legacy);
+  incompatible.books["flight-of-the-eisenstein"].active={chapter:1};
+  assert.throws(()=>convert(incompatible));
+  incompatible.books["flight-of-the-eisenstein"].active=null;
+  incompatible.books["flight-of-the-eisenstein"].done[18]=legacy.books["flight-of-the-eisenstein"].done[17];
+  assert.throws(()=>convert(incompatible));
+  await reader(destLegacy).restoreBackup(JSON.stringify(converted));
+  const migrated=reader(destLegacy);
+  assert(await migrated.command("selectBook","flight-of-the-eisenstein","chapter-17",migrated.token()));
+  assert(await migrated.command("selectUnit","flight-of-the-eisenstein","chapter-17",migrated.token()));
+  const log=migrated.selectedRecord();
+  assert.equal(log.peak,"Excessiva");assert.equal(log.length,"Curta");
+  assert.equal(log.cloudSynced,false);assert.equal(log.notes,"synthetic legacy");
+  const projectedLegacy=api.parse(migrated.exportBackup());
+  assert((await mirror(projectedLegacy).sync.push(17,null)).ok);
+  const clean=api.fresh(randomUUID());w.HSBooks.switchBook(clean.reading,"flight-of-the-eisenstein");
+  const imported=mirror(clean);
+  assert.equal((await imported.sync.pull()).added,1);
+  assert.equal(imported.state.done[17].notes,"synthetic legacy");
+  assert.equal((await mirror(clean,second,"synthetic-b").sync.pull()).added,0);
+  console.log("PASS synthetic v4 export -> new identity -> restore -> isolated push/pull");
   await run("selectUnit");await run("start");await run("pause","synthetic note");
   const paused=source.exportBackup();
   const resumed=memory();await reader(resumed).restoreBackup(paused);
@@ -48,7 +80,7 @@ module.exports=async function run({query}){
   const retry=mirror(snapshot,token,"synthetic-a",journal);
   assert.equal((await retry.sync.push(unit,null)).code,"verification-required");
   assert.equal((await retry.sync.verify(unit)).ok,true);
-  assert.equal(http.calls.filter(c=>c.operation==="pushLog").length,1);
+  assert.equal(http.calls.filter(c=>c.operation==="pushLog"&&c.chapter===unit).length,1);
   const empty=api.fresh(randomUUID());
   const target=mirror(empty);
   assert.equal((await target.sync.pull()).added,1);

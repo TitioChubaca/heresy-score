@@ -73,6 +73,18 @@ function soundtrack(panel){
   if(reader.linked())box.append(el("small","muted","Vínculo pessoal · confira a seleção."));
   if(player.connected()&&flow.commands.includes("start"))box.append(actionButton("Iniciar + tocar",()=>{coupled=true;request("start")}));
   if(player.connected()){
+   if(flow.session?.paused&&reader.bookmark()?.playlistId===id){
+    box.append(actionButton("Retomar leitura no ponto salvo",async()=>{
+     if(player.isBusy()||!reader.available()||id!==playlist())return;
+     const previous=coupled;
+     coupled=false;
+     if(!await request("resume")){coupled=previous;return}
+     if(id!==playlist()||!flow.session||flow.session.paused)return;
+     coupled=previous;
+     refresh();
+     await player.run("restore",id,null);
+    }));
+   }
    const destination=section("Aparelho · "+(player.preferred()?.name||"ativo no Spotify"));
    const results=el("div","playlist-picker");
    destination.append(actionButton("Consultar aparelhos",async()=>{
@@ -124,7 +136,13 @@ function soundtrack(panel){
  else{
   const client=el("input","note-input");client.placeholder="Client ID público";client.setAttribute("aria-label",client.placeholder);
   settings.append(el("p","muted","Opcional · exige rede, Premium para controle, player ativo e aplicativo Spotify autorizado. Mantenha o servidor USB ligado durante o login. Cadastre o retorno "+player.redirect+". A conexão dura até recarregar. Nunca informe o segredo do aplicativo."),
-   client,actionButton("Autorizar no Spotify",()=>player.login(client.value.trim()).catch(()=>announce("Não foi possível iniciar a autorização."))));
+   client,actionButton("Autorizar no Spotify",async()=>{
+    const id=client.value.trim();
+    const note=document.querySelector('[aria-label="Notas em andamento"]');
+    if(note&&note.value!==reader.activeNote()&&!await request("note",flow.book,flow.unit,note.value))
+     return announce("Salve a anotação antes de conectar.");
+    if(reader.available())await player.login(id).catch(()=>announce("Não foi possível iniciar a autorização."));
+   }));
  }
  box.append(settings);
  panel.append(box);

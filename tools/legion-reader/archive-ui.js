@@ -17,27 +17,39 @@ function archivePanel(m){
     facts:[{ch:unit.index,text:match[3]}]});
   }
  }
- const key="archivum-cards:"+book,output=el("div");
+ const key="archivum-cards-v2:"+book,output=el("div");
  box.append(el("p","muted","Liberado até a unidade "+prefix+" · sem antecipar lacunas de leitura."),output);
  function show(data){
   if(!reader.available()||!box.isConnected||data.book!==book||data.prefix>prefix)return;
   const search=el("input","note-input"),filter=el("select","unit-picker"),list=el("div","cards");
-  search.type="search";search.placeholder="Nome, função ou grupo";search.setAttribute("aria-label","Buscar no arquivo");
+  search.type="search";search.placeholder="Nome, função, grupo ou fato liberado";search.setAttribute("aria-label","Buscar no arquivo");
   filter.setAttribute("aria-label","Grupo ou afiliação");
+  const kind=el("select","unit-picker");
+  kind.setAttribute("aria-label","Tipo de ficha");
+  for(const name of ["Todas as fichas","Pessoa","Arquivo","Pessoal","Com ilustração"])kind.append(el("option","",name));
   const cards=[...personal,...data.cards].filter(c=>c.unlock>=1&&c.unlock<=prefix);
   for(const name of ["Todos os grupos",...new Set(cards.map(c=>c.group).filter(Boolean))])filter.append(el("option","",name));
   const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   function draw(){
    list.replaceChildren();
    for(const c of cards){
-    if(filter.selectedIndex&&filter.value!==c.group||!norm([c.name,c.role,c.group].join(" ")).includes(norm(search.value)))continue;
+    if(filter.selectedIndex&&filter.value!==c.group||!norm([c.name,c.role,c.group,...c.facts.filter(f=>f.ch<=prefix).map(f=>f.text)].join(" ")).includes(norm(search.value)))continue;
+    if(kind.selectedIndex&&(kind.value==="Com ilustração"?!(c.tile&&prefix>=4):kind.value!==c.kind))continue;
     const card=el("article","history-row");
     if(c.tile&&prefix>=4){
      const sheet=c.tile.startsWith("p")?data.portraits:data.places;
      if(sheet){
       const tile=el("div","tile "+c.tile),img=el("img");
       img.alt=c.name+" · reconstrução artística não oficial";img.src="data:image/webp;base64,"+sheet;
-      tile.append(img);card.append(tile,el("small","muted","Reconstrução não oficial"));
+      tile.append(img);
+      const expand=actionButton("Ampliar ilustração",()=>{
+       if(!reader.available()||!card.isConnected)return;
+       const modal=el("dialog","art-detail");
+       modal.append(el("h2","",c.name),tile.cloneNode(true),actionButton("Fechar",()=>modal.close()));
+       modal.onclose=()=>modal.remove();
+       card.append(modal);modal.showModal();
+      });
+      card.append(tile,el("small","muted","Reconstrução não oficial"),expand);
      }
     }
     card.append(el("small","muted",c.kind+" · "+c.group),el("strong","",c.name),el("span","",c.role));
@@ -46,7 +58,7 @@ function archivePanel(m){
    }
    if(!list.children.length)list.textContent="Nenhuma ficha liberada para esta busca.";
   }
-  search.oninput=filter.onchange=draw;output.replaceChildren(search,filter,list);draw();
+  search.oninput=filter.onchange=kind.onchange=draw;output.replaceChildren(search,filter,kind,list);draw();
  }
  box.ontoggle=async()=>{
   if(!box.open)return;

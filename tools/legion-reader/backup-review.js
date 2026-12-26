@@ -19,10 +19,11 @@ function compareBackup(text,profile){
  }
  return {legacy,missing,occupied,sessions};
 }
-function reviewBackup(input,msg,restore){
+function reviewBackup(input,msg,restore,recover){
+ recover.disabled=true;
  input.disabled=false;restore.disabled=true;
  input.onchange=async()=>{
-  restore.disabled=true;
+  restore.disabled=recover.disabled=true;
   const file=input.files[0];if(!file||file.size>2000000){msg.textContent="Arquivo ausente ou grande demais.";return}
   try{
    const text=await file.text();
@@ -30,9 +31,21 @@ function reviewBackup(input,msg,restore){
    const profile=reader.hasStorage()?HSLegionLocal.parse(reader.exportBackup()):null;
    const report=compareBackup(text,profile);
    restore.disabled=report.legacy||!reader.canRestore();
+   const same=!report.legacy&&profile&&profile.id===HSLegionLocal.parse(text).id;
+   recover.disabled=!(same&&report.missing&&!profile.reading.active&&reader.available());
+   recover.onclick=async()=>{
+    if(input.files[0]!==file||recover.disabled||!confirm("Adicionar "+report.missing+" conclusões ausentes deste perfil? Sessões, vínculos e registros atuais serão mantidos."))return;
+    recover.disabled=true;
+    try{
+     const added=await reader.recoverMissing(text);
+     msg.textContent=(added===1?"1 conclusão recuperada":added+" conclusões recuperadas")+". Perfil atualizado.";
+     noteDraft=undefined;
+     const updated=reader.snapshot();snapshot=safe(updated.snapshot);flow=safeFlow(updated.flow,snapshot);
+    }catch{msg.textContent="Recuperação não confirmada. Recarregue e confira o perfil."}
+   };
    msg.textContent=(report.legacy?"Legado v4 · conferência sem importação. ":"Archivum · ")+
     report.missing+" registros ausentes, "+report.occupied+" unidades ocupadas, "+report.sessions+" sessões em andamento. "+
-    (restore.disabled?"Somente conferência.":"Destino vazio. Confira antes de restaurar.");
+    (!recover.disabled?"Mesmo perfil. É possível adicionar conclusões ausentes.":restore.disabled?"Somente conferência.":"Destino vazio. Confira antes de restaurar.");
   }catch{msg.textContent="Backup inválido ou incompatível. Nenhuma alteração feita."}
  };
 }

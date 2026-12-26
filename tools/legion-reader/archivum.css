@@ -84,3 +84,6 @@ select.note-input{color:var(--ink);background:var(--raised)}
 .p2 img,.p6 img{left:-200%}
 .p3 img,.p7 img{left:-300%}
 .sw img,.se img,.p4 img,.p5 img,.p6 img{top:-100%}
+.art-detail{width:min(92vw,68vh);box-sizing:border-box;color:inherit;background:var(--surface,#17231a);border:1px solid currentColor;border-radius:10px}
+.art-detail::backdrop{background:#000b}
+.art-detail .tile{width:100%;margin-bottom:1rem}
