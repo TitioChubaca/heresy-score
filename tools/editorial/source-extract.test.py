@@ -17,7 +17,7 @@ spec.loader.exec_module(mod)
 class PrivateExtractionTests(unittest.TestCase):
     def test_palmdoc_literal_and_dictionary_backref(self):
         self.assertEqual(mod.palmdoc(bytes([5])+b"hello"),b"hello")
-        self.assertEqual(mod.palmdoc(bytes([2])+b"ab"+bytes([0x80,0x11])),b"ababa")
+        self.assertEqual(mod.palmdoc(bytes([2])+b"ab"+bytes([0x80,0x10])),b"ababa")
     def test_html_discards_scripts_and_keeps_paragraphs(self):
         p=mod.BookText()
         p.feed("<h1>Chapter One</h1><p>Alpha.</p><script>secret()</script><p>Beta.</p>")
