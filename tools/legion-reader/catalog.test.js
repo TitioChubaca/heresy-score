@@ -18,8 +18,8 @@ test("issue 12 order confirmations are exclusive to Legion I/5–8",()=>{
  const expected=new Map([
   [5,{id:"2jfRvtEJhRVRE80FesUinY",count:13,provisional:true}],
   [6,{id:"0FBFOlTm2DXRplGmkLNxcG",count:12,provisional:true}],
-  [7,{id:"2KN1IVRhrJKFjxCmO3uKKr",count:17,provisional:true}],
-  [8,{id:"3N3sH9nZgrUK2M3iefjPRB",count:9,provisional:true}],
+  [7,{id:"3GxL1oOUtCdlXbLhwzDlE0",count:17,provisional:true}],
+  [8,{id:"4mddvxRoiHHj99CJ1OmD1P",count:9,provisional:true}],
  ]);
  const c=project(registry,rows);
  for(const b of registry.list())for(const u of b.units){
