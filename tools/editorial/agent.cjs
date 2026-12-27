@@ -67,7 +67,7 @@ function runAdapter(f){
 }
 function runBook(f){
  if(!f.adapter)fail("Explicit --adapter required; no model or paid API is bundled");
- const limit=f["max-tasks"]===undefined?Number.MAX_SAFE_INTEGER:Number(f["max-tasks"]);
+ const limit=f["max-tasks"]===undefined?10000:Number(f["max-tasks"]);
  if(!Number.isSafeInteger(limit)||limit<1||limit>10000)fail("max-tasks must be 1..10000");
  const dir=stateDir(getHome(f),f.book,f.edition||"standard");
  let count=0;
