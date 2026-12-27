@@ -27,7 +27,7 @@ jobs:
       - name: Validate Codex bridge syntax and private source decoder
         run: |
           node --check tools/editorial/codex-adapter.cjs
-          python3 -m unittest discover -s tools/editorial -p "source-extract.test.py" -v
+          python3 tools/editorial/source-extract.test.py -v
       - name: Enforce no copyrighted sources in tracked files
         run: |
           if git ls-files | grep -E '\.(mobi|epub|mp3|flac|wav)$'; then
