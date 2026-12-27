@@ -43,23 +43,37 @@ function submit(f){
  const stage=key(f.stage),unit=f.unit?key(f.unit):null;
  if(!allowedStages.includes(stage)||stage==="bible"&&unit||stage!=="bible"&&!unit)fail("Invalid stage/unit pairing");
  if(unit&&!s.units.some(x=>x.id===unit))fail("Unknown unit");
+ if(s.revisionState?.[unit]?.blocked)fail("REVISION_LIMIT: manual editorial intervention required");
  const next=task(s);if(!next||next.stage!==stage||(next.unitId||null)!==unit)fail("Stage out of order. Next: "+JSON.stringify(next));
  const artifact=read(path.resolve(f.file));validateEvidence(stage,artifact,s,unit);
- // Failed artistic critique is evidence but cannot be silently treated as completed QA.
- if(stage==="critique"&&artifact.verdict!=="REVIEWED_WITH_LIMITATIONS"){
-  const rejectedFile=path.join(dir,"units",unit,"critique-rejected-"+Date.now()+".json");
-  write(rejectedFile,artifact);
-  append(path.join(dir,"events.json"),{type:"CRITIQUE_BLOCKED",unitId:unit,verdict:artifact.verdict,at:new Date().toISOString()});
-  fail("CRITIQUE_BLOCKED: "+artifact.verdict+"; revise cue proposals before continuing. Rejected critique preserved privately.");
- }
- if(stage==="qa"&&artifact.checks.temporal!=="PASS"){
-  const rejectedFile=path.join(dir,"units",unit,"qa-unverified-"+Date.now()+".json");
-  write(rejectedFile,artifact);
-  append(path.join(dir,"events.json"),{type:"QA_BLOCKED",unitId:unit,reason:artifact.checks.temporal,at:new Date().toISOString()});
-  fail("QA_BLOCKED: temporal result not PASS; revise and rerun before completing unit. Evidence preserved privately.");
+ // A rejected cue set must be revised, not merely critiqued again.
+ const rejected=stage==="critique"&&artifact.verdict!=="REVIEWED_WITH_LIMITATIONS"||
+                stage==="qa"&&artifact.checks.temporal!=="PASS";
+ if(rejected){
+  const attempt=(s.revisionState?.[unit]?.attempts||0)+1;
+  const rel=path.join("units",unit,"review-"+stage+"-"+attempt+"-"+Date.now()+".json");
+  write(path.join(dir,rel),artifact); // private review: may contain spoilers
+  const before=s.stages[unit]?.cues?.sha256||null;
+  if(attempt<4){
+   delete s.stages[unit].cues;delete s.stages[unit].critique;delete s.stages[unit].qa;
+  }
+  s.revisionState??={};
+  s.revisionState[unit]={attempts:attempt,reviewFile:rel,rejectedCueHash:before,blocked:attempt>=4};
+  s.updatedAt=new Date().toISOString();write(path.join(dir,"state.json"),s);
+  append(path.join(dir,"events.json"),{type:attempt>=4?"REVISION_LIMIT":"REVISION_REQUESTED",stage,unitId:unit,at:s.updatedAt});
+  if(attempt>=4)fail("REVISION_LIMIT: four failed editorial reviews; stop and inspect privately.");
+  fail("REVISION_REWOUND: "+stage+" rejected; new cue proposal required.");
  }
  const bytes=Buffer.from(JSON.stringify(artifact)),digest=sha(bytes),relative=stage==="bible"?"bible.json":path.join("units",unit,stage+".json");
- const target=path.join(dir,relative);write(target,artifact);
+ if(stage==="cues"&&s.revisionState?.[unit]?.rejectedCueHash===digest)
+  fail("Revised cues are identical to the rejected version.");
+ const target=path.join(dir,relative);
+ if(fs.existsSync(target)){
+  const oldCopy=path.join(dir,"history",unit||"global",stage+"-"+Date.now()+".json");
+  fs.mkdirSync(path.dirname(oldCopy),{recursive:true,mode:0o700});
+  fs.copyFileSync(target,oldCopy);
+ }
+ write(target,artifact);
  if(stage==="bible")s.stages.bible={file:relative,sha256:digest};
  else {s.stages[unit]??={};s.stages[unit][stage]={file:relative,sha256:digest,evidence:stage==="qa"?artifact.checks:undefined}}
  s.updatedAt=new Date().toISOString();write(path.join(dir,"state.json"),s);append(path.join(dir,"events.json"),{type:"STAGE_ACCEPTED",stage,unitId:unit,digest,at:s.updatedAt});console.log(JSON.stringify({accepted:stage,unit,next:task(s)}))}
@@ -70,7 +84,7 @@ function runAdapter(f){
  const script=path.resolve(f.adapter);if(!fs.statSync(script).isFile()||!script.endsWith(".js")&&!script.endsWith(".cjs"))fail("Adapter must be local JavaScript file");
  const tmp=path.join(dir,"adapter-output-"+process.pid+".json");
  try{
-  const data={task:next,privateSource:s.source?.file,privateWorkspace:dir,benchmark:benchmark(),previous:{bible:s.stages.bible?.file||null,unit:next.unitId?s.stages[next.unitId]||{}:{}}};
+  const data={task:next,privateSource:s.source?.file,privateWorkspace:dir,benchmark:benchmark(),previous:{bible:s.stages.bible?.file||null,unit:next.unitId?s.stages[next.unitId]||{}:{},revision:next.unitId?s.revisionState?.[next.unitId]||null:null}};
   const p=cp.spawnSync(process.execPath,[script],{input:JSON.stringify(data),encoding:"utf8",maxBuffer:4*1024*1024,timeout:Number(f.timeout||960000),env:{PATH:process.env.PATH,HOME:process.env.HOME,USERPROFILE:process.env.USERPROFILE,CODEX_HOME:process.env.CODEX_HOME}});
   if(p.error||p.status!==0)fail("Adapter failed. No stage promoted; inspect adapter privately.");
   let output;try{output=JSON.parse(p.stdout)}catch{fail("Adapter did not return JSON")}
@@ -88,7 +102,10 @@ function runBook(f){
   const next=task(load(dir));
   if(!next){console.log(JSON.stringify({result:"WORKFLOW_COMPLETE",acceptedTasks:count,next:null}));return}
   if(next.stage==="source")fail("Book source missing; workflow cannot interpret text");
-  try{runAdapter(f)}catch(e){fail("Stopped after "+count+" accepted tasks at "+next.stage+(next.unitId?"/"+next.unitId:"")+": "+e.message)}
+  try{runAdapter(f)}catch(e){
+   if(e.message.includes("REVISION_REWOUND"))continue;
+   fail("Stopped after "+count+" accepted tasks at "+next.stage+(next.unitId?"/"+next.unitId:"")+": "+e.message)
+  }
   count++;
  }
  console.log(JSON.stringify({result:"CHECKPOINT_SAVED",acceptedTasks:count,next:task(load(dir))}));
