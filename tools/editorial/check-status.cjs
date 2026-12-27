@@ -7,11 +7,11 @@ const s=JSON.parse(fs.readFileSync(file,"utf8")), errors=[];
 const check=(cond,message)=>{if(!cond)errors.push(message)};
 const fields=["source","editorial","catalog","temporal","audio","reader"];
 check(s.schemaVersion==="hs-editorial-state-1.0","schemaVersion unexpected");
-check(s.book?.slug==="legion"&&s.book.unitsTotal===26,"book/total mismatch");
-check(Array.isArray(s.units)&&s.units.length===26,"26 units required");
+check(s.book?.slug==="legion"&&s.book.unitsTotal===27,"book/total mismatch");
+check(Array.isArray(s.units)&&s.units.length===27,"27 units required");
 check(s.safeguards?.privateNarrativeInRepository===false,"do not assert private narrative stored in repository");
 check(s.safeguards?.productionModified===false,"must remain isolated from production");
-const expect=["opening",...Array.from({length:12},(_,i)=>"p1-ch"+String(i+1).padStart(2,"0")),...Array.from({length:12},(_,i)=>"p2-ch"+String(i+1).padStart(2,"0")),"epilogue"];
+const expect=["opening",...Array.from({length:13},(_,i)=>"p1-ch"+String(i+1).padStart(2,"0")),...Array.from({length:12},(_,i)=>"p2-ch"+String(i+1).padStart(2,"0")),"epilogue"];
 const seen=new Set();
 for(const [i,u] of (s.units||[]).entries()){
  check(u.sequenceIndex===i+1, "wrong sequenceIndex at "+i);
@@ -20,7 +20,7 @@ for(const [i,u] of (s.units||[]).entries()){
  for(const field of fields)check(s.statusVocabulary?.[field]?.includes(u[field]),"invalid "+field+" in "+u.unitId);
  if(u.catalog==="VERIFIED"){
   check(/^spotify:playlist:[A-Za-z0-9]+$/.test(u.spotifyPlaylistUri||""),"catalog VERIFIED without actual playlist URI: "+u.unitId);
-  check(u.catalogEvidence&&Number.isInteger(u.catalogEvidence.tracksVerified)&&u.catalogEvidence.tracksVerified>0&&u.catalogEvidence.mainRuntimeMs>0,"catalog VERIFIED without readback evidence: "+u.unitId);
+  check(u.catalogEvidence&&(Number.isInteger(u.catalogEvidence.tracksVerified)&&u.catalogEvidence.tracksVerified>0&&u.catalogEvidence.mainRuntimeMs>0||Number.isInteger(u.catalogEvidence.tracks)&&u.catalogEvidence.tracks>0&&/READY \+ exact order/.test(u.catalogEvidence.readback)),"catalog VERIFIED without readback evidence: "+u.unitId);
  }else if(u.catalog==="NONE")check(u.spotifyPlaylistUri===null,"unsourced playlist URI: "+u.unitId);
  if(u.source==="MAPPED_PRIVATE")check(typeof u.privateEvidenceRef==="string"&&u.privateEvidenceRef.length>8,"MAPPED_PRIVATE without private evidence reference: "+u.unitId);
  if(u.editorial==="REVIEWED")check(!!u.editorialEvidence,"editorial REVIEWED without evidence: "+u.unitId);
