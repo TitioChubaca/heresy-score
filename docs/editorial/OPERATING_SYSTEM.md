@@ -27,7 +27,7 @@ Esses são **papéis de um fluxo**. Não criar vários agentes separados só par
 Cada novo trabalho começa abrindo 1–4 e termina versionando o estado, sempre que houver decisão ou evidência nova. Não transformar frases de chat em único registro canônico.
 
 ## Objetivo e escala
-Preparar todas as **27 unidades de Legion** (abertura, 13 capítulos na Parte I, 12 na Parte II e epílogo), **de forma integral, coerente e auditável antes de o leitor precisar pedir novos lotes**. O processo é amplo, mas a produção interna é organizada em etapas com verificação independente, sem gerar 26 playlists superficialmente num único prompt.
+Preparar todas as **27 unidades de Legion** (abertura, 13 capítulos na Parte I, 12 na Parte II e epílogo), **de forma integral, coerente e auditável antes de o leitor precisar pedir novos lotes**. O processo é amplo, mas a produção interna é organizada em etapas com verificação independente, sem gerar 27 playlists superficialmente num único prompt.
 
 ### Processo de ponta a ponta
 0. **Histórico e benchmark:** catalogar acertos e falhas de Flight, Fulgrim, Descent e Legion; não copiar motivos para outra obra só pela fama.
