@@ -4,10 +4,11 @@
   "sourceOfTruth": "docs/editorial/OPERATING_SYSTEM.md",
   "book": {
     "slug": "legion",
-    "unitsTotal": 26,
+    "unitsTotal": 27,
     "globalPrivateBible": "NOT_CREATED",
     "publicSpoilerCeiling": "p1-ch04",
-    "ceilingBasis": "Leitor confirmou conclusão da Parte I, capítulo 4 em 2026-12-22; nenhuma cena futura pode ser mostrada"
+    "ceilingBasis": "Leitor confirmou conclusão da Parte I, capítulo 4 em 2026-12-22; nenhuma cena futura pode ser mostrada",
+    "structureEvidence": "MOBI: abertura narrativa, Parte I com 13 capítulos, Parte II com 12 capítulos e epílogo. Sem spoilers."
   },
   "statusVocabulary": {
     "source": [
@@ -242,7 +243,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch01",
+      "unitId": "p1-ch13",
       "sequenceIndex": 14,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -252,10 +253,10 @@
       "reader": "NOT_READ",
       "spotifyPlaylistUri": null,
       "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "notes": "Parte I, capítulo 13 confirmado diretamente no texto MOBI. Sem conteúdo narrativo."
     },
     {
-      "unitId": "p2-ch02",
+      "unitId": "p2-ch01",
       "sequenceIndex": 15,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -268,7 +269,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch03",
+      "unitId": "p2-ch02",
       "sequenceIndex": 16,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -281,7 +282,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch04",
+      "unitId": "p2-ch03",
       "sequenceIndex": 17,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -294,7 +295,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch05",
+      "unitId": "p2-ch04",
       "sequenceIndex": 18,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -307,7 +308,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch06",
+      "unitId": "p2-ch05",
       "sequenceIndex": 19,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -320,7 +321,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch07",
+      "unitId": "p2-ch06",
       "sequenceIndex": 20,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -333,7 +334,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch08",
+      "unitId": "p2-ch07",
       "sequenceIndex": 21,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -346,7 +347,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch09",
+      "unitId": "p2-ch08",
       "sequenceIndex": 22,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -359,7 +360,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch10",
+      "unitId": "p2-ch09",
       "sequenceIndex": 23,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -372,7 +373,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch11",
+      "unitId": "p2-ch10",
       "sequenceIndex": 24,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -385,7 +386,7 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "p2-ch12",
+      "unitId": "p2-ch11",
       "sequenceIndex": 25,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
@@ -398,8 +399,21 @@
       "notes": "Não preparado; registro estrutural sem detalhes de cenas"
     },
     {
-      "unitId": "epilogue",
+      "unitId": "p2-ch12",
       "sequenceIndex": 26,
+      "source": "NOT_MAPPED",
+      "editorial": "NOT_STARTED",
+      "catalog": "NONE",
+      "temporal": "NOT_TESTED",
+      "audio": "UNVERIFIED",
+      "reader": "NOT_READ",
+      "spotifyPlaylistUri": null,
+      "catalogEvidence": null,
+      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+    },
+    {
+      "unitId": "epilogue",
+      "sequenceIndex": 27,
       "source": "NOT_MAPPED",
       "editorial": "NOT_STARTED",
       "catalog": "NONE",
