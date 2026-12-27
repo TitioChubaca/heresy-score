@@ -30,3 +30,14 @@ Este arquivo é **append-only em espírito**: não apagar críticas, medições 
 
 ## Modelo para novas entradas
 `Data / decisão / evidência verificável / falha ou hipótese / mudança executada / teste e resultado / impacto em cenas-motivos-duração / riscos e spoilers / próximo gate`.
+
+## 2026-12-27 · Marco 005 — Benchmark musical histórico multiobras como insumo obrigatório
+**Gatilho:** o leitor reafirmou que o futuro agente deve utilizar resultados de *todos os livros anteriores*, e evoluir independentemente desta conversa, sem atribuir ao motor atual uma qualidade que ainda não demonstrou.
+
+**Execução:** criou-se `docs/editorial/MUSIC_BENCHMARK_MULTIBOOK.json` com 11 casos concretos, positivos/negativos ou neutros, derivados de feedback recuperado e de auditoria técnica: *Flight of the Eisenstein*, *Descent of Angels* e *Legion*. Cada caso registra proveniência, tipo de evidência, regra editorial, impacto e reteste proposto. Referências globais de falhas de encaixe, duração, ação, nível e final foram recuperadas da história de desenvolvimento. Separou-se opinião literária de avaliação musical, sem fingir escuta integral do agente.
+
+**Lacunas explícitas:** não se encontrou neste momento feedback musical rastreável por faixa para *Horus Rising*, *False Gods*, *Galaxy in Flames* e *Fulgrim*; há acervo privado de *Fulgrim* e registros anteriores a recuperar, mas a avaliação da prosa não vira nota de trilha. Não inventar que esses livros foram musicalmente validados. Não exibir notas pessoais ou revelações narrativas em arquivo público.
+
+**Mudança operacional:** `AGENTS.md` e `MUSIC_AGENT_CONTRACT.md` agora exigem consulta ao benchmark antes de qualquer direção musical. O agente futuro deve executar uma avaliação cega de novas propostas contra esses contraexemplos, documentar melhorias/regressões e propor mudança de rubrica testável e reversível.
+
+**Limite:** essa mudança prepara dados e critérios; ainda NÃO há runtime editorial autônomo, Bíblia Musical de livro inteiro, escuta comprovada ou progresso de publicação de playlists. A conclusão de uma obra exige demonstração na obra inteira, não contagem de testes.
