@@ -140,3 +140,11 @@ html{scroll-padding-block:1rem calc(6rem + env(safe-area-inset-bottom))}
 .quick-chapters button{padding:.3rem;margin:0}
 .quick-chapters .finished{border-bottom:3px solid var(--accent)}
 .quick-chapters [aria-current=step]{background:var(--accent);color:var(--on)}
+
+/* Direct access to existing Spotify playlists, visible outside reading sessions. */
+.music-shelf{margin:1rem 0}
+.music-shelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.65rem;margin-top:.65rem}
+.music-shelf-item{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;background:var(--raised);padding:.8rem;border:1px solid var(--edge);border-radius:8px;min-width:0}
+.music-shelf-item strong,.music-shelf-item small{overflow-wrap:anywhere}
+.music-shelf-item .spotify-link{min-height:44px;font-size:.9rem;text-align:center}
+.music-shelf-item button{min-height:44px}
