@@ -6,6 +6,15 @@
  */
 const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),crypto=require("node:crypto");
 function fail(m){throw Error(m)}
+function invokeCodex(args,opts){
+ // npm's Windows Codex shim is codex.cmd; launch it through cmd.exe without
+ // interpolating the model prompt (the prompt only goes through stdin).
+ if(process.platform!=="win32")return cp.spawnSync("codex",args,opts);
+ if(args.some(x=>/[\r\n\"&|<>^%!]/.test(x)))fail("Unsafe Windows command argument");
+ const cmd=["codex",...args].map(x=>'"'+x+'"').join(" ");
+ return cp.spawnSync(process.env.ComSpec||"cmd.exe",["/d","/s","/c",cmd],opts);
+}
+
 function hash(f){return crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex")}
 function python(){
  for(const command of process.platform==="win32"?["py","python"]:["python3","python"]){
@@ -43,7 +52,7 @@ function makePrompt(p,textFile){
   "Read the full authorized source before making global claims. It is already extracted to a local private text file; use local read-only tools only.",
   "Read the previous private artifacts where relevant. Never infer scenes from dialogue density alone. Never claim you listened to audio unless you actually heard a complete legal recording.",
   "Never invent a Spotify track ID or pretend a catalog hit is validated: for cues, use ONLY proven track URIs in an existing private candidate catalog or recorded evidence, otherwise return a blocking JSON object with blockedReason and no fabricated cues; the orchestrator will refuse to promote it.",
-  "For a critique, reject/R​​EVISE if cues are too atmospheric for action, too repetitive, misplaced or poorly fitting; don't fake success.",
+  "For a critique, reject/REVISE if cues are too atmospheric for action, too repetitive, misplaced or poorly fitting; don't fake success.",
   "For QA, do not claim PASS without measured cumulative track times AND text anchors at several reading paces. Return UNVERIFIED when evidence is missing; orchestrator blocks promotion.",
   "A source may contain spoilers for later chapters: keep these entirely in the private artifact, not public discussion.",
   "Return ONE valid JSON object, no markdown and no source quotation. Include exactly task identity and evidence: {stage,book,edition,unitId (only for a unit),evidence:{producer:'codex-cli-chatgpt',method:'what was actually inspected',sourceSha256:'exact hash below',limitations:['real limitations']},...stage fields}.",
@@ -67,8 +76,7 @@ async function main(){
  const env={...process.env};
  // Avoid hidden usage-based API charges: no API-key credentials passed to Codex.
  delete env.OPENAI_API_KEY;delete env.CODEX_API_KEY;delete env.CODEX_ACCESS_TOKEN;
- const bin=process.platform==="win32"?"codex.cmd":"codex";
- const login=cp.spawnSync(bin,["login","status"],{encoding:"utf8",timeout:20000,env,windowsHide:true});
+ const login=invokeCodex(["login","status"],{encoding:"utf8",timeout:20000,env,windowsHide:true});
  if(login.error||login.status!==0||!/chatgpt/i.test(String(login.stdout)+" "+String(login.stderr))){
   fail("Codex CLI must be signed in with the ChatGPT subscription (not API key). Run codex login and verify codex login status.");
  }
@@ -88,7 +96,7 @@ async function main(){
  const resultFile=path.join(privateDir,"codex-output-"+process.pid+".json");
  const args=["exec","--ephemeral","--sandbox","read-only","--skip-git-repo-check","--output-last-message",resultFile,"-"];
  try{
-  const run=cp.spawnSync(bin,args,{cwd:privateDir,env,input:prompt,encoding:"utf8",
+  const run=invokeCodex(args,{cwd:privateDir,env,input:prompt,encoding:"utf8",
    timeout:Math.min(1800000,Number(process.env.HS_CODEX_TASK_TIMEOUT_MS)||900000),
    maxBuffer:2*1024*1024,windowsHide:true});
   if(run.error||run.status!==0||!fs.existsSync(resultFile)){
