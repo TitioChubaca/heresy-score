@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "hs-music-benchmark-1.0",
+  "updatedAt": "2026-12-27",
+  "privacy": "Aggregate non-narrative editorial evidence only. Never include raw user notes, source text, future narrative cues, personal identifiers or account tokens.",
+  "classificationRule": "MUSICAL_READER_REPORT != LITERARY_READER_OPINION != TECHNICAL_AUDIT != EDITORIAL_HYPOTHESIS. Do not turn one into another.",
+  "scale": "cross-book, reusable for every edition/reader; human-approved failures and successes remain immutable cases",
+  "cases": [
+    {
+      "id": "B001",
+      "book": "flight-of-the-eisenstein",
+      "unit": "ch01",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "prior-reader-feedback:2026-10-08",
+      "polarity": "negative",
+      "tags": [
+        "energy-mismatch",
+        "dialogue"
+      ],
+      "fact": "Music perceived as too epic during dialogue/calm material.",
+      "rule": "High energy cannot be selected for quiet dialogue simply because the book belongs to Warhammer.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Reject generic epic cue in a quiet/dialogue benchmark."
+    },
+    {
+      "id": "B002",
+      "book": "flight-of-the-eisenstein",
+      "unit": "late-book-musical-climax",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "prior-reader-feedback:2026-10-23",
+      "polarity": "positive",
+      "tags": [
+        "dramatic-fit",
+        "climax",
+        "cinematic-specificity"
+      ],
+      "fact": "A specific existing recording was perceived as almost film-like in an intense passage.",
+      "rule": "Reward scene-specific cinematic match rather than only runtime/genre.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Candidate explains what makes crescendo fit this type of scene and distinguishes it from epilogue."
+    },
+    {
+      "id": "B003",
+      "book": "flight-of-the-eisenstein",
+      "unit": "late-book-resolution",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "prior-reader-feedback:2026-10-23",
+      "polarity": "neutral",
+      "tags": [
+        "ending-structure",
+        "no-mandatory-padding"
+      ],
+      "fact": "Ending of a music selection before a separate final unit was not considered a failure by itself.",
+      "rule": "Evaluate chapter boundaries and narrative function: do not pad a playlist across distinct resolution/epilogue units by default.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "No automatic filler when listening and reading units are intentionally distinct."
+    },
+    {
+      "id": "B004",
+      "book": "descent-of-angels",
+      "unit": "prelude",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "HERESY_SCORE_CONTEXT.md:2026-11-22",
+      "polarity": "positive",
+      "tags": [
+        "positive-example",
+        "preserve-success"
+      ],
+      "fact": "Prelude received especially positive feedback; which exact cue caused it is not documented here.",
+      "rule": "Preserve a positive example without fabricating which recording was praised.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "unspecified",
+      "retest": "Do not extrapolate cue-level superiority without the original track feedback."
+    },
+    {
+      "id": "B005",
+      "book": "descent-of-angels",
+      "unit": "ch02",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "HERESY_SCORE_CONTEXT.md:2026-11-22",
+      "polarity": "negative",
+      "tags": [
+        "level-consistency",
+        "sudden-peaks"
+      ],
+      "fact": "Uneven perceived volume and loud peaks after the listener adjusted volume.",
+      "rule": "Flag transitions with likely level/surprise risk; auditory review must be evidenced separately.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Do not infer loudness compliance from metadata, title, tempo or URI."
+    },
+    {
+      "id": "B006",
+      "book": "descent-of-angels",
+      "unit": "ch08",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "HERESY_SCORE_CONTEXT.md:2026-11-29",
+      "polarity": "negative",
+      "tags": [
+        "style-mismatch",
+        "videogame-signature"
+      ],
+      "fact": "A cue sounded excessively like a video game to the reader; timing record for the unit was not reliable.",
+      "rule": "Stylistic source can overpower fictional scene mood; assess perceived medium associations.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Do not use the invalid recorded one-minute session as an alignment target."
+    },
+    {
+      "id": "B007",
+      "book": "descent-of-angels",
+      "unit": "ch16",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "HERESY_SCORE_CONTEXT.md:2026-12-09",
+      "polarity": "negative",
+      "tags": [
+        "critical-cue-drift",
+        "ending-not-covered"
+      ],
+      "fact": "The final cue failed to cover a decisive moment in the chapter.",
+      "rule": "Protect the last narrative anchor and distinguish entry from cover.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Review cumulative music starts against passage anchors; total duration alone is insufficient."
+    },
+    {
+      "id": "B008",
+      "book": "descent-of-angels",
+      "unit": "ch12-ch23-batch",
+      "sourceType": "TECHNICAL_AUDIT",
+      "sourceRef": "docs/SCORE_QA_PROTOCOL_V0191.md",
+      "polarity": "negative",
+      "tags": [
+        "cumulative-drift",
+        "false-positive-total-duration"
+      ],
+      "fact": "11 of 14 audited units had at least one cue drift over five percentage points; four over ten; worst approx. 19.7.",
+      "rule": "Gate each cue entry against source anchor and validate critical cover separately; do not certify full chapter because total lengths match.",
+      "evidenceStrength": "repository_executable_audit",
+      "audioStatus": "unverified",
+      "retest": "Compare old/new failed cue anchors and report whether drifting scenes improved."
+    },
+    {
+      "id": "B009",
+      "book": "legion",
+      "unit": "p1-ch01..02",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "docs/editorial/DECISION_LOG.md:2026-12-21",
+      "polarity": "negative",
+      "tags": [
+        "too-short",
+        "entry-mismatch",
+        "atmosphere"
+      ],
+      "fact": "Existing playlists reported too short and with entrances/climate mismatched to reading.",
+      "rule": "Focus on dramatic coverage of each section rather than fixed speed, chapter duration or generic atmosphere.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Evaluate scene by scene and prevent a playlist ending during an unresolved unit."
+    },
+    {
+      "id": "B010",
+      "book": "legion",
+      "unit": "p1-ch04",
+      "sourceType": "MUSICAL_READER_REPORT",
+      "sourceRef": "docs/editorial/LEGION_STATUS.json:p1-ch04",
+      "polarity": "negative",
+      "tags": [
+        "action-energy",
+        "background-over-cinematic",
+        "tonal-change"
+      ],
+      "fact": "Music did not react to passages requiring stronger cinematic action; background texture played over critical contrast.",
+      "rule": "Reject quiet ambient as a default substitute for action; contrast must be intentional and defended by semantic source evidence.",
+      "evidenceStrength": "direct_reader_report",
+      "audioStatus": "reader_experienced",
+      "retest": "Adversarial reviewer explicitly tests each dynamic transition and action energy."
+    },
+    {
+      "id": "B011",
+      "book": "legion",
+      "unit": "p1-ch05..08",
+      "sourceType": "TECHNICAL_AUDIT",
+      "sourceRef": "issue-11:2026-12-23",
+      "polarity": "negative",
+      "tags": [
+        "insufficient-diversity-justification",
+        "variable-reading-drift"
+      ],
+      "fact": "28/51 placements came from three OST sources; earlier handoff reported 21/24 stress simulations failed.",
+      "rule": "Concentration and timing failures are audit flags, not proof that the music itself is bad; revise by dramatic function before timing.",
+      "evidenceStrength": "technical_review_of_handoff",
+      "audioStatus": "unverified",
+      "retest": "Require explicit justifications for concentrated albums and variable reading stress before promotion."
+    }
+  ],
+  "coverageGaps": [
+    {
+      "book": "horus-rising",
+      "status": "NO_TRACK_SPECIFIC_MUSICAL_FEEDBACK_RECOVERED",
+      "note": "Prior literary reviews are not evidence of music fit."
+    },
+    {
+      "book": "false-gods",
+      "status": "NO_TRACK_SPECIFIC_MUSICAL_FEEDBACK_RECOVERED",
+      "note": "Keep open for later import from historic listening logs."
+    },
+    {
+      "book": "galaxy-in-flames",
+      "status": "NO_TRACK_SPECIFIC_MUSICAL_FEEDBACK_RECOVERED",
+      "note": "Positive assessment of the novel's battles does not imply playlist success."
+    },
+    {
+      "book": "fulgrim",
+      "status": "PRIVATE_CURATION_EXISTS_BUT_NO_VERIFIED_TRACK_SPECIFIC_READER_FEEDBACK_HERE",
+      "note": "Private indexes and manuscript exist. Do not promote opinion on prose to musical quality."
+    }
+  ],
+  "futureMultiuserRule": "Reader reports are personal. If product expands, global benchmark may only use consented aggregated/non-identifying patterns. Keep raw history per-reader in private secure storage.",
+  "successDefinition": "Evaluate new curations against negative AND positive cases, report evidenced improvements, uncertainty, missing source/audio and regressions; never auto-approve based solely on test count."
+}
