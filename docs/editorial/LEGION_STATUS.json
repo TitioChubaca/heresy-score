@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hs-editorial-state-1.0",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-27",
   "sourceOfTruth": "docs/editorial/OPERATING_SYSTEM.md",
   "book": {
     "slug": "legion",
@@ -121,53 +121,73 @@
       "unitId": "p1-ch05",
       "sequenceIndex": 6,
       "source": "NOT_MAPPED",
-      "editorial": "NOT_STARTED",
-      "catalog": "NONE",
-      "temporal": "NOT_TESTED",
+      "editorial": "DRAFT",
+      "catalog": "PLAYLIST_EXISTS_UNVERIFIED",
+      "temporal": "QA_FAILED",
       "audio": "UNVERIFIED",
       "reader": "NOT_READ",
-      "spotifyPlaylistUri": null,
-      "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "spotifyPlaylistUri": "spotify:playlist:2jfRvtEJhRVRE80FesUinY",
+      "catalogEvidence": {
+        "origin": "Spotify connector account",
+        "tracks": 13,
+        "readback": "Originally READY; not revalidated after inaccessible playlist links reported",
+        "editorialApproval": false
+      },
+      "notes": "Playlist de uso provisório; nenhuma validação de alinhamento dramatúrgico, escuta real ou leitmotif concluída. Não publicar spoilers. Estado separado da aceitação pelo leitor."
     },
     {
       "unitId": "p1-ch06",
       "sequenceIndex": 7,
       "source": "NOT_MAPPED",
-      "editorial": "NOT_STARTED",
-      "catalog": "NONE",
-      "temporal": "NOT_TESTED",
+      "editorial": "DRAFT",
+      "catalog": "PLAYLIST_EXISTS_UNVERIFIED",
+      "temporal": "QA_FAILED",
       "audio": "UNVERIFIED",
       "reader": "NOT_READ",
-      "spotifyPlaylistUri": null,
-      "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "spotifyPlaylistUri": "spotify:playlist:0FBFOlTm2DXRplGmkLNxcG",
+      "catalogEvidence": {
+        "origin": "Spotify connector account",
+        "tracks": 12,
+        "readback": "Originally READY; not revalidated after inaccessible playlist links reported",
+        "editorialApproval": false
+      },
+      "notes": "Playlist de uso provisório; nenhuma validação de alinhamento dramatúrgico, escuta real ou leitmotif concluída. Não publicar spoilers. Estado separado da aceitação pelo leitor."
     },
     {
       "unitId": "p1-ch07",
       "sequenceIndex": 8,
       "source": "NOT_MAPPED",
-      "editorial": "NOT_STARTED",
-      "catalog": "NONE",
-      "temporal": "NOT_TESTED",
+      "editorial": "DRAFT",
+      "catalog": "VERIFIED",
+      "temporal": "QA_FAILED",
       "audio": "UNVERIFIED",
       "reader": "NOT_READ",
-      "spotifyPlaylistUri": null,
-      "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "spotifyPlaylistUri": "spotify:playlist:3GxL1oOUtCdlXbLhwzDlE0",
+      "catalogEvidence": {
+        "origin": "Spotify connector account",
+        "tracks": 17,
+        "readback": "READY + exact order + entity confirmed (2026-12-27)",
+        "editorialApproval": false
+      },
+      "notes": "Playlist de uso provisório; nenhuma validação de alinhamento dramatúrgico, escuta real ou leitmotif concluída. Não publicar spoilers. Estado separado da aceitação pelo leitor."
     },
     {
       "unitId": "p1-ch08",
       "sequenceIndex": 9,
       "source": "NOT_MAPPED",
-      "editorial": "NOT_STARTED",
-      "catalog": "NONE",
-      "temporal": "NOT_TESTED",
+      "editorial": "DRAFT",
+      "catalog": "VERIFIED",
+      "temporal": "QA_FAILED",
       "audio": "UNVERIFIED",
       "reader": "NOT_READ",
-      "spotifyPlaylistUri": null,
-      "catalogEvidence": null,
-      "notes": "Não preparado; registro estrutural sem detalhes de cenas"
+      "spotifyPlaylistUri": "spotify:playlist:4mddvxRoiHHj99CJ1OmD1P",
+      "catalogEvidence": {
+        "origin": "Spotify connector account",
+        "tracks": 9,
+        "readback": "READY + exact order + entity confirmed (2026-12-27)",
+        "editorialApproval": false
+      },
+      "notes": "Playlist de uso provisório; nenhuma validação de alinhamento dramatúrgico, escuta real ou leitmotif concluída. Não publicar spoilers. Estado separado da aceitação pelo leitor."
     },
     {
       "unitId": "p1-ch09",
@@ -392,11 +412,11 @@
     }
   ],
   "nextMilestones": [
-    "consolidate-I01-I03-feedback-without-retcon",
-    "private-whole-book-musical-bible",
-    "I04-private-scene-map-and-cross-media-candidate-search",
-    "validate-each-unit-before-any-ready-claim",
-    "cross-book-leitmotif-and-spoiler-audit",
-    "safe-in-app-link-only-pilot"
+    "P0: recover real multi-book positive/negative score benchmark without exposing private notes",
+    "P0: private complete Legion literary reading and whole-book leitmotif/music bible",
+    "P0: dramaturgical adversarial audit of existing I/5–8 selections, correcting action, transitions, musical identity and temporal drift",
+    "P0: produce professionally justified Spotify tracklists for next unread units, with real catalog verification before publishing",
+    "P1: integrate truly useful motor-quality status/feedback in Archivum, without blocking safe reading",
+    "P2: prove improvement over prior chapter failures with transparent limits, not just test counts"
   ]
 }
