@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "hs-neutral-source-metrics-1",
+  "book": "legion",
+  "edition": "original-en-mobi",
+  "units": [
+    {
+      "unitId": "opening",
+      "order": 1,
+      "approxWords": 429
+    },
+    {
+      "unitId": "p1-ch01",
+      "order": 2,
+      "approxWords": 5613
+    },
+    {
+      "unitId": "p1-ch02",
+      "order": 3,
+      "approxWords": 6570
+    },
+    {
+      "unitId": "p1-ch03",
+      "order": 4,
+      "approxWords": 7231
+    },
+    {
+      "unitId": "p1-ch04",
+      "order": 5,
+      "approxWords": 4611
+    },
+    {
+      "unitId": "p1-ch05",
+      "order": 6,
+      "approxWords": 5285
+    },
+    {
+      "unitId": "p1-ch06",
+      "order": 7,
+      "approxWords": 4194
+    },
+    {
+      "unitId": "p1-ch07",
+      "order": 8,
+      "approxWords": 6030
+    },
+    {
+      "unitId": "p1-ch08",
+      "order": 9,
+      "approxWords": 2852
+    },
+    {
+      "unitId": "p1-ch09",
+      "order": 10,
+      "approxWords": 2646
+    },
+    {
+      "unitId": "p1-ch10",
+      "order": 11,
+      "approxWords": 5885
+    },
+    {
+      "unitId": "p1-ch11",
+      "order": 12,
+      "approxWords": 2612
+    },
+    {
+      "unitId": "p1-ch12",
+      "order": 13,
+      "approxWords": 10007
+    },
+    {
+      "unitId": "p1-ch13",
+      "order": 14,
+      "approxWords": 2754
+    },
+    {
+      "unitId": "p2-ch01",
+      "order": 15,
+      "approxWords": 1753
+    },
+    {
+      "unitId": "p2-ch02",
+      "order": 16,
+      "approxWords": 4013
+    },
+    {
+      "unitId": "p2-ch03",
+      "order": 17,
+      "approxWords": 5292
+    },
+    {
+      "unitId": "p2-ch04",
+      "order": 18,
+      "approxWords": 1565
+    },
+    {
+      "unitId": "p2-ch05",
+      "order": 19,
+      "approxWords": 2065
+    },
+    {
+      "unitId": "p2-ch06",
+      "order": 20,
+      "approxWords": 1212
+    },
+    {
+      "unitId": "p2-ch07",
+      "order": 21,
+      "approxWords": 874
+    },
+    {
+      "unitId": "p2-ch08",
+      "order": 22,
+      "approxWords": 1442
+    },
+    {
+      "unitId": "p2-ch09",
+      "order": 23,
+      "approxWords": 2101
+    },
+    {
+      "unitId": "p2-ch10",
+      "order": 24,
+      "approxWords": 1968
+    },
+    {
+      "unitId": "p2-ch11",
+      "order": 25,
+      "approxWords": 1466
+    },
+    {
+      "unitId": "p2-ch12",
+      "order": 26,
+      "approxWords": 1009
+    },
+    {
+      "unitId": "epilogue",
+      "order": 27,
+      "approxWords": 149
+    }
+  ],
+  "unitsTotal": 27,
+  "sourceEvidence": "Owner-provided original MOBI; private PalmDOC extraction, ordered Part I 13 / Part II 12 chapter boundary verification",
+  "approxWordsExcludingFrontMatter": 91628,
+  "method": "Approximate lexical tokens from privately extracted text; chapter starts matched to ordered spelled-out headings; no licensed text, names, place labels, dialogue or plot extracted into repository.",
+  "limitations": [
+    "Opening unit excludes general Dramatis Personae/front matter but may have typography normalization drift.",
+    "Part II has the word EIGHT within a body passage as well as the real chapter heading; ordinal-only naive match is unsafe.",
+    "Approximate word counts differ from calibrated reading time and must not be used as sole soundtrack duration targets.",
+    "Paragraph/quoted-dialogue ratios not included because plain text conversion breaks decorative first-letter typography."
+  ]
+}
