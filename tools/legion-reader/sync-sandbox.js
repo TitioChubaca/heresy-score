@@ -131,7 +131,12 @@ module.exports=async function run({query}){
   const retry=await mirror(snapshot,token,journal);
   assert.equal((await retry.sync.push(unit,null)).code,"verification-required");
   assert.equal((await retry.sync.verify(unit)).ok,true);
-  assert.equal(http.calls.filter(c=>c.operation==="pushLog"&&c.chapter===unit).length,1);
+  // Both books use position 17. The replay must not write to either one again.
+  const pushes=http.calls.filter(c=>c.operation==="pushLog"&&c.chapter===unit);
+  assert.deepEqual(pushes.map(c=>c.book),["flight-of-the-eisenstein",book]);
+  const priorBook=await mirror(clean);
+  assert.equal((await priorBook.sync.pull()).added,1);
+  assert.equal(priorBook.state.done[17].notes,"synthetic legacy");
   const empty=api.fresh(randomUUID());
   const target=await mirror(empty);
   assert.equal((await target.sync.pull()).added,1);

@@ -28,7 +28,7 @@ async function create({query,registry,validateRecord,labBundle,narrative}){
    const {operation,payload:p}=JSON.parse(raw);
    if(!p||p.owner_hash!==id.owner||!registry.get(p.book_slug))return reply(403,{error:"scope"});
    if(p.chapter!==undefined&&!registry.unit(p.book_slug,p.chapter))return reply(400,{error:"unit"});
-   calls.push({operation,owner:id.owner,chapter:p.chapter,operationId:p.operationId});
+   calls.push({operation,owner:id.owner,book:p.book_slug,chapter:p.chapter,operationId:p.operationId});
    if(operation==="pushLog"){
     if(id.role==="hs_a_legacy")return reply(403,{error:"legacy"});
     if(!registry.unit(p.book_slug,p.chapter)||!op(p.operationId)||!(p.expectedRevision===null||rev(p.expectedRevision))||!["save","reopen","complete"].includes(p.action))return reply(400,{error:"intent"});
