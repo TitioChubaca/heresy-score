@@ -47,11 +47,18 @@ function view(){
  let v=read(lab+"arq01b2-view.js");
  v=replace(v,'const $=id=>document.getElementById(id),nonce=document.querySelector(\'meta[name="arq-nonce"]\')?.content||location.hash.slice(1),origin=document.querySelector(\'meta[name="arq-parent"]\')?.content||new URL(document.referrer).origin;', 'const $=id=>document.getElementById(id); const reader=HSLegionLocal.create({storage:localStorage,locks:navigator.locks,uuid:()=>crypto.randomUUID()});');
  v=replace(v,'"sync","verify"]);','"note","bookmark","scene","mark","cancel","reopen"]);');
- v=replace(v,'mode="covers",query=""','mode=matchMedia("(max-width: 560px)").matches?"list":"covers",query=""');
+ v=replace(v,'mode="covers",query=""','mode=localStorage.getItem("archivum-view")==="list"?"list":"covers",query=""');
+ v=replace(v,'?"list":"covers";render()','?"list":"covers";localStorage.setItem("archivum-view",mode);render()');
+ v=replace(v,'info.append(stats);','if(hero)info.append(stats);');
+ v=replace(v,'c.append(cover);','c.dataset.volume=b.order;c.append(cover);');
+ v=replace(v,'info.append(open)','open.setAttribute("aria-description",b.title);info.append(open);if(!open.disabled){cover.onclick=()=>open.click();cover.classList.add("accessible-cover")}');
+ v=replace(v,'if(b.id===flow.book){page="reading";','scrollTo(0,0);if(b.id===flow.book){page="reading";');
+ v=replace(v,'const fill=()=>{grid.replaceChildren(...HSInterface.search(snapshot,{query}).map(b=>card(b)))}','const fill=()=>{const result=HSInterface.search(snapshot,{query});grid.replaceChildren(...result.map(b=>card(b)));if(!result.length)grid.append(el("p","muted","Nenhum livro encontrado."))}');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note,intensity){
  if(pendingObservation)await pendingObservation;
  if(!flow||flow.busy||!flow.commands.includes(command))return;
  if(player.isBusy()&&coupled&&["start","resume"].includes(command))return announce("Aguarde a resposta do player.");
+ if(["selectUnit","selectBook","reopen"].includes(command)&&!await saveEditor())return false;
  if(command==="finish"&&!confirm("Concluir esta unidade e registrar o tempo?"))return;
  if(command==="cancel"&&!confirm("Cancelar a sessão? O tempo ficará no backup. Uma conclusão reaberta será restaurada."))return;
  if(["pause","resume","finish","cancel"].includes(command))note=document.querySelector('[aria-label="Notas em andamento"]')?.value;
@@ -61,7 +68,10 @@ function view(){
  if(ok&&["selectBook","selectUnit"].includes(command))musicAfter(command);
  refresh();
  if(ok&&!["selectBook","selectUnit"].includes(command))musicAfter(command);
+ if(ok&&["start","resume","pause","selectUnit"].includes(command))scrollTo(0,0);
  if(ok&&command==="finish")document.querySelector(".feedback-form")?.scrollIntoView();
+ if(ok&&command==="note")document.querySelector(".save-state")?.replaceChildren("Salvo neste dispositivo.");
+ if(ok&&["selectUnit","selectBook","start","resume","finish","note","reopen","cancel","pause"].includes(command))rememberUnit();
  if(ok&&command==="bookmark")announce("Ponto musical salvo nesta sessão.");
  if(ok&&command==="scene")announce("Transição registrada.");
  if(ok&&command==="mark")announce("Avaliação da faixa salva nesta sessão.");
@@ -70,6 +80,7 @@ function view(){
 `);
  v=replace(v,"info.append(bar);",`info.append(bar);
  const stat=reader.stats(b.id);
+ if(hero&&!stat.chapter)info.append(el("strong","book-session",flow.units.find(x=>x.id===flow.unit)?.label));
  if(stat.latest)info.append(el("p","book-time muted","Tempo concluído · "+formatTime(stat.total)+" · Último registro em "+new Date(stat.latest).toLocaleDateString("pt-BR")));
  if(stat.chapter)info.append(el("strong","book-session",(stat.paused?"Pausada":"Em leitura")+" · "+flow.units.find(x=>x.index===stat.chapter)?.label));`);
  v=replace(v,'el("span","volume",HSInterface.ordinal(b.order))','numeral(b.order)');
@@ -94,17 +105,18 @@ addEventListener("storage",e=>{if(e.key===HSLegionLocal.KEY||e.key===null)refres
 setInterval(()=>{document.querySelector(".music-position")?.update();const node=document.querySelector(".session-status");if(node&&flow?.session)node.textContent=(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(reader.elapsed())},250);
 function numeral(n){const img=el("img","numeral");img.src="/numeral-"+n+".png";img.alt=HSInterface.ordinal(n);return img}
 $("reader").onclick=()=>{page="reading";render()};
-refresh();restoreLogin();watchReturn();`);
- v=replace(v,'panel.append(sel,el("h2","",u.label),el("p","flow-state",labels[u.status]));','if(flow.session)panel.append(el("h2","",u.label));else{panel.append(sel);deck(panel,b.id,u)}');
+setupPilot();`);
+ v=replace(v,'panel.append(sel,el("h2","",u.label),el("p","flow-state",labels[u.status]));','if(flow.session)panel.append(el("h2","",u.label));else{panel.append(sel,el("span","flow-state",labels[u.status]));deck(panel,b.id,u)}');
  v=replace(v,'panel.append(el("p","muted","Perfil local isolado · sem sincronização remota"));','');
  v=replace(v,'panel.append(feedback);soundtrack','if(feedback.textContent&&flow.status!=="ok")panel.append(feedback);soundtrack');
- v=replace(v,'x.label+" · "+labels[x.status]', 'x.label+" · "+labels[x.status]+(scoreFor(b.id,x.id)?" · Spotify":"")');
+ v=replace(v,'x.label+" · "+labels[x.status]', 'x.label+(x.status==="local"?" · Lido":scoreFor(b.id,x.id)?" · Spotify":"")');
+ v=replace(v,'if(active)m.append(card(active,true))','if(active){m.append(card(active,true));quickChapters(m)}');
  v=replace(v,'$("theme").onchange=()=>{','$("theme").onchange=()=>{localStorage.setItem("hs-archivum-020-theme",$("theme").value);');
  v=replace(v,'document.documentElement.dataset.theme=HSThemes.resolve(b,prefs);','prefs[HSThemes.collectionKey(b)]=localStorage.getItem("hs-archivum-020-theme");document.documentElement.dataset.theme=HSThemes.resolve(b,prefs);$("backup").setAttribute("aria-current",page==="backup"?"page":"false");');
  const services=["scripts/spotify-read-adapter.js","scripts/integration-contracts.js",local+"player.js",local+"music-ui.js",local+"archive-ui.js",local+"backup-review.js"];
  const loadService=file=>file==="scripts/integration-contracts.js"?
   replace(read(file),'play:"write",pause:"write"','play:"write",seek:"write",pause:"write"'):read(file);
- return services.map(loadService).join("\n")+"\n"+"const scores="+JSON.stringify(scores)+";\n"+locate+read(local+"music-view.js")+"\n"+read(local+"ui-adapter.js")+"\n"+v;
+ return services.map(loadService).join("\n")+"\n"+"const scores="+JSON.stringify(scores)+";\n"+locate+read(local+"music-view.js")+"\n"+read(local+"ui-adapter.js")+"\n"+read(local+"pilot.js")+"\n"+v;
 }
 const assets={
  "icon-192.png":"assets/ui/icons/app-icon-192.png","icon-512.png":"assets/ui/icons/app-icon-512.png",

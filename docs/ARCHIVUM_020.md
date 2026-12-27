@@ -1,6 +1,12 @@
-# Heresy Score v0.20 — paridade em 26/12
+# Heresy Score v0.20 · piloto pessoal local
 
-**NO-GO para solicitar o teste físico final.** A revisão parte de d108f0c no PR #14 e segue a [orientação P0 da issue #12](https://github.com/TitioChubaca/heresy-score/issues/12#issuecomment-8100072606). A v0.19.1 permanece estável. Não houve instalação, migração de dados reais ou publicação do aplicativo.
+**GO para solicitar autorização de um único ensaio no Galaxy A54.** Escopo definido pela [atualização da issue #12](https://github.com/TitioChubaca/heresy-score/issues/12#issuecomment-8100488636), a partir de e059340. A v0.19.1 continua estável. Não houve instalação, acesso a contas reais ou mudança em produção.
+
+**Candidata isolada.** O comando `python3 tools/legion-reader/package-a54.py --directory PASTA_NOVA` prepara a pasta autocontida sem ZIP, ADB ou instalação. O servidor aceita apenas loopback. O piloto usa a origem exclusiva `http://127.0.0.1:43875`. O manifesto de auditoria tem SHA-256 `a54d01edb64ea572c04a9010804752e48b18e890aea5670ff8cf05c32c779eee`. Não reutilizar origem ocupada nem importar histórico pessoal.
+
+**Fluxo exercitado.** Biblioteca em capas ou lista, três temas, Legion I/5, abertura interceptada, retorno, anotação de faixa e tempo, pausa, recarga offline, retomada, conclusão, avaliação, histórico e exportação. O leitor guarda a unidade do perfil, salva o formulário ao navegar e recupera o rascunho após recarga da mesma aba. Para fechar a aba, salve ou pause antes. O marcador manual é uma linha editável nas notas. O backup contém texto em claro. Abrir uma unidade avulsa não libera o conteúdo dos capítulos anteriores. Ao reabrir uma conclusão, a projeção incompatível do acervo é descartada.
+
+**Limite do piloto.** O modo externo dispensa OAuth no leitor. O toque entrega o destino ao sistema e o Spotify controla Play, pausa e posição. O cronômetro continua independente. O único ensaio futuro deverá confirmar resolução do link, som, retorno do Android e persistência no dispositivo. Os oito destinos de abertura e retomada de I/5–8 foram verificados em Chromium com interceptação. Isso não certifica curadoria, áudio ou Connect. Nuvem, migração real e edição de playlists permanecem fora do piloto.
 
 ## Base e evidência
 
@@ -59,11 +65,11 @@ No laboratório, GET /identity resolve o leitor pelo Bearer emitido no servidor 
 
 ## Limites dos dados e da distribuição
 
-O acervo histórico fica fora do shell e de seu service worker. O primeiro carregamento de cada nível requer o servidor local. A última projeção pode ficar no armazenamento local, mas só é exibida no nível correspondente. Não há apagamento retroativo de conteúdo já visto. Quem controla o PC ou modifica chamadas locais pode ler o acervo histórico. A implementação não deve ser usada como servidor de material privado. Sessões do laboratório e do leitor usam origens distintas. As portas 43871, 43872 e 43873 estão reservadas. O fluxo antigo de empacotamento da R2 não é alvo desta revisão.
+O acervo histórico fica fora do shell e de seu service worker. O primeiro carregamento de cada nível requer o servidor local. A última projeção pode ficar no armazenamento local para o nível correspondente. A remoção do cache ao regredir não desfaz a visualização anterior. Quem controla o PC ou modifica chamadas locais pode ler o acervo histórico. A implementação não deve ser usada como servidor de material privado. Sessões do laboratório e do leitor usam origens distintas. As portas 43871, 43872 e 43873 estão reservadas. O lançador do piloto usa a porta 43875 e inclui o módulo do acervo. A execução física depende de autorização posterior.
 
 O banco de teste nasce com credencial aleatória e aceita apenas loopback. A ponte usa papéis sintéticos. A confirmação de uma cópia de teste nunca transforma o perfil local em um registro sincronizado. O teste recupera o registro validado em outro perfil descartável, conserva o original e rejeita a restauração sobre perfil ocupado. A prévia v4 na PWA é somente leitura. O contrato SQL em tests/labs não é uma migração Supabase.
 
-## Decisão de liberação
+## Pendências para lançamento e migração
 
 - **Para uso diário em substituição à v0.19.1** faltam a validação do caminho de autorização e reprodução em conta elegível, a confirmação do comportamento de retorno no Android e a cobertura de migração do histórico real. As simulações validam os comandos, a interface e o tratamento de erros. O resultado da conta e a entrega de som permanecem desconhecidos.
 - **Para ativar sincronização real** faltam autenticação hospedada, integração da PWA com esse serviço e verificação do destino em ambiente autorizado. O laboratório descarta o banco. A identidade local do JSON impede mistura acidental de perfis, sem autenticar arquivos.

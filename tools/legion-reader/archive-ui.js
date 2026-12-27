@@ -3,6 +3,14 @@ function archivePanel(m){
  m.append(box);
  let prefix=0;
  for(const u of flow.units){if(u.status!=="local")break;prefix++}
+ const key="archivum-cards-v2:"+book;
+ // A reopened chapter can lower the gate. Discard the old offline projection.
+ if(reader.available()){
+  try{
+   const stored=localStorage.getItem(key);
+   if(stored&&JSON.parse(stored).prefix!==prefix)localStorage.removeItem(key);
+  }catch{try{localStorage.removeItem(key)}catch{}}
+ }
  if(!prefix||!reader.available()){
   box.append(el("p","muted","Conclua as unidades em sequência desde a primeira para liberar as fichas."));
   return;
@@ -17,7 +25,7 @@ function archivePanel(m){
     facts:[{ch:unit.index,text:match[3]}]});
   }
  }
- const key="archivum-cards-v2:"+book,output=el("div");
+ const output=el("div");
  box.append(el("p","muted","Liberado até a unidade "+prefix+" · sem antecipar lacunas de leitura."),output);
  function show(data){
   if(!reader.available()||!box.isConnected||data.book!==book||data.prefix>prefix)return;

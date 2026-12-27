@@ -20,7 +20,7 @@ function externalList(box,book,unit,score){
  link.href="https://open.spotify.com/playlist/"+score.id;
  link.target="_blank";link.rel="noopener noreferrer";
  if(score.provisional)box.append(el("strong","catalog-status",score.count+" faixas · seleção provisória"),
-  el("small","muted","Ordem conferida em 23/12. Sem durações locais para estimar a faixa."));
+  el("small","muted","Sem tempos por faixa. Registre o ponto manualmente durante a leitura."));
  if(score.durations)box.append(el("strong","","Spotify · "+score.durations.length+" faixas · "+formatTime(score.total)));
  const action=flow.commands.find(c=>c==="start"||c==="resume");
  if(action&&!player.connected()){
@@ -44,6 +44,7 @@ function externalList(box,book,unit,score){
   box.append(native);
  }
  if(!player.connected())box.append(el("small","muted","Toque em Play no Spotify e volte aqui. Pausar o relógio não pausa o áudio."));
+ if(flow.session&&!player.connected())manualPosition(box,score);
  if(flow.session&&score.durations){
   const tracks=score.durations.map(durationMs=>({durationMs}));
   const marker=el("strong","music-position"),adjust=el("div","time-adjust");

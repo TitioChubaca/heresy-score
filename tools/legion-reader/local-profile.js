@@ -289,7 +289,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   try{await lock(()=>{if(raw!==null||!current())throw Error("Destino ocupado");write(parsed);blocked=true})}
   finally{busy=false}
  }
- return Object.freeze({bookmark:()=>copy(state.active?.lastSpotifyProgress||null),stats,recoverMissing,linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
+ return Object.freeze({profileId:()=>profile.id,bookmark:()=>copy(state.active?.lastSpotifyProgress||null),stats,recoverMissing,linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
   available:()=>check()&&!!locks,hasStorage:()=>raw!==null,elapsed:()=>state.active?Math.max(0,E.elapsed(state,now())):null});
 }
 root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT,feedback:copy(feedback)});

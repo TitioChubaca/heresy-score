@@ -9,11 +9,27 @@ function notePanel(m,r){
  const active=!!flow.session;
  // Retain text on transient storage failures without writing to a second store.
  const scope=JSON.stringify([flow.book,flow.unit,active,reader.revision()]);
- if(!noteDraft||noteDraft.scope!==scope)noteDraft={scope,notes:active?reader.activeNote():r.notes||"",ratings:{}};
+ if(!noteDraft||noteDraft.scope!==scope){
+  noteDraft={scope,notes:active?reader.activeNote():r.notes||"",ratings:{},dirty:false};
+  try{
+   const d=JSON.parse(sessionStorage.getItem(draftKey));
+   if(d?.profile===reader.profileId()&&d.scope===scope&&typeof d.notes==="string"&&d.notes.length<=4000)
+    noteDraft={scope,notes:d.notes,ratings:d.ratings,dirty:true};
+  }catch{}
+ }
  const panel=el("section","reading-panel"),note=el("textarea","note-input");
  note.maxLength=4000;note.rows=4;note.value=noteDraft.notes;
  note.setAttribute("aria-label",active?"Notas em andamento":"Notas da unidade");
- note.oninput=()=>{noteDraft.notes=note.value};
+ panel.classList.add("feedback-form");
+ const status=el("small","save-state muted");status.setAttribute("role","status");
+ if(noteDraft.dirty)status.textContent="Rascunho pendente. Salve para incluir no backup.";
+ function changed(){
+  noteDraft.notes=note.value;noteDraft.dirty=true;
+  status.textContent="Rascunho pendente";
+  try{sessionStorage.setItem(draftKey,JSON.stringify({...noteDraft,profile:reader.profileId()}))}
+  catch{status.textContent="Sem espaço para rascunho. Salve antes de sair."}
+ }
+ note.oninput=changed;
  const save=el("button","flow-action",active?"Salvar anotação":"Salvar notas");
  save.disabled=note.disabled=!flow.commands.includes("note");
  panel.append(el("h2","",active?"Notas em andamento":"Notas e feedback"));
@@ -38,7 +54,7 @@ function notePanel(m,r){
    select.value=noteDraft.ratings[key]??r[key]??ungraded;
    select.disabled=save.disabled;
    inputs[key]=select;
-   select.onchange=()=>{noteDraft.ratings[key]=select.value;toggle()};
+   select.onchange=()=>{noteDraft.ratings[key]=select.value;changed();toggle()};
    const row=el("label","muted",label);row.append(select);
    (key==="intensity"?panel:fields).append(row);
   }
@@ -48,7 +64,7 @@ function notePanel(m,r){
   const ratings=active?undefined:{...noteDraft.ratings};
   request("note",flow.book,flow.unit,note.value,ratings?.intensity==="Não ouvi"?{intensity:"Não ouvi"}:ratings);
  };
- panel.append(note,save);
+ panel.append(note,save,status);
  if(!active){
   const card=section("Criar ficha pessoal nas notas");
   const fields=["Personagem ou lugar","Grupo","Descrição sem spoilers"].map(label=>{
@@ -62,7 +78,7 @@ function notePanel(m,r){
    if(values.some(v=>!v||v.includes("|"))||text.length>note.maxLength){
     info.textContent="Complete os campos sem barras verticais e respeite o limite de 4000 caracteres.";return;
    }
-   note.value=noteDraft.notes=text;card.open=false;note.focus();
+   note.value=text;changed();card.open=false;note.focus();
   }),info);
   panel.insertBefore(card,save);
  }
@@ -80,7 +96,7 @@ function localHistory(m){
  if(flow.session||r)notePanel(m,r);
  else noteDraft=undefined;
  const history=reader.history().sort((a,b)=>Date.parse(b.record.finishedAt)-Date.parse(a.record.finishedAt));
- const list=el("section","reading-panel");
+ const list=el("section","reading-panel history-panel");
  list.append(el("h2","","Histórico local"));
  m.append(list);
  if(!history.length){list.append(el("p","muted","Nenhuma unidade registrada neste livro."));return}

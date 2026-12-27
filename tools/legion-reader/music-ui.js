@@ -67,7 +67,7 @@ function linking(box){
 function soundtrack(panel){
  const id=playlist(),box=el("section","soundtrack"),status=el("p","music-result",notice);
  status.setAttribute("role","status");
- box.append(el("strong","","Spotify · "+(player.connected()?"conta conectada":"modo local")));
+ box.append(el("strong","","Spotify · "+(player.connected()?"conta conectada":"externo")));
  if(id){
   externalList(box,flow.book,flow.unit,reader.linked()?{id}:scoreFor(flow.book,flow.unit));
   if(reader.linked())box.append(el("small","muted","Vínculo pessoal · confira a seleção."));
@@ -197,7 +197,11 @@ function watchReturn(){
   pendingObservation=reader.command("bookmark",flow.book,flow.unit,reader.token(),point,editor?.value);
   try{
    if(!await pendingObservation){node.textContent+=" · posição não salva";return}
-   if(noteDraft&&editor?.isConnected)noteDraft.scope=JSON.stringify([flow.book,flow.unit,true,reader.revision()]);
+   if(noteDraft&&editor?.isConnected){
+    noteDraft.scope=JSON.stringify([flow.book,flow.unit,true,reader.revision()]);
+    if(editor.value!==reader.activeNote())editor.dispatchEvent(new Event("input"));
+    else noteDraft.dirty=false;
+   }
   }finally{pendingObservation=null}
  }
  function resume(){

@@ -339,6 +339,7 @@ def exercise(browser, url, tmp):
     click(page, "Reabrir leitura")
     drawer.click()
     expect(page.locator(".tile img")).to_have_count(0)
+    assert page.evaluate("localStorage.getItem('archivum-cards-v2:descent-of-angels')") is None
     context.set_offline(False)
     click(page,"Cancelar sessão")
     click(page,"Biblioteca")

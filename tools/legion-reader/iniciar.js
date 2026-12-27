@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),{execFileSync}=require("node:child_process");
-const port="tcp:43873";
+const port="tcp:43875";
 const exe=["platform-tools/adb.exe","adb.exe"].find(x=>fs.existsSync(x));
 function adb(...args){
  return execFileSync(exe?path.resolve(exe):"adb",args,{encoding:"utf8",timeout:15000}).trim();
@@ -21,11 +21,11 @@ if(rows.length!==1||!/^\S+\s+device$/.test(rows[0]))throw Error("Conecte somente
 serial=rows[0].split(/\s/)[0];
 if(!/^SM-A546/.test(device("shell","getprop","ro.product.model")))throw Error("Modelo diferente do A54. Teste interrompido.");
 if(device("reverse","--list").includes(port))throw Error("Porta ja mapeada. Nada alterado.");
-process.argv=[process.execPath,"serve.js","app","43873","1"];
+process.argv=[process.execPath,"serve.js","app","43875","1"];
 require("./serve").once("listening",()=>{
  device("reverse","--no-rebind",port,port);
  owned=true;
- console.log("A54 pronto. Abra no Chrome do telefone http://127.0.0.1:43873/index.html");
+ console.log("A54 pronto. Abra no Chrome do telefone http://127.0.0.1:43875/index.html");
  console.log("Mantenha esta janela aberta. Pressione Enter para encerrar e retirar o mapeamento.");
  process.stdin.once("data",()=>process.exit());
 });
