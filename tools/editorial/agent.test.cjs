@@ -1,0 +1,62 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
+const script=path.join(__dirname,"agent.cjs");
+function fixture(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"hs-agent-"));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const root=path.join(dir,"private"),manifest=path.join(dir,"units.json"),source=path.join(dir,"private-book.txt");
+ fs.writeFileSync(manifest,JSON.stringify(["opening","p1-ch01"]));
+ fs.writeFileSync(source,"TEST BOOK WITH NO REAL NOVEL CONTENT\n");
+ const f=["--book","fictional-book","--edition","edition-a","--root",root];
+ function cli(cmd,options=[],ok=true){const p=cp.spawnSync(process.execPath,[script,cmd,...f,...options],{encoding:"utf8"});if(ok)assert.equal(p.status,0,p.stderr);else assert.notEqual(p.status,0,p.stdout);return p}
+ function artifact(stage,unit,fields={}){const d={stage,book:"fictional-book",edition:"edition-a",...(unit?{unitId:unit}:{}),evidence:{producer:"synthetic-mock"},...fields};const file=path.join(dir,"fixture-"+stage+"-"+(unit||"global")+".json");fs.writeFileSync(file,JSON.stringify(d));return file}
+ return {dir,root,manifest,source,f,cli,artifact}
+}
+test("checkpoint state, multiunit order, private feedback, public spoiler-safe projection",t=>{
+ const f=fixture(t);
+ f.cli("init",["--manifest",f.manifest,"--source",f.source]);
+ assert.match(f.cli("status").stdout,/"units": 2/);
+ assert.match(f.cli("next").stdout,/"stage": "bible"/);
+ assert.match(f.cli("submit",["--stage","map","--unit","opening","--file",f.artifact("map","opening",{scenes:[{start:0,end:1,function:"contrast"}]})],false).stderr,/Stage out of order/);
+ const bible=f.artifact("bible",null,{motifs:[{id:"m1",concept:"abstract"}],principles:["contrast"]});
+ f.cli("submit",["--stage","bible","--file",bible]);
+ for(const unit of ["opening","p1-ch01"]){
+  f.cli("submit",["--stage","map","--unit",unit,"--file",f.artifact("map",unit,{scenes:[{start:0,end:1,function:"intro"}]})]);
+  f.cli("submit",["--stage","cues","--unit",unit,"--file",f.artifact("cues",unit,{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"texture",reason:"specific",durationMs:10000}]})]);
+  f.cli("submit",["--stage","critique","--unit",unit,"--file",f.artifact("critique",unit,{findings:[{issue:"energy",result:"REVISE"}],verdict:"REVISE"})]);
+  f.cli("submit",["--stage","qa","--unit",unit,"--file",f.artifact("qa",unit,{checks:{temporal:"FAIL",audio:"UNVERIFIED"}})]);
+ }
+ assert.equal(JSON.parse(f.cli("next").stdout),null);
+ const feedback=f.artifact("feedback","opening",{polarity:"negative",observation:"Music too quiet during action",consent:true});
+ f.cli("feedback",["--file",feedback]);
+ const target=path.join(f.dir,"public.json");
+ f.cli("project",["--ceiling","opening","--output",target]);
+ const projection=readJson(target);
+ assert.deepEqual(projection.units.map(x=>x.unitId),["opening"]);
+ assert.equal(projection.units[0].temporal,"FAIL");
+ const encoded=JSON.stringify(projection);
+ assert(!encoded.includes("Music too quiet"));
+ assert(!encoded.includes("TEST BOOK"));
+ assert(!encoded.includes("p1-ch01"));
+ assert(!encoded.includes("m1"));
+ assert.equal(readJson(path.join(f.root,"fictional-book","edition-a","reader-feedback.json")).length,1);
+ assert.equal(readJson(path.join(f.root,"fictional-book","edition-a","events.json")).length,10);
+});
+function readJson(p){return JSON.parse(fs.readFileSync(p,"utf8"))}
+test("cannot create private workspace inside public repository and refuses source-free AI claims",t=>{
+ const f=fixture(t);
+ f.cli("init",["--manifest",f.manifest]);
+ assert.match(f.cli("next").stdout,/Private source missing/);
+ assert.match(f.cli("run",["--adapter",path.join(f.dir,"not-real.js")],false).stderr,/Explicit --adapter|Not ready for adapter/);
+ f.cli("project",["--output",path.join(f.dir,"public-blank.json")]);
+ assert.equal(readJson(path.join(f.dir,"public-blank.json")).units.length,0);
+ const p=cp.spawnSync(process.execPath,[script,"init","--book","bad","--root",path.join(__dirname,"private")],{encoding:"utf8"});
+ assert.notEqual(p.status,0);
+});
+test("rejects incorrect evidence without checkpoint promotion",t=>{
+ const f=fixture(t);
+ f.cli("init",["--manifest",f.manifest,"--source",f.source]);
+ const invalid=f.artifact("bible",null,{principles:[]});
+ assert.match(f.cli("submit",["--stage","bible","--file",invalid],false).stderr,/Music bible requires/);
+ assert.match(f.cli("next").stdout,/"stage": "bible"/);
+});
