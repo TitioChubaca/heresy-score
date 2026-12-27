@@ -91,13 +91,28 @@ test("run-book handles the whole synthetic edition and resumes checkpoints witho
  assert.equal(ledger.filter(e=>e.type==="STAGE_ACCEPTED").length,9);
 });
 
-test("a rejected critique and failed timing cannot be promoted to completion",t=>{
+test("rejected critique rewinds cues, saves evidence and requires actual revision",t=>{
  const f=fixture(t);
  f.cli("init",["--manifest",f.manifest,"--source",f.source]);
  f.cli("submit",["--stage","bible","--file",f.artifact("bible",null,{motifs:[{id:"test"}],principles:["theme"]})]);
  f.cli("submit",["--stage","map","--unit","opening","--file",f.artifact("map","opening",{scenes:[{start:0,end:1,function:"arc"}]})]);
- f.cli("submit",["--stage","cues","--unit","opening","--file",f.artifact("cues","opening",{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"arc",reason:"example",durationMs:16000}]})]);
- const bad=f.artifact("critique","opening",{findings:[{issue:"energy mismatch"}],verdict:"REVISE"});
+ const original=f.artifact("cues","opening",{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"arc",reason:"example",durationMs:16000}]});
+ f.cli("submit",["--stage","cues","--unit","opening","--file",original]);
+ const rejected=f.artifact("critique","opening",{findings:[{issue:"wrong energy"}],verdict:"REVISE"});
+ assert.match(f.cli("submit",["--stage","critique","--unit","opening","--file",rejected],false).stderr,/REVISION_REWOUND/);
+ assert.match(f.cli("next").stdout,/"stage": "cues"/);
+ assert.match(f.cli("submit",["--stage","cues","--unit","opening","--file",original],false).stderr,/identical/);
+ const revised=f.artifact("cues","opening",{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"arc",reason:"revised energy match",durationMs:16000}]});
+ f.cli("submit",["--stage","cues","--unit","opening","--file",revised]);
+ const accepted=f.artifact("critique","opening",{findings:[{issue:"wrong energy",status:"addressed"}],verdict:"REVIEWED_WITH_LIMITATIONS"});
+ f.cli("submit",["--stage","critique","--unit","opening","--file",accepted]);
+ const badQA=f.artifact("qa","opening",{checks:{temporal:"FAIL",audio:"UNVERIFIED"}});
+ assert.match(f.cli("submit",["--stage","qa","--unit","opening","--file",badQA],false).stderr,/REVISION_REWOUND/);
+ assert.match(f.cli("next").stdout,/"stage": "cues"/);
+ const state=readJson(path.join(f.root,"fictional-book","edition-a","state.json"));
+ assert.equal(state.revisionState.opening.attempts,2);
+ assert.ok(fs.existsSync(path.join(f.root,"fictional-book","edition-a",state.revisionState.opening.reviewFile)));
+});
  assert.match(f.cli("submit",["--stage","critique","--unit","opening","--file",bad],false).stderr,/CRITIQUE_BLOCKED/);
  assert.match(f.cli("next").stdout,/"stage": "critique"/);
  const good=f.artifact("critique","opening",{findings:[{issue:"action",status:"addressed"}],verdict:"REVIEWED_WITH_LIMITATIONS"});
