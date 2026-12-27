@@ -1,0 +1,32 @@
+name: Motor musical — núcleo editorial
+on:
+  push:
+    branches:
+      - editorial/continuous-curation-system
+    paths:
+      - 'tools/editorial/**'
+      - 'docs/editorial/LEGION_STATUS.json'
+      - 'docs/editorial/MUSIC_BENCHMARK_MULTIBOOK.json'
+      - '.github/workflows/music-agent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editorial-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate neutral editorial status
+        run: node tools/editorial/check-status.cjs
+      - name: Run private-agent synthetic tests
+        run: node --test tools/editorial/agent.test.cjs
+      - name: Enforce no copyrighted sources in tracked files
+        run: |
+          if git ls-files | grep -E '\.(mobi|epub|mp3|flac|wav)$'; then
+            echo 'Blocked: copyrighted source tracked'
+            exit 1
+          fi
