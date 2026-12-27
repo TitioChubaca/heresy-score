@@ -4,6 +4,8 @@
 ## Missão e independência
 O motor musical é um produto independente da conversa corrente e independente da interface Archivum. Deve processar **um livro inteiro** como unidade editorial, publicar apenas materiais seguros, gerar playlists fundamentadas em dramaturgia e melhorar o próprio processo entre capítulos e livros. O Archivum é um cliente de leitura, catálogo, reprodução e coleta de feedback; não é o motor da curadoria. Reaproveitar ferramentas existentes e metadados da v0.19.1, com custos extras zero como padrão.
 
+**Benchmark transversal já consolidado:** `docs/editorial/MUSIC_BENCHMARK_MULTIBOOK.json` contém exemplos positivos e negativos de livros anteriores, evidência e lacunas por livro. Deve ser recuperado a cada nova obra; seus relatos não implicam que o modelo tenha ouvido gravações. Não trocar opiniões literárias por avaliações musicais. O arquivo contém apenas resumos neutros, sem eventos narrativos privados.
+
 **Contratos de entrada:** (a) identificador estável de obra/edição; (b) fonte original autorizada e PRIVADA, como MOBI/EPUB, ou base secundária declarada com qualidade inferior; (c) estrutura de abertura/partes/capítulos com IDs estáveis (nunca depender exclusivamente de ordinal); (d) perfil opcional de leitura/calibração, com consentimento; (e) histórico versionado de avaliações positivas/negativas e decisões editoriais; (f) catálogo musical disponível por API, com evidência de versão/URI/duração; (g) política de spoilers e autorização de escrita.
 
 **Contrato de saída:** Bíblia Musical privada de obra inteira, mapas dramáticos privados por unidade, ledger de candidatos e faixas rejeitadas, cue sheet com âncoras e transições, veredito crítico rastreável, simulações de tempo, metadados de catálogo, playlists preparadas/publicadas somente quando autorizadas, e projeção pública segura para aplicativo. Entregar estados e lacunas explícitos quando a evidência não permite avançar.
@@ -30,7 +32,7 @@ O motor musical é um produto independente da conversa corrente e independente d
 O agente **não altera autonomamente os pesos do modelo base**. Evolui por memória operacional persistente, recuperação de feedback, critérios de decisão versionados, benchmarks e experimentos controlados. Uma alteração tem `proposalId`, diagnóstico, conjunto de casos de teste, métrica antiga/nova, falsos positivos/negativos, evidência, estado (PROPOSED / TESTED / ADOPTED / REJECTED / REVERTED), autoria e trilha de rollback.
 
 Dois conjuntos de avaliação:
-- **Benchmark global** multiobras: casos bem-sucedidos, fracassos, leitmotifs, repetição, trilhas curtas, energia desencontrada, leitura variável, títulos com spoiler, representatividade de gêneros. Usar histórico real com fonte e data e manter dados do leitor protegidos.
+- **Benchmark global** multiobras (`docs/editorial/MUSIC_BENCHMARK_MULTIBOOK.json`): casos bem-sucedidos, fracassos, leitmotifs, repetição, trilhas curtas, energia desencontrada, leitura variável, títulos com spoiler, representatividade de gêneros. Usar histórico real com fonte e data e manter dados do leitor protegidos.
 - **Benchmark da obra**: razões de cada cue/motivo, resultado temporal, comparação de variantes e feedback pós-leitura; nunca revelar a solução esperada ao avaliador antes do teste cego.
 O pipeline deve fazer comparação com baseline anterior antes de promover mudança de rubrica. Não ajustar parâmetros porque uma playlist recebe uma avaliação isolada; tratar incerteza/amostragem.
 
