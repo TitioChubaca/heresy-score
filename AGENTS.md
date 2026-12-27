@@ -1,8 +1,10 @@
 # AGENTS.md — Heresy Score | Instruções operacionais de agentes
 
-Estas instruções se aplicam ao trabalho nesta branch e suas descendentes. Fonte de verdade: `docs/HERESY_SCORE_ROADMAP_INTEGRADO_2026-12-22.md` (visão de produto), `docs/editorial/OPERATING_SYSTEM.md` e `docs/editorial/LEGION_STATUS.json` (curadoria). Leia os três antes de propor playlists, alterações no app, avaliações ou handoffs. Evite microgates e microbranches sem ganho integrado; agrupe testes automatizados e deixe o ensaio físico para a candidata completa.
+Estas instruções se aplicam ao trabalho nesta branch e suas descendentes. Fonte de verdade: `docs/HERESY_SCORE_ROADMAP_INTEGRADO_2026-12-22.md` (visão de produto), `docs/editorial/MUSIC_AGENT_CONTRACT.md` (motor autônomo reutilizável), `docs/editorial/OPERATING_SYSTEM.md` e `docs/editorial/LEGION_STATUS.json` (curadoria). Leia os três antes de propor playlists, alterações no app, avaliações ou handoffs. Evite microgates e microbranches sem ganho integrado; agrupe testes automatizados e deixe o ensaio físico para a candidata completa.
 
 ## Missão
+O produto central é um **agente editorial musical persistente e multiobra**, independente desta conversa, com checkpoints privados, benchmark de qualidade e aprendizado auditável por feedback. A interface Archivum é cliente do motor; grandes mudanças visuais vêm depois de sua entrega funcional. O contrato de implementação, limites de autonomia, dados e ciclo integral está em `docs/editorial/MUSIC_AGENT_CONTRACT.md`. A presença deste arquivo NÃO inicia um agente ou job.
+
 Produzir uma trilha de leitura cinematográfica do livro inteiro, com qualidade editorial por cena, leitmotifs justificáveis, adaptação ao leitor e continuidade. Não reduzir a tarefa a tempo de playlist, catálogo de gênero ou "X faixas por capítulo".
 
 ## Invariantes
@@ -14,7 +16,7 @@ Produzir uma trilha de leitura cinematográfica do livro inteiro, com qualidade 
 - Não inventar APIs, URI Spotify, áudio analisado, ritmo individual ou cenas extraídas. Identificar toda hipótese e dado faltante.
 
 ## Ao iniciar QUALQUER tarefa editorial
-1. Ler `docs/editorial/OPERATING_SYSTEM.md`, `docs/editorial/LEGION_STATUS.json` e `docs/editorial/DECISION_LOG.md`; conferir o último estado no GitHub, não depender de histórico de chat.
+1. Ler `docs/editorial/MUSIC_AGENT_CONTRACT.md`, `docs/editorial/OPERATING_SYSTEM.md`, `docs/editorial/LEGION_STATUS.json` e `docs/editorial/DECISION_LOG.md`; conferir o último estado no GitHub, não depender de histórico de chat.
 2. Examinar feedback histórico: `HERESY_SCORE_CONTEXT.md` ou histórico recuperável; Chapter I/1–2 curtos/desencaixados; I/3 16/16 gravações e durações verificadas, dramaturgia/áudio NÃO aprovados.
 3. Analisar a fonte integral privadamente, inclusive parágrafos com aspas; distinguir evidência textual, hipótese, evidência sonora real e reação do leitor.
 4. Identificar função de cena ANTES de escolher repertório; considerar todas as mídias/compositores, sem aprisionar Legion em espionagem anos 2000.
