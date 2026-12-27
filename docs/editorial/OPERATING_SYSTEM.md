@@ -26,6 +26,13 @@ Esses são **papéis de um fluxo**. Não criar vários agentes separados só par
 
 Cada novo trabalho começa abrindo 1–4 e termina versionando o estado, sempre que houver decisão ou evidência nova. Não transformar frases de chat em único registro canônico.
 
+## Diretriz de produto — agente editorial independente (27/12/2026)
+O resultado final não é um prompt dependente desta conversa, nem apenas playlists preparadas manualmente: é um **agente editorial musical reutilizável por livro, edição e leitor**, com checkpoint, cofre privado, crítica adversarial, catálogo Spotify e aprendizado por benchmarks versionados. Consultar `docs/editorial/MUSIC_AGENT_CONTRACT.md` antes de implementar novas funções. A v0.20/Archivum consome projeções seguras deste motor e deve ser aprimorada visualmente somente após um ciclo editorial comprovadamente utilizável.
+
+**Aprendizado** = registrar feedback e evidências, propor mudança de rubrica, avaliar contra benchmarks cegos multi-livros, aceitar/reverter a política após medir impacto. Não implica retreino autônomo dos pesos nem autoaprovação subjetiva. Um contrato no repositório não é um processo em execução; a ativação depende de um runtime/agente autorizado e acesso privado à fonte.
+
+**Critério primário de entrega:** o mesmo mecanismo deve conduzir leitura dramática integral, Bíblia Musical global, curadoria de unidades, crítica e Spotify em `Legion`, e depois repetir o fluxo para nova obra sem depender de um chat específico. Estados por etapa e limites de spoiler/áudio não são negociáveis.
+
 ## Objetivo e escala
 Preparar todas as **27 unidades de Legion** (abertura, 13 capítulos na Parte I, 12 na Parte II e epílogo), **de forma integral, coerente e auditável antes de o leitor precisar pedir novos lotes**. O processo é amplo, mas a produção interna é organizada em etapas com verificação independente, sem gerar 27 playlists superficialmente num único prompt.
 
