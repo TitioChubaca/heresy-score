@@ -52,9 +52,41 @@ def extract(source):
     if len(raw)!=length:raise ValueError("decompressed length mismatch")
     return html.fromstring(raw.decode("utf-8","strict"))
 
+def verify_structure(doc, units):
+    """Compare TOC and body privately. Return no headings or passages."""
+    p=[" ".join(node.text_content().split()).upper() for node in doc.xpath("//p")]
+    numbers="ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE THIRTEEN FOURTEEN".split()
+    expected=["PART ONE",*numbers[:13],"PART TWO",*numbers[:12],"EPILOGUE"]
+    toc=p.index("PART ONE")
+    if p[toc:toc+len(expected)]!=expected or not p[toc-1]:
+        raise ValueError("unexpected table structure")
+    first=toc+len(expected)
+    if p[first]!=p[toc-1]:
+        raise ValueError("opening not found")
+    end=p.index(p[first],first+1)
+    marks=[(i,p[i]) for i in range(first+1,end) if p[i] in numbers+expected]
+    if [label for _,label in marks]!=expected:
+        raise ValueError("body and table disagree")
+    bounds=[first]+[i for i,label in marks if not label.startswith("PART ")]+[end]
+    ids=["opening"]+[f"p{part}-ch{n:02d}" for part,count in [(1,13),(2,12)] for n in range(1,count+1)]+["epilogue"]
+    if [u["unitId"] for u in units]!=ids:
+        raise ValueError("unit identity mismatch")
+    for unit,(start,stop) in zip(units,zip(bounds,bounds[1:])):
+        if not any(p[start+1:stop]):
+            raise ValueError("empty unit")
+        if unit["unitId"] in ("p1-ch12","p1-ch13"):
+            stop=next(i for i,label in marks if label=="PART TWO") if unit["unitId"]=="p1-ch13" else stop
+            count=sum(len(re.findall(r"\b[\w]+(?:[’'-][\w]+)*\b",s)) for s in p[start+1:stop])
+            if count!=unit["wordCountApprox"]:
+                raise ValueError("split measurement mismatch")
+    return {"units":len(ids),"parts":[13,12],"matchesBody":True}
+
 def diagnose(source, draft):
     # Use only the first three chapter boundaries in Part One after the table of contents.
-    doc=extract(source);paragraphs=[" ".join(p.text_content().split()) for p in doc.xpath("//p")]
+    doc=extract(source)
+    structure=json.loads((pathlib.Path(__file__).resolve().parents[2]/"docs/LEGION_V020_STRUCTURE_SAFE.json").read_text(encoding="utf-8"))
+    verified=verify_structure(doc,structure["units"])
+    paragraphs=[" ".join(p.text_content().split()) for p in doc.xpath("//p")]
     parts=[i for i,t in enumerate(paragraphs) if t.upper()=="PART ONE"]
     if len(parts)<2:raise ValueError("part boundaries")
     boundaries=[i for i,t in enumerate(paragraphs) if i>parts[1] and t.upper() in ("ONE","TWO","THREE","FOUR")][:4]
@@ -70,7 +102,7 @@ def diagnose(source, draft):
         if item["cumulativeStartApproxSeconds"]!=cumulative:raise ValueError("cumulative draft mismatch")
         cumulative+=item["catalogDurationApproxSeconds"]
     if cumulative!=tail:raise ValueError("duration mismatch")
-    return {"status":"PROVISIONAL_NOT_APPROVED","sourceCoverage":"PalmDOC exact declared byte length; strict UTF-8; all nonempty paragraphs including quotation starts; lexical word tokens, not semantic dialogue classification or scene analysis","units":results,
+    return {"structure":verified,"status":"PROVISIONAL_NOT_APPROVED","sourceCoverage":"PalmDOC exact declared byte length; strict UTF-8; all nonempty paragraphs including quotation starts; lexical word tokens, not semantic dialogue classification or scene analysis","units":results,
         "draftWordCountApprox":draft["sourceLengthWordsApprox"],"mainCatalogSeconds":main,"withOptionalTailCatalogSeconds":tail,
         "paceScenarios":[{"wpm":pace,"readingSeconds":round(60*count/pace),"mainMinusReadingSeconds":main-round(60*count/pace),"withTailMinusReadingSeconds":tail-round(60*count/pace)} for pace in (135,145,165)],
         "pending":["observed reader pace","private semantic reanchor entry/cover","exact Spotify recordings and durations","full authorized audio dynamics and dialogue compatibility","reader review"],"approval":False}

@@ -14,11 +14,11 @@ function harness(initial=null){
 const call=(r,name,book,unit,note)=>r.command(name,book,unit,r.token(),note);
 const flow=r=>r.snapshot().flow;
 const action=(r,n,note)=>call(r,n,flow(r).book,flow(r).unit,note);
-test("93 units, 26 Legion units distinct by Part, historical registry not modified by opt-in",()=>{
- const h=harness(),b=h.R.get("legion");assert.equal(b.unitCount,26);assert.equal(b.chapterCount,24);
- assert.equal(h.R.unitById("legion","p1-ch01").index,2);assert.equal(h.R.unitById("legion","p2-ch01").index,14);
- assert.equal(h.R.unitById("legion","opening").index,1);assert.equal(h.R.unitById("legion","epilogue").index,26);
- const all=h.R.list().flatMap(b=>b.units.map(u=>[b.slug,u.id,h.R.playlistKey(b.slug,u.index)]));assert.equal(all.length,93);assert.equal(new Set(all.map(x=>x[2])).size,93);
+test("94 units, 27 Legion units distinct by Part, historical registry not modified by opt-in",()=>{
+ const h=harness(),b=h.R.get("legion");assert.equal(b.unitCount,27);assert.equal(b.chapterCount,25);
+ assert.equal(h.R.unitById("legion","p1-ch01").index,2);assert.equal(h.R.unitById("legion","p2-ch01").index,15);
+ assert.equal(h.R.unitById("legion","opening").index,1);assert.equal(h.R.unitById("legion","epilogue").index,27);
+ const all=h.R.list().flatMap(b=>b.units.map(u=>[b.slug,u.id,h.R.playlistKey(b.slug,u.index)]));assert.equal(all.length,94);assert.equal(new Set(all.map(x=>x[2])).size,94);
  const hist=require("../../docs/ARQ01D1_BUILD_AUDIT.json").units;
  assert.deepEqual(clone(all.slice(0,67)),hist.map(u=>[u.book,u.id,u.playlistKey]));
  const base={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../../scripts/book-registry.js"),"utf8"),{window:base});assert.equal(base.HSBookRegistry.list().length,3);
@@ -265,11 +265,53 @@ test("host projects only aggregate musical evidence and keeps missing links sepa
   assert.equal(review("legion",6).count,13);
   assert.equal(review("legion",6).aligned,null);
   assert.equal(review("legion",10).count,0);
-  assert.equal(review("legion",27),null);
+  assert.equal(review("legion",28),null);
   assert.deepEqual(review("legion",4).paces.map(([ppm])=>ppm),[135,145,165]);
   for(const unit of manifest.units){
    const row=review(unit.book,unit.index);
    assert(row&&Object.values(row).every(v=>v===null||typeof v==="boolean"||Number.isFinite(v)||v===row.paces&&v.flat().every(Number.isFinite)));
   }
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+
+test("Archivum 26 -> 27 preserves unit identities, sessions, snapshots, history and links without auto-writing",async()=>{
+ const h=harness(),r=h.create(),old=h.api.fresh(crypto.randomUUID()),s=old.reading,b=s.books.legion;
+ // Real engine record shapes, assigned the numeric positions used by the previous release.
+ await action(r,"start");h.tick(7000);await action(r,"finish","sample");
+ const sample=JSON.parse(r.exportBackup()).reading.books.legion.recentFinishSnapshot;
+ old.format="hs-archivum-backup-020";old.revision=11;b.chapterCount=26;
+ const ids=["opening",...Array.from({length:24},(_,n)=>"p"+(n<12?1:2)+"-ch"+String(n%12+1).padStart(2,"0")),"epilogue"];
+ const tag="z".repeat(22);
+ old.links={"legion:p2-ch01":tag};
+ b.done=s.done=Object.fromEntries(ids.map((id,i)=>[i+1,{...clone(r.history()[0].record),notes:id}]));
+ b.status="completed";
+ b.recentFinishSnapshot={...sample,chapter:26,active:{...sample.active,chapter:26}};
+ b.cancelled=[{...sample.active,chapter:14,paused:true,pausedAt:sample.closedAt}];
+ b.superseded=[{chapter:16,record:clone(b.done[16])}];
+ const text=JSON.stringify(old),dest=harness(text),reader=dest.create(),encoded=reader.exportBackup();
+ assert.equal(dest.raw(),text);assert.equal(dest.writeCount(),0);
+ const next=JSON.parse(encoded),book=next.reading.books.legion;
+ assert.equal(next.id,old.id);assert.equal(next.revision,11);
+ assert.equal(book.chapterCount,27);assert.equal(book.done[14],undefined);
+ assert.equal(book.recentFinishSnapshot.chapter,27);assert.equal(book.recentFinishSnapshot.active.chapter,27);
+ assert.equal(book.cancelled[0].chapter,15);assert.equal(book.superseded[0].chapter,17);
+ for(const {id,record} of reader.history())assert.equal(record.notes,id);
+ assert.equal(reader.history().length,26);assert.equal(flow(reader).unit,"p1-ch13");
+ assert.equal(reader.linked(),null);assert.equal(reader.linked("legion","p2-ch01"),tag);
+ assert.equal(harness(encoded).create().exportBackup(),encoded);
+ const blank=harness();await blank.create().restoreBackup(text);
+ assert.equal(blank.raw(),encoded);assert.equal(await blank.create().recoverMissing(text),0);
+ const pending=clone(old),state=pending.reading,legion=state.books.legion;
+ delete legion.recentFinishSnapshot;legion.status="not-started";
+ legion.pendingReopens={"14":{record:legion.done[14],reopenedAt:new Date(sample.closedAt).toISOString()}};
+ delete legion.done[14];state.done=legion.done;
+ state.active=legion.active={...b.cancelled[0],elapsedMs:7000,notes:"draft",
+  lastSpotifyProgress:{uri:"spotify:track:"+tag,playlistId:tag,capturedAt:sample.closedAt,positionMs:1234}};
+ const resumed=harness(JSON.stringify(pending));resumed.tick(8000);const active=resumed.create();
+ assert.equal(flow(active).unit,"p2-ch01");assert.equal(active.activeNote(),"draft");assert.equal(active.bookmark().positionMs,1234);
+ assert(await action(active,"cancel"));assert.equal(active.selectedRecord().notes,"p2-ch01");
+ for(const corrupt of [p=>p.reading.books.legion.chapterCount=27,p=>p.links["legion:p1-ch13"]=tag,
+  p=>p.reading.done[14].notes="conflict",p=>p.reading.books.legion.cancelled[0].chapter=27]){
+  const invalid=clone(old);corrupt(invalid);assert.throws(()=>h.api.parse(JSON.stringify(invalid)));
+ }
 });

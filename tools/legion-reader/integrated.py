@@ -236,14 +236,14 @@ def exercise(browser, url, tmp):
     click(page, "Desconectar")
     page.reload()
     reading(page)
-    assert state(page)["reading"]["active"]["chapter"] == 16
+    assert state(page)["reading"]["active"]["chapter"] == 17
     expect(page.locator(".session-status")).to_contain_text("Pausada")
     click(page, "Retomar")
     click(page, "Concluir")
     expect(page.locator(".history-note")).to_have_text("teste offline")
     assert len(writes) == 7
     backup = state(page)
-    record = backup["reading"]["done"]["16"]
+    record = backup["reading"]["done"]["17"]
     assert record["musicTelemetry"]["lastSpotifyProgress"]["positionMs"] == 4200
     assert record["sceneMarkers"][0]["kind"] == "need-action"
     assert record["peak"] == "Adequada"
@@ -265,7 +265,7 @@ def exercise(browser, url, tmp):
     extra=json.loads(json.dumps(backup))
     extra["reading"]["books"]["fulgrim"]["done"]["1"]=record
     for done in [extra["reading"]["books"]["legion"]["done"],extra["reading"]["done"]]:
-        done["16"]["notes"]="do not replace"
+        done["17"]["notes"]="do not replace"
     picker.set_input_files({"name":"second.json","mimeType":"application/json","buffer":json.dumps(extra,separators=(",",":"),ensure_ascii=False).encode()})
     click(page,"Recuperar conclusões ausentes")
     expect(page.get_by_role("status")).to_contain_text("1 conclusão recuperada")
@@ -297,7 +297,7 @@ def exercise(browser, url, tmp):
     click(page, "Pausar")
     click(page, "Cancelar sessão")
     expect(unit).to_be_enabled()
-    assert set(state(page)["reading"]["done"]) == {"16"}
+    assert set(state(page)["reading"]["done"]) == {"17"}
     unit.select_option(index=0)
     click(page, "Iniciar")
     click(page, "Concluir")

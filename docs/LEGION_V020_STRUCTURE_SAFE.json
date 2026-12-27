@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "legion-safe-structure-draft-1",
+  "schemaVersion": "legion-safe-structure-draft-2",
   "work": "Legion",
   "author": "Dan Abnett",
   "source": "Reader-supplied MOBI structural measurements only; never ship prose or scene maps",
@@ -111,11 +111,19 @@
       "part": 1,
       "chapter": 12,
       "type": "chapter",
-      "wordCountApprox": 12928
+      "wordCountApprox": 9996
+    },
+    {
+      "unitId": "p1-ch13",
+      "sequenceIndex": 14,
+      "part": 1,
+      "chapter": 13,
+      "type": "chapter",
+      "wordCountApprox": 2749
     },
     {
       "unitId": "p2-ch01",
-      "sequenceIndex": 14,
+      "sequenceIndex": 15,
       "part": 2,
       "chapter": 1,
       "type": "chapter",
@@ -123,7 +131,7 @@
     },
     {
       "unitId": "p2-ch02",
-      "sequenceIndex": 15,
+      "sequenceIndex": 16,
       "part": 2,
       "chapter": 2,
       "type": "chapter",
@@ -131,7 +139,7 @@
     },
     {
       "unitId": "p2-ch03",
-      "sequenceIndex": 16,
+      "sequenceIndex": 17,
       "part": 2,
       "chapter": 3,
       "type": "chapter",
@@ -139,7 +147,7 @@
     },
     {
       "unitId": "p2-ch04",
-      "sequenceIndex": 17,
+      "sequenceIndex": 18,
       "part": 2,
       "chapter": 4,
       "type": "chapter",
@@ -147,7 +155,7 @@
     },
     {
       "unitId": "p2-ch05",
-      "sequenceIndex": 18,
+      "sequenceIndex": 19,
       "part": 2,
       "chapter": 5,
       "type": "chapter",
@@ -155,7 +163,7 @@
     },
     {
       "unitId": "p2-ch06",
-      "sequenceIndex": 19,
+      "sequenceIndex": 20,
       "part": 2,
       "chapter": 6,
       "type": "chapter",
@@ -163,7 +171,7 @@
     },
     {
       "unitId": "p2-ch07",
-      "sequenceIndex": 20,
+      "sequenceIndex": 21,
       "part": 2,
       "chapter": 7,
       "type": "chapter",
@@ -171,7 +179,7 @@
     },
     {
       "unitId": "p2-ch08",
-      "sequenceIndex": 21,
+      "sequenceIndex": 22,
       "part": 2,
       "chapter": 8,
       "type": "chapter",
@@ -179,7 +187,7 @@
     },
     {
       "unitId": "p2-ch09",
-      "sequenceIndex": 22,
+      "sequenceIndex": 23,
       "part": 2,
       "chapter": 9,
       "type": "chapter",
@@ -187,7 +195,7 @@
     },
     {
       "unitId": "p2-ch10",
-      "sequenceIndex": 23,
+      "sequenceIndex": 24,
       "part": 2,
       "chapter": 10,
       "type": "chapter",
@@ -195,7 +203,7 @@
     },
     {
       "unitId": "p2-ch11",
-      "sequenceIndex": 24,
+      "sequenceIndex": 25,
       "part": 2,
       "chapter": 11,
       "type": "chapter",
@@ -203,7 +211,7 @@
     },
     {
       "unitId": "p2-ch12",
-      "sequenceIndex": 25,
+      "sequenceIndex": 26,
       "part": 2,
       "chapter": 12,
       "type": "chapter",
@@ -211,7 +219,7 @@
     },
     {
       "unitId": "epilogue",
-      "sequenceIndex": 26,
+      "sequenceIndex": 27,
       "part": 2,
       "chapter": null,
       "type": "epilogue",

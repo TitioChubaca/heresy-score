@@ -13,7 +13,13 @@ Revisão iniciada em `6ba971f` com a atualização de I/7–8 de `9bff0ed` no PR
 - Capas, lista e estante usam o catálogo M02 e a busca UX3B3. Temas, modo visual e seleção são locais. Progresso mede unidades concluídas, incluindo abertura e epílogo. O leitor não contém o texto do livro.
 - O painel **Curadoria e ritmo** reutiliza o cálculo de 135, 145 e 165 palavras/min da branch editorial, HSScoreAlignment e HSMusicQA. O tempo do relógio só vira uma estimativa de ritmo após conclusão. O indicador não mede páginas lidas. A comparação histórica de VI/17 reproduz a queda do desvio máximo de 244 para 9 segundos. Nenhum resultado temporal certifica áudio. O painel apresenta famílias, recorrências e lacunas de evidência quando existem dados. A Bíblia de Legion e o benchmark musical integral continuam pendentes.
 - A pasta de distribuição não contém o acervo bruto. A primeira consulta de cada nível do arquivo e da análise por unidade precisa do servidor com checkout confiável. Para a pasta separada, gerar com `python3 tools/legion-reader/package-a54.py --directory PASTA_NOVA` e definir `ARCHIVUM_CHECKOUT` apontando para esta revisão no PC. Usar o lançador no próprio checkout evita essa configuração. Projeções consultadas ficam disponíveis localmente conforme o armazenamento do navegador. O cache do service worker contém apenas a interface. O servidor local não autentica um operador que forja requisições. Não hospedar material privado nele.
-- O manifesto auditado desta edição tem SHA-256 `9ae37656ec2254368fd1b7299965def1ab409a8e68a8459c1bdf7b0b930096df`. A origem separada não transfere perfis, playlists ou contas. Sem migração real, merge ou deploy.
+- O manifesto anterior à correção estrutural de Legion (a795905) tem SHA-256 `9ae37656ec2254368fd1b7299965def1ab409a8e68a8459c1bdf7b0b930096df`. A origem separada não transfere perfis, playlists ou contas. Sem migração real, merge ou deploy.
+
+## Compatibilidade estrutural de Legion · #11
+
+O sumário e o corpo do MOBI confirmam abertura, 13 capítulos na Parte I, 12 na Parte II e epílogo. O registro agora soma 94 unidades em quatro livros. A divisão de I/12 e I/13 usa a contagem lexical do diagnóstico local, com parágrafos iniciados por aspas. As demais contagens permanecem estimativas históricas. Para verificar a estrutura privadamente, executar `python3 tools/legion-reader/editorial-check.py CAMINHO_DO_MOBI` com lxml.
+
+As chaves musicais usam livro e identificador da unidade. O formato Archivum original com 26 unidades é interpretado em memória pelo mapa congelado de IDs. As posições 1–13 permanecem iguais, 14–25 correspondem a II/1–12 nas posições 15–26 e 26 passa a 27. A unidade 14 nova fica pendente. Exportações normalizadas usam `hs-archivum-backup-020-27`. A leitura não grava a conversão. Uma próxima gravação explícita usa o formato novo, incompatível com o leitor antigo. Preservar o original. Não reutilizar tabelas ou diários remotos indexados por número sem identificar a versão de origem. O SQL alterado é exclusivo do laboratório descartável.
 
 ## Base e evidência
 
@@ -24,7 +30,7 @@ A referência funcional é main em 39957fe. A R2 estava em 80652c7. A comparaç�
 | Capacidade e referência v0.19.1 | R2 | Candidata P0 | Evidência ou limite |
 |---|---|---|---|
 | Biblioteca, leitor e cronômetro em index.html, book-state e reading-engine | 93 unidades, navegação por parte e capítulo | Paridade local, preservados IV–VII, seleção e pausa, recuperação após fechar, notas em andamento, tempo concluído, data do último registro e sessão atual por livro | browser.py, contracts.test.js |
-| Seleção de trilha, spotifyEnsurePlaylist | Um vínculo de catálogo e estimativa offline | Parcial. Validação de ID por livro e unidade, URI ou URL longa, escolha paginada em Minhas playlists, confirmação pessoal, vínculo no backup. Um vínculo pessoal substitui o de catálogo somente naquela unidade | catalog.test.js e integrated.py cobrem 93 chaves, isolam I/3 de II/3 e I/5–8 da Parte II. Sem lista cadastrada, continua disponível a leitura independente |
+| Seleção de trilha, spotifyEnsurePlaylist | Um vínculo de catálogo e estimativa offline | Parcial. Validação de ID por livro e unidade, URI ou URL longa, escolha paginada em Minhas playlists, confirmação pessoal, vínculo no backup. Um vínculo pessoal substitui o de catálogo somente naquela unidade | catalog.test.js e integrated.py cobrem 94 chaves, isolam I/3 de II/3 e I/5–8 da Parte II. Sem lista cadastrada, continua disponível a leitura independente |
 | Início, spotifyStartPlaylist | Link e retorno sem controle | Parcial. Iniciar e abrir Spotify confirma antes a gravação da sessão e aciona um link HTTPS. Iniciar + tocar usa player autenticado e contexto da unidade. Iniciar simples preserva a escolha de ler sem música | Abertura e retorno testados em aba interceptada. A decisão de abrir aplicativo, navegador ou pedir interação é do ambiente Android |
 | Player, refreshPlayer e spotifyPlayback | Sem API | Parcial. PKCE S256, estado temporário, renovação em memória, seleção de aparelho, pausa e retomada, próxima e anterior, consulta, seek ±30 s, vínculo opcional ao relógio e pausa na conclusão | Leitura antes e depois dos comandos. Troca de playlist bloqueia comandos relativos. HTTP 204 sozinho não confirma áudio. Não há monitoramento contínuo em segundo plano |
 | Posição, spotify-chapter-resume.js | Referência pelo tempo e ajuste visual | Parcial. Guarda URI e posição observadas por ação, pausa acoplada confirmada ou leitura passiva em primeiro plano. O botão Retomar leitura no ponto salvo retoma o relógio e pede reprodução após conferir lista, contagem conhecida e unicidade da faixa. O relógio continua se o player não confirmar. Reutiliza locate para estimativa independente e ajuste pelo relógio | Ponto salvo persiste na reabertura e no backup. Duração desconhecida, item ausente ou ambíguo bloqueia a recuperação precisa |
@@ -44,10 +50,10 @@ A projeção inclui Legion I/3 com 16 itens e durações, além das quatro lista
 
 | Parte I | Chave interna | ID Spotify | Faixas |
 |---|---|---|---:|
-| 5 | legion:6 | 2jfRvtEJhRVRE80FesUinY | 13 |
-| 6 | legion:7 | 0FBFOlTm2DXRplGmkLNxcG | 12 |
-| 7 | legion:8 | 3GxL1oOUtCdlXbLhwzDlE0 | 17 |
-| 8 | legion:9 | 4mddvxRoiHHj99CJ1OmD1P | 9 |
+| 5 | legion:p1-ch05 | 2jfRvtEJhRVRE80FesUinY | 13 |
+| 6 | legion:p1-ch06 | 0FBFOlTm2DXRplGmkLNxcG | 12 |
+| 7 | legion:p1-ch07 | 3GxL1oOUtCdlXbLhwzDlE0 | 17 |
+| 8 | legion:p1-ch08 | 4mddvxRoiHHj99CJ1OmD1P | 9 |
 
 A abertura ocupa a primeira posição do registro. A resolução exige coincidência de livro, unidade com parte e capítulo, e índice. O link HTTPS é entregue ao sistema em resposta ao toque. No Android há também um link intent explícito com destino com.spotify.music e fallback HTTPS. Não há Web Playback SDK. PKCE autoriza chamadas à Web API para controlar um player Spotify Connect disponível. Para retomar em outra lista ativa, o leitor pode selecionar o ponto salvo explicitamente. A opção de continuar o player sem reposicionar exige o mesmo contexto.
 

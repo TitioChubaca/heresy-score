@@ -3,7 +3,7 @@
 (function(root){
 "use strict";
 const R=root.HSBookRegistry,B=root.HSBooks,E=root.HSReadingEngine,P=root.HSPersistence;
-const KEY="hs-archivum-020",FORMAT="hs-archivum-backup-020",MAX=2000000,MAX_NOTE=4000;
+const KEY="hs-archivum-020",FORMAT="hs-archivum-backup-020-27",MAX=2000000,MAX_NOTE=4000;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const same=(a,b)=>stable(a)===stable(b);
@@ -136,12 +136,45 @@ function validate(p){
  if(!same(s.done,s.books[s.activeBookSlug].done)||!same(s.active,s.books[s.activeBookSlug].active))fail();
  return p;
 }
+// Decode the old numeric layout in memory. The original storage string stays
+// untouched for optimistic locking until an explicit user transaction.
+function upgrade26(p){
+ const s=p.reading,b=s?.books?.legion;
+ if(b?.chapterCount!==26||!plain(b.done)||Object.hasOwn(p.links||{},"legion:p1-ch13"))fail();
+ if(s.activeBookSlug==="legion"&&(!same(s.done,b.done)||!same(s.active,b.active)))fail();
+ const remap=n=>{
+  const target=R.fromLegion26(n);
+  if(!target)fail();
+  return target.index;
+ };
+ const mapKeys=rows=>{
+  if(!plain(rows))fail();
+  return Object.fromEntries(Object.entries(rows).map(([k,v])=>{
+   if(!/^[1-9]\d*$/.test(k))fail();
+   return [remap(+k),v];
+  }));
+ };
+ b.done=mapKeys(b.done);
+ if(Object.hasOwn(b,"pendingReopens"))b.pendingReopens=mapKeys(b.pendingReopens);
+ const last=b.recentFinishSnapshot;
+ for(const entry of [b.active,last,last?.active,...(b.cancelled||[]),...(b.superseded||[])]){
+  if(entry!=null)entry.chapter=remap(entry.chapter);
+ }
+ if(b.status==="completed"){
+  if(Object.keys(b.done).length!==26)fail();
+  b.status="not-started";
+ }
+ b.chapterCount=R.get("legion").unitCount;
+ if(s.activeBookSlug==="legion"){s.done=b.done;s.active=b.active}
+ p.format=FORMAT;
+ return p;
+}
 function parse(raw){
  if(typeof raw!=="string"||!fits(raw))fail();
  const p=JSON.parse(raw);
  // Only exact exports from this format. Reject duplicate JSON keys, altered whitespace and other formats.
  if(JSON.stringify(p)!==raw)fail();
- return validate(p);
+ return validate(p.format==="hs-archivum-backup-020"?upgrade26(p):p);
 }
 // Two million UTF-8 bytes is also the file picker's limit.
 function fits(s){return s.length<=MAX&&encodeURIComponent(s).replace(/%../g,".").length<=MAX}
@@ -284,7 +317,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   const book=R.get(slug),done=state.books[slug].done;
   return book.units.filter(u=>done[u.index]).map(u=>({id:u.id,label:u.label,record:copy(done[u.index])}));
  }
- function exportBackup(){if(!check()||busy||raw===null)throw Error("Sem snapshot persistido");return raw}
+ function exportBackup(){if(!check()||busy||raw===null)throw Error("Sem snapshot persistido");return JSON.stringify(profile)}
  async function restoreBackup(input){
   if(!locks||busy||raw!==null||!check())throw Error("Destino ocupado ou indisponível");
   const parsed=parse(input);if(parsed.revision<1)fail();

@@ -5,8 +5,8 @@ const registry=w.HSBookRegistry,base=rows[0];
 test("playlist belongs only to verified full unit identity",()=>{
  const c=project(registry,rows);
  assert.equal(Object.keys(c).length,5);
- assert.equal(c["legion:4"].total,3173316);
- assert(!c["legion:16"]);
+ assert.equal(c["legion:p1-ch03"].total,3173316);
+ assert(!c["legion:p2-ch03"]);
  assert.deepEqual(project(registry,[{...base,catalog:"PLAYLIST_EXISTS_UNVERIFIED"}]),{});
  for(const change of [{sequenceIndex:16},{book:"other"},{unitId:"p2-ch03"},{spotifyPlaylistUri:base.spotifyPlaylistUri+"/x"},{tracksVerified:1},{durations:[-1]},{mainRuntimeMs:1}]){
   assert.throws(()=>project(registry,[{...base,...change}]));

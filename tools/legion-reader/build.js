@@ -148,7 +148,7 @@ function build(out){
  const code=domain(),w={};vm.runInNewContext(code,{window:w});const registry=w.HSBookRegistry;
  const units=registry.list().flatMap(b=>b.units.map(u=>({book:b.slug,id:u.id,index:u.index,playlistKey:registry.playlistKey(b.slug,u.index)})));
  const historical=JSON.parse(read("docs/ARQ01D1_BUILD_AUDIT.json")).units;
- assert.deepEqual(JSON.parse(JSON.stringify(units.slice(0,67))),historical);assert.equal(units.length,93);assert.equal(new Set(units.map(u=>u.playlistKey)).size,93);
+ assert.deepEqual(JSON.parse(JSON.stringify(units.slice(0,67))),historical);assert.equal(units.length,94);assert.equal(new Set(units.map(u=>u.playlistKey)).size,94);
  const struct=JSON.parse(read("docs/LEGION_V020_STRUCTURE_SAFE.json"));assert.deepEqual(JSON.parse(JSON.stringify(registry.get("legion").units.map(u=>[u.index,u.id,u.part,u.chapterNumber,u.kind]))),struct.units.map(u=>[u.sequenceIndex,u.unitId,u.part,u.chapter,u.type]));
  const archive=JSON.stringify(sourceArchive());
  const result={archive:sha(archive),format:"legion-reader-local-audit-1",units,versions:{}},shell={};
@@ -181,7 +181,7 @@ function build(out){
  fs.writeFileSync(path.join(out,"audit-manifest.json"),JSON.stringify(result,null,2)+"\n");audit(out);return result
 }
 function audit(out){
- const m=JSON.parse(fs.readFileSync(path.join(out,"audit-manifest.json")));assert.equal(m.units.length,93);
+ const m=JSON.parse(fs.readFileSync(path.join(out,"audit-manifest.json")));assert.equal(m.units.length,94);
  const allow=["index.html","theme.css","reader.js","pwa.js","app.webmanifest","sw.js",...Object.keys(assets)].sort();
  assert.deepEqual(fs.readdirSync(out).sort(),["audit-manifest.json","shell-1","shell-2"]);
 
@@ -189,7 +189,7 @@ function audit(out){
   const dir=path.join(out,"shell-"+version);assert.deepEqual(fs.readdirSync(dir).sort(),allow);
   for(const n of allow){const b=fs.readFileSync(path.join(dir,n));assert.equal(sha(b),m.versions[version]["/"+n]);if(n.endsWith(".png")){for(let i=8;i<b.length;){const len=b.readUInt32BE(i),t=b.toString("ascii",i+4,i+8);assert(["IHDR","IDAT","IEND"].includes(t));i+=len+12}}else assert(!/https?:\/\/|reading_logs|heresy-score-v01|service_role|x-sync-token|private-maps|\.mobi|SYNTH_|\/grant|\/sync|MockPlaylist|reader-confirmed|test-control|window\.arq/.test(n==="reader.js"?b.toString().replace(/https:\/\/(?:open\.spotify\.com(?=")|open\.spotify\.com\/playlist\/|api\.spotify\.com\/v1|accounts\.spotify\.com\/(?:api\/token|authorize))/g,""):b.toString()),"forbidden distribution marker "+n)}
  }
- console.log("Legion audit PASS: 93 units, exact historical 67, allowlist + hashes, shell isolado, origens Spotify restritas e acervo separado.");
+ console.log("Legion audit PASS: 94 units, exact historical 67, allowlist + hashes, shell isolado, origens Spotify restritas e acervo separado.");
  return m;
 }
 // The host reads its checkout. No unreleased archive or timelines in the kit.

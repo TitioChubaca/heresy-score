@@ -4,7 +4,7 @@ function editorialPanel(m){
  box.classList.add("editorial");box.append(body);m.append(box);
  const {book,unit}=flow,u=flow.units.find(x=>x.id===unit);
  const personal=reader.linked(),score=personal?null:scoreFor(book,unit);
- const key="archivum-qa-v1:"+book+":"+unit;
+ const key="archivum-qa-v2:"+book+":"+unit;
  let loading=false;
  function show(row){
   if(!box.isConnected||flow.book!==book||flow.unit!==unit)return;
