@@ -71,7 +71,7 @@ function runAdapter(f){
  const tmp=path.join(dir,"adapter-output-"+process.pid+".json");
  try{
   const data={task:next,privateSource:s.source?.file,privateWorkspace:dir,benchmark:benchmark(),previous:{bible:s.stages.bible?.file||null,unit:next.unitId?s.stages[next.unitId]||{}:{}}};
-  const p=cp.spawnSync(process.execPath,[script],{input:JSON.stringify(data),encoding:"utf8",maxBuffer:4*1024*1024,timeout:Number(f.timeout||120000),env:{PATH:process.env.PATH,HOME:process.env.HOME,USERPROFILE:process.env.USERPROFILE}});
+  const p=cp.spawnSync(process.execPath,[script],{input:JSON.stringify(data),encoding:"utf8",maxBuffer:4*1024*1024,timeout:Number(f.timeout||960000),env:{PATH:process.env.PATH,HOME:process.env.HOME,USERPROFILE:process.env.USERPROFILE,CODEX_HOME:process.env.CODEX_HOME}});
   if(p.error||p.status!==0)fail("Adapter failed. No stage promoted; inspect adapter privately.");
   let output;try{output=JSON.parse(p.stdout)}catch{fail("Adapter did not return JSON")}
   fs.writeFileSync(tmp,JSON.stringify(output),{mode:0o600,flag:"wx"});
