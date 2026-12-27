@@ -113,11 +113,3 @@ test("rejected critique rewinds cues, saves evidence and requires actual revisio
  assert.equal(state.revisionState.opening.attempts,2);
  assert.ok(fs.existsSync(path.join(f.root,"fictional-book","edition-a",state.revisionState.opening.reviewFile)));
 });
- assert.match(f.cli("submit",["--stage","critique","--unit","opening","--file",bad],false).stderr,/CRITIQUE_BLOCKED/);
- assert.match(f.cli("next").stdout,/"stage": "critique"/);
- const good=f.artifact("critique","opening",{findings:[{issue:"action",status:"addressed"}],verdict:"REVIEWED_WITH_LIMITATIONS"});
- f.cli("submit",["--stage","critique","--unit","opening","--file",good]);
- const qa=f.artifact("qa","opening",{checks:{temporal:"FAIL",audio:"UNVERIFIED"}});
- assert.match(f.cli("submit",["--stage","qa","--unit","opening","--file",qa],false).stderr,/QA_BLOCKED/);
- assert.match(f.cli("next").stdout,/"stage": "qa"/);
-});
