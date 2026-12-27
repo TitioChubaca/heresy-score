@@ -54,6 +54,7 @@ function view(){
  v=replace(v,'info.append(open)','open.setAttribute("aria-description",b.title);info.append(open);if(!open.disabled){cover.onclick=()=>open.click();cover.classList.add("accessible-cover")}');
  v=replace(v,'if(b.id===flow.book){page="reading";','scrollTo(0,0);if(b.id===flow.book){page="reading";');
  v=replace(v,'const fill=()=>{grid.replaceChildren(...HSInterface.search(snapshot,{query}).map(b=>card(b)))}','const fill=()=>{const result=HSInterface.search(snapshot,{query});grid.replaceChildren(...result.map(b=>card(b)));if(!result.length)grid.append(el("p","muted","Nenhum livro encontrado."))}');
+ v=replace(v,'search.oninput=()=>{query=search.value;fill()};fill();m.append(grid)','search.oninput=()=>{query=search.value;fill()};fill();m.append(grid);musicShelf(m)');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note,intensity){
  if(pendingObservation)await pendingObservation;
  if(!flow||flow.busy||!flow.commands.includes(command))return;
@@ -110,7 +111,7 @@ setupPilot();`);
  v=replace(v,'panel.append(el("p","muted","Perfil local isolado · sem sincronização remota"));','');
  v=replace(v,'panel.append(feedback);soundtrack','if(feedback.textContent&&flow.status!=="ok")panel.append(feedback);soundtrack');
  v=replace(v,'x.label+" · "+labels[x.status]', 'x.label+(x.status==="local"?" · Lido":scoreFor(b.id,x.id)?" · Spotify":"")');
- v=replace(v,'if(active)m.append(card(active,true))','if(active){m.append(card(active,true));quickChapters(m)}');
+ v=replace(v,'if(active)m.append(card(active,true))','if(active){m.append(card(active,true));quickChapters(m)}musicShelf(m)');
  v=replace(v,'$("theme").onchange=()=>{','$("theme").onchange=()=>{localStorage.setItem("hs-archivum-020-theme",$("theme").value);');
  v=replace(v,'document.documentElement.dataset.theme=HSThemes.resolve(b,prefs);','prefs[HSThemes.collectionKey(b)]=localStorage.getItem("hs-archivum-020-theme");document.documentElement.dataset.theme=HSThemes.resolve(b,prefs);$("backup").setAttribute("aria-current",page==="backup"?"page":"false");');
  const services=["scripts/spotify-read-adapter.js","scripts/integration-contracts.js",local+"player.js",local+"music-ui.js",local+"archive-ui.js",local+"backup-review.js"];
