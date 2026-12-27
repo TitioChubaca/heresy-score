@@ -60,3 +60,33 @@ test("rejects incorrect evidence without checkpoint promotion",t=>{
  assert.match(f.cli("submit",["--stage","bible","--file",invalid],false).stderr,/Music bible requires/);
  assert.match(f.cli("next").stdout,/"stage": "bible"/);
 });
+
+test("run-book handles the whole synthetic edition and resumes checkpoints without chat prompts",t=>{
+ const f=fixture(t);
+ f.cli("init",["--manifest",f.manifest,"--source",f.source]);
+ const adapter=path.join(f.dir,"synthetic-adapter.js");
+ fs.writeFileSync(adapter,`
+ let text="";process.stdin.setEncoding("utf8");
+ process.stdin.on("data",chunk=>text+=chunk);
+ process.stdin.on("end",()=>{
+ const p=JSON.parse(text),t=p.task;
+ const base={stage:t.stage,book:t.book,edition:t.edition,evidence:{producer:"synthetic test adapter"}};
+ if(t.unitId)base.unitId=t.unitId;
+ const content=t.stage==="bible"?{motifs:[{id:"test-motif"}],principles:["Contrast"]}:
+ t.stage==="map"?{scenes:[{start:0,end:1,function:"synthetic"}]}:
+ t.stage==="cues"?{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",durationMs:12345,function:"synthetic",reason:"non-literary test"}]}:
+ t.stage==="critique"?{findings:[{issue:"synthetic",result:"REVISE"}],verdict:"REVISE"}:
+ {checks:{temporal:"UNVERIFIED",audio:"UNVERIFIED"}};
+ process.stdout.write(JSON.stringify({...base,...content}));
+ });`);
+ const first=f.cli("run-book",["--adapter",adapter,"--max-tasks","3"]);
+ assert.match(first.stdout,/CHECKPOINT_SAVED/);
+ assert.match(first.stdout,/"stage":"critique"/);
+ const remaining=f.cli("run-book",["--adapter",adapter]);
+ assert.match(remaining.stdout,/WORKFLOW_COMPLETE/);
+ assert.equal(JSON.parse(f.cli("next").stdout),null);
+ const again=f.cli("run-book",["--adapter",adapter]);
+ assert.match(again.stdout,/"acceptedTasks":0/);
+ const ledger=readJson(path.join(f.root,"fictional-book","edition-a","events.json"));
+ assert.equal(ledger.filter(e=>e.type==="STAGE_ACCEPTED").length,9);
+});
