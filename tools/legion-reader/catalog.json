@@ -1,0 +1,66 @@
+[
+  {
+    "book": "legion",
+    "unitId": "p1-ch03",
+    "sequenceIndex": 4,
+    "catalog": "VERIFIED",
+    "spotifyPlaylistUri": "spotify:playlist:2RIbcZaWryxP2kKw4GhEi0",
+    "tracksVerified": 16,
+    "mainRuntimeMs": 3077770,
+    "withOptionalTailMs": 3173316,
+    "durations": [
+      180066,
+      114520,
+      236345,
+      160480,
+      160168,
+      197301,
+      168253,
+      214800,
+      222880,
+      211458,
+      141480,
+      161050,
+      286441,
+      306128,
+      316400,
+      95546
+    ]
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch05",
+    "sequenceIndex": 6,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:2jfRvtEJhRVRE80FesUinY",
+    "tracksVerified": 13,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch06",
+    "sequenceIndex": 7,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:0FBFOlTm2DXRplGmkLNxcG",
+    "tracksVerified": 12,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch07",
+    "sequenceIndex": 8,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:3GxL1oOUtCdlXbLhwzDlE0",
+    "tracksVerified": 17,
+    "editorial": "provisional"
+  },
+  {
+    "book": "legion",
+    "unitId": "p1-ch08",
+    "sequenceIndex": 9,
+    "catalog": "ORDER_CONFIRMED",
+    "spotifyPlaylistUri": "spotify:playlist:4mddvxRoiHHj99CJ1OmD1P",
+    "tracksVerified": 9,
+    "editorial": "provisional"
+  }
+]
