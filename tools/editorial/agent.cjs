@@ -45,6 +45,19 @@ function submit(f){
  if(unit&&!s.units.some(x=>x.id===unit))fail("Unknown unit");
  const next=task(s);if(!next||next.stage!==stage||(next.unitId||null)!==unit)fail("Stage out of order. Next: "+JSON.stringify(next));
  const artifact=read(path.resolve(f.file));validateEvidence(stage,artifact,s,unit);
+ // Failed artistic critique is evidence but cannot be silently treated as completed QA.
+ if(stage==="critique"&&artifact.verdict!=="REVIEWED_WITH_LIMITATIONS"){
+  const rejectedFile=path.join(dir,"units",unit,"critique-rejected-"+Date.now()+".json");
+  write(rejectedFile,artifact);
+  append(path.join(dir,"events.json"),{type:"CRITIQUE_BLOCKED",unitId:unit,verdict:artifact.verdict,at:new Date().toISOString()});
+  fail("CRITIQUE_BLOCKED: "+artifact.verdict+"; revise cue proposals before continuing. Rejected critique preserved privately.");
+ }
+ if(stage==="qa"&&artifact.checks.temporal!=="PASS"){
+  const rejectedFile=path.join(dir,"units",unit,"qa-unverified-"+Date.now()+".json");
+  write(rejectedFile,artifact);
+  append(path.join(dir,"events.json"),{type:"QA_BLOCKED",unitId:unit,reason:artifact.checks.temporal,at:new Date().toISOString()});
+  fail("QA_BLOCKED: temporal result not PASS; revise and rerun before completing unit. Evidence preserved privately.");
+ }
  const bytes=Buffer.from(JSON.stringify(artifact)),digest=sha(bytes),relative=stage==="bible"?"bible.json":path.join("units",unit,stage+".json");
  const target=path.join(dir,relative);write(target,artifact);
  if(stage==="bible")s.stages.bible={file:relative,sha256:digest};
