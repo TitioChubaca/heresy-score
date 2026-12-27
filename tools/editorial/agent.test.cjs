@@ -23,8 +23,8 @@ test("checkpoint state, multiunit order, private feedback, public spoiler-safe p
  for(const unit of ["opening","p1-ch01"]){
   f.cli("submit",["--stage","map","--unit",unit,"--file",f.artifact("map",unit,{scenes:[{start:0,end:1,function:"intro"}]})]);
   f.cli("submit",["--stage","cues","--unit",unit,"--file",f.artifact("cues",unit,{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"texture",reason:"specific",durationMs:10000}]})]);
-  f.cli("submit",["--stage","critique","--unit",unit,"--file",f.artifact("critique",unit,{findings:[{issue:"energy",result:"REVISE"}],verdict:"REVISE"})]);
-  f.cli("submit",["--stage","qa","--unit",unit,"--file",f.artifact("qa",unit,{checks:{temporal:"FAIL",audio:"UNVERIFIED"}})]);
+  f.cli("submit",["--stage","critique","--unit",unit,"--file",f.artifact("critique",unit,{findings:[{issue:"energy",result:"FIXED"}],verdict:"REVIEWED_WITH_LIMITATIONS"})]);
+  f.cli("submit",["--stage","qa","--unit",unit,"--file",f.artifact("qa",unit,{checks:{temporal:"PASS",audio:"UNVERIFIED"}})]);
  }
  assert.equal(JSON.parse(f.cli("next").stdout),null);
  const feedback=f.artifact("feedback","opening",{polarity:"negative",observation:"Music too quiet during action",consent:true});
@@ -33,7 +33,7 @@ test("checkpoint state, multiunit order, private feedback, public spoiler-safe p
  f.cli("project",["--ceiling","opening","--output",target]);
  const projection=readJson(target);
  assert.deepEqual(projection.units.map(x=>x.unitId),["opening"]);
- assert.equal(projection.units[0].temporal,"FAIL");
+ assert.equal(projection.units[0].temporal,"PASS");
  const encoded=JSON.stringify(projection);
  assert(!encoded.includes("Music too quiet"));
  assert(!encoded.includes("TEST BOOK"));
@@ -75,8 +75,8 @@ test("run-book handles the whole synthetic edition and resumes checkpoints witho
  const content=t.stage==="bible"?{motifs:[{id:"test-motif"}],principles:["Contrast"]}:
  t.stage==="map"?{scenes:[{start:0,end:1,function:"synthetic"}]}:
  t.stage==="cues"?{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",durationMs:12345,function:"synthetic",reason:"non-literary test"}]}:
- t.stage==="critique"?{findings:[{issue:"synthetic",result:"REVISE"}],verdict:"REVISE"}:
- {checks:{temporal:"UNVERIFIED",audio:"UNVERIFIED"}};
+ t.stage==="critique"?{findings:[{issue:"synthetic",result:"FIXED"}],verdict:"REVIEWED_WITH_LIMITATIONS"}:
+ {checks:{temporal:"PASS",audio:"UNVERIFIED"}};
  process.stdout.write(JSON.stringify({...base,...content}));
  });`);
  const first=f.cli("run-book",["--adapter",adapter,"--max-tasks","3"]);
@@ -89,4 +89,20 @@ test("run-book handles the whole synthetic edition and resumes checkpoints witho
  assert.match(again.stdout,/"acceptedTasks":0/);
  const ledger=readJson(path.join(f.root,"fictional-book","edition-a","events.json"));
  assert.equal(ledger.filter(e=>e.type==="STAGE_ACCEPTED").length,9);
+});
+
+test("a rejected critique and failed timing cannot be promoted to completion",t=>{
+ const f=fixture(t);
+ f.cli("init",["--manifest",f.manifest,"--source",f.source]);
+ f.cli("submit",["--stage","bible","--file",f.artifact("bible",null,{motifs:[{id:"test"}],principles:["theme"]})]);
+ f.cli("submit",["--stage","map","--unit","opening","--file",f.artifact("map","opening",{scenes:[{start:0,end:1,function:"arc"}]})]);
+ f.cli("submit",["--stage","cues","--unit","opening","--file",f.artifact("cues","opening",{cues:[{spotifyUri:"spotify:track:5hQGVKSgTsh7qaReZzVgtq",function:"arc",reason:"example",durationMs:16000}]})]);
+ const bad=f.artifact("critique","opening",{findings:[{issue:"energy mismatch"}],verdict:"REVISE"});
+ assert.match(f.cli("submit",["--stage","critique","--unit","opening","--file",bad],false).stderr,/CRITIQUE_BLOCKED/);
+ assert.match(f.cli("next").stdout,/"stage": "critique"/);
+ const good=f.artifact("critique","opening",{findings:[{issue:"action",status:"addressed"}],verdict:"REVIEWED_WITH_LIMITATIONS"});
+ f.cli("submit",["--stage","critique","--unit","opening","--file",good]);
+ const qa=f.artifact("qa","opening",{checks:{temporal:"FAIL",audio:"UNVERIFIED"}});
+ assert.match(f.cli("submit",["--stage","qa","--unit","opening","--file",qa],false).stderr,/QA_BLOCKED/);
+ assert.match(f.cli("next").stdout,/"stage": "qa"/);
 });
