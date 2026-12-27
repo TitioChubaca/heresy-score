@@ -25,9 +25,10 @@ with tempfile.TemporaryDirectory() as temp:
 
 Este pacote não foi homologado no aparelho. Use apenas em teste USB autorizado.
 Extraia o ZIP em pasta nova. Requer Node 22+ e Android platform-tools oficial.
+Para acervo e análise, use Piloto-A54.cmd no checkout ou indique ARCHIVUM_CHECKOUT com o caminho desse checkout.
 No PC, com somente o A54 conectado e autorizado, execute Testar-A54.cmd.
 Abra a URL exibida no Chrome do aparelho. Use um perfil de teste sem dados reais.
-A porta 43875 é exclusiva desta candidata. Se já houver dados, interrompa sem apagar.
+A porta 43876 é exclusiva desta candidata. Se já houver dados, interrompa sem apagar.
 Pressione Enter no PC ao fim para retirar o mapeamento USB temporário.
 
 A biblioteca tem quatro livros. Legion Parte I, capítulos 3 e 5 a 8 possuem links de catálogo.

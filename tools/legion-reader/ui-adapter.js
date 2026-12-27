@@ -95,19 +95,21 @@ function localHistory(m){
  const r=reader.selectedRecord();
  if(flow.session||r)notePanel(m,r);
  else noteDraft=undefined;
- const history=reader.history().sort((a,b)=>Date.parse(b.record.finishedAt)-Date.parse(a.record.finishedAt));
+ const history=snapshot.books.flatMap(book=>reader.history(book.id).map(row=>({...row,book}))).sort((a,b)=>Date.parse(b.record.finishedAt)-Date.parse(a.record.finishedAt));
  const list=el("section","reading-panel history-panel");
  list.append(el("h2","","Histórico local"));
  m.append(list);
  if(!history.length){list.append(el("p","muted","Nenhuma unidade registrada neste livro."));return}
- const total=history.reduce((ms,e)=>ms+e.record.musicTelemetry.readDurationMs,0);
- list.append(el("p","history-summary","Tempo total · "+formatTime(total)+" · Média por unidade · "+formatTime(total/history.length)));
+ list.append(el("p","history-summary"));
  const search=el("input","search history-search");search.type="search";
  search.setAttribute("aria-label","Buscar no histórico");search.placeholder="Unidade, anotação ou avaliação";
  const rows=el("div"),empty=el("p","muted","Nenhum resultado neste livro.");
  empty.hidden=true;
  const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
- const entries=history.map(({label,record,id})=>{
+ const scope=selector("Livros do histórico",[[flow.book,"Neste livro"],["all","Toda a biblioteca"]],flow.book,()=>search.oninput());
+ const entries=history.map(({label,record,id,book})=>{
+  const current=book.id===flow.book;
+  if(!current)label=book.title+" · "+label;
   const item=el("div","history-row");
   item.append(el("strong","",label),el("span","muted",formatTime(record.musicTelemetry.readDurationMs)+" · "+new Date(record.finishedAt).toLocaleDateString("pt-BR")));
   const ratings=Object.entries(ratingFields).filter(([k])=>record[k]&&record[k]!==ungraded)
@@ -115,19 +117,22 @@ function localHistory(m){
   if(ratings.length)item.append(el("p","muted",ratings.join(" / ")));
   for(const mark of record.sceneMarkers)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+transitions[mark.kind]));
   for(const mark of record.trackFeedback)item.append(el("p","muted",formatTime(mark.elapsedMs)+" · "+mark.title+" · "+mark.artist+" · "+mark.verdict));
-  if(flow.commands.includes("selectUnit")&&id!==flow.unit)item.append(actionButton("Revisar "+label,async()=>{
+  if(current&&flow.commands.includes("selectUnit")&&id!==flow.unit)item.append(actionButton("Revisar "+label,async()=>{
    await request("selectUnit",flow.book,id);document.querySelector(".reading-panel")?.scrollIntoView();
   }));
   if(record.notes)item.append(el("p","history-note",record.notes));
   rows.append(item);
-  return {item,text:normalize([label,...ratings,record.notes,...record.trackFeedback.flatMap(t=>[t.title,t.artist,t.verdict]),...record.sceneMarkers.map(t=>transitions[t.kind])].join(" "))};
+  return {item,current,record,text:normalize([book.title,label,...ratings,record.notes,...record.trackFeedback.flatMap(t=>[t.title,t.artist,t.verdict]),...record.sceneMarkers.map(t=>transitions[t.kind])].join(" "))};
  });
  search.oninput=()=>{
   const q=normalize(search.value.trim());
-  const matches=entries.filter(entry=>entry.text.includes(q));
+  const matches=entries.filter(entry=>(entry.current||scope.value==="all")&&entry.text.includes(q));
+  const elapsed=matches.reduce((sum,e)=>sum+e.record.musicTelemetry.readDurationMs,0);
+  list.querySelector(".history-summary").textContent=matches.length+(matches.length===1?" registro · Total ":" registros · Total ")+formatTime(elapsed)+" · Média "+formatTime(elapsed/(matches.length||1));
+  empty.textContent="Nenhum registro para esta seleção.";
   rows.replaceChildren(...matches.map(e=>e.item));empty.hidden=!!matches.length;
  };
- list.append(search,empty,rows);
+ list.append(scope,search,empty,rows);search.oninput();
 }
 function formatTime(ms){
  const s=Math.floor(ms/1000),p=n=>String(n).padStart(2,"0");
@@ -146,7 +151,15 @@ function backupPage(m){
  restore.onclick=async()=>{const f=input.files[0];if(!f||f.size>2000000){msg.textContent="Arquivo ausente ou grande demais.";return}
   if(!confirm("Restaurar este backup local completo? Nenhum dado existente será substituído."))return;
   restore.disabled=true;
-  try{await reader.restoreBackup(await f.text());location.reload()}catch{msg.textContent="Restauração bloqueada. Nenhum dado existente foi sobrescrito.";restore.disabled=!reader.canRestore()}
+  try{
+   await reader.restoreBackup(await f.text());
+   // Do not interrupt first installation by navigating during cache population.
+   if(navigator.serviceWorker&&!navigator.serviceWorker.controller){
+    msg.textContent="Backup restaurado. Preparando leitura offline…";
+    await Promise.race([navigator.serviceWorker.ready.catch(()=>{}),new Promise(resolve=>setTimeout(resolve,8000))]);
+   }
+   location.reload();
+  }catch{msg.textContent="Restauração bloqueada. Nenhum dado existente foi sobrescrito.";restore.disabled=!reader.canRestore()}
  };
  const recover=el("button","","Recuperar conclusões ausentes");
  reviewBackup(input,msg,restore,recover);

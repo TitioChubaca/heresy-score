@@ -18,7 +18,16 @@ function extract(read,repo){
  }
  const atlas=file=>fs.readFileSync(path.join(repo,"assets/visuals",file)).toString("base64");
  const vi=context.window.HSReaderVisuals.known("descent-of-angels",25);
- return {relations,calibanRelations:context.window.HS_DESCENT_DATA.relations,books:{
+ // Only the project's original offline reconstructions. Never send source
+ // pages, external art, private references or unreleased portrait sheets.
+ const paintings=Object.create(null);
+ for(const item of JSON.parse(read("data/fulgrim-visual-audit.json")).items){
+  if(!/^\.\/assets\/ui\/portraits\/fulgrim\/[a-z-]+\.webp$/.test(item.selectedFallback)||
+     !Number.isInteger(item.unlockedAtChapter)||item.unlockedAtChapter<1)continue;
+  paintings[item.name]={from:item.unlockedAtChapter,
+   webp:fs.readFileSync(path.join(repo,item.selectedFallback)).toString("base64")};
+ }
+ return {paintings,relations,calibanRelations:context.window.HS_DESCENT_DATA.relations,books:{
   "flight-of-the-eisenstein":historical(context.people,context.archiveRecords),
   fulgrim:historical(v.people,v.archive),
   "descent-of-angels":vi.map(p=>({
@@ -32,6 +41,10 @@ function project(data,book,prefix){
  if(!Object.hasOwn(data.books,book)||!Number.isInteger(prefix)||prefix<1||prefix>(book==="flight-of-the-eisenstein"?17:25))return null;
  const cards=data.books[book].filter(p=>Number.isInteger(p.unlock)&&p.unlock>=1&&p.unlock<=prefix)
   .map(p=>({...p,facts:p.facts.filter(f=>f.ch>0&&f.ch<=prefix)}));
+ if(book==="fulgrim")for(const card of cards){
+  const art=data.paintings[card.name];
+  if(card.kind==="Pessoa"&&art&&art.from<=prefix)card.painting=art.webp;
+ }
  if(book==="fulgrim"||book==="descent-of-angels"){
   const names=new Set(cards.filter(p=>p.kind==="Pessoa").map(p=>p.name));
   for(const rel of book==="fulgrim"?data.relations:data.calibanRelations){

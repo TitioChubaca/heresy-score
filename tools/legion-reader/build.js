@@ -47,14 +47,13 @@ function view(){
  let v=read(lab+"arq01b2-view.js");
  v=replace(v,'const $=id=>document.getElementById(id),nonce=document.querySelector(\'meta[name="arq-nonce"]\')?.content||location.hash.slice(1),origin=document.querySelector(\'meta[name="arq-parent"]\')?.content||new URL(document.referrer).origin;', 'const $=id=>document.getElementById(id); const reader=HSLegionLocal.create({storage:localStorage,locks:navigator.locks,uuid:()=>crypto.randomUUID()});');
  v=replace(v,'"sync","verify"]);','"note","bookmark","scene","mark","cancel","reopen"]);');
- v=replace(v,'mode="covers",query=""','mode=localStorage.getItem("archivum-view")==="list"?"list":"covers",query=""');
- v=replace(v,'?"list":"covers";render()','?"list":"covers";localStorage.setItem("archivum-view",mode);render()');
+ v=replace(v,'mode="covers",query=""','mode=preferredView(),query=""');
  v=replace(v,'info.append(stats);','if(hero)info.append(stats);');
+ v=replace(v,'el("small","eyebrow","HORUS HERESY")','el("small","eyebrow",b.seriesId==="horus-heresy"?"HORUS HERESY":b.series)');
  v=replace(v,'c.append(cover);','c.dataset.volume=b.order;c.append(cover);');
  v=replace(v,'info.append(open)','open.setAttribute("aria-description",b.title);info.append(open);if(!open.disabled){cover.onclick=()=>open.click();cover.classList.add("accessible-cover")}');
  v=replace(v,'if(b.id===flow.book){page="reading";','scrollTo(0,0);if(b.id===flow.book){page="reading";');
- v=replace(v,'const fill=()=>{grid.replaceChildren(...HSInterface.search(snapshot,{query}).map(b=>card(b)))}','const fill=()=>{const result=HSInterface.search(snapshot,{query});grid.replaceChildren(...result.map(b=>card(b)));if(!result.length)grid.append(el("p","muted","Nenhum livro encontrado."))}');
- v=replace(v,'search.oninput=()=>{query=search.value;fill()};fill();m.append(grid)','search.oninput=()=>{query=search.value;fill()};fill();m.append(grid);musicShelf(m)');
+ v=between(v,' else{const tools=el("div","toolbar")','addEventListener("message"', ' else{libraryView(m)}\n}\n');
  v=between(v,"function request(","function button(",`async function request(command,book=flow?.book,unit=flow?.unit,note,intensity){
  if(pendingObservation)await pendingObservation;
  if(!flow||flow.busy||!flow.commands.includes(command))return;
@@ -87,15 +86,15 @@ function view(){
  v=replace(v,'el("span","volume",HSInterface.ordinal(b.order))','numeral(b.order)');
  v=replace(v,'["Sincronização",b.confirmed===null?"Não confirmada":b.confirmed+(b.confirmed===1?" registro confirmado":" registros confirmados")],["Narrativa",b.prefix+(b.prefix===1?" unidade autorizada":" unidades autorizadas")],["Música",b.prepared===null?"Não preparada":"Preparação autorizada · unidade "+b.prepared]', '["Sincronização","Somente local"],["Acervo",b.id==="legion"?"Fichas pessoais":"Por progresso"],["Música","Spotify por unidade"]');
  v=replace(v,'info.append(el("p","muted",summary?.pending===null?"Diário não verificado":(summary?.pending??0)+" pendências · "+(summary?.conflicts??0)+" conflitos"));','');
- v=replace(v,'"ARQ01C3 — FLUXO SINTÉTICO"','"ARCHIVUM · LEITURA LOCAL"');
- v=replace(v,'"Exercício de leitura fictício. Nenhum texto do livro ou curadoria é apresentado."','"O relógio continua fora do app. Pause ao interromper a leitura."');
+ v=replace(v,'"ARQ01C3 — FLUXO SINTÉTICO"','"ARCHIVUM · LEITURA"');
+ v=replace(v,'"Exercício de leitura fictício. Nenhum texto do livro ou curadoria é apresentado."','flow.session?"O relógio continua fora do app até você pausar.":"Escolha uma unidade para ler ou ouvir."');
  v=replace(v,'flow.connection==="offline"?"Offline — leitura local":flow.connection==="online"?"Conexão verificada na última consulta":"Sessão sem credencial de sincronização"','"Perfil local isolado · sem sincronização remota"');
  v=replace(v,'panel.append(el("p","muted","Local: "+b.completedUnits+" / "+b.totalUnits+" · Confirmados pelo servidor: "+(b.confirmed===null?"não verificados":b.confirmed)));', 'panel.append(el("small","muted",b.completedUnits+" de "+b.totalUnits+" concluídas · somente neste dispositivo"));');
  v=replace(v,'panel.append(el("p","muted","Narrativa: "+(u.narrative?"autorizada":"bloqueada")+" · Música: "+(u.music?"preparação autorizada":"bloqueada")));','');
  v=between(v," if(flow.session){const secs="," const row=", ' if(flow.session){panel.append(el("p","session-status",(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(flow.session.elapsedMs)));}\n');
  v=replace(v,',["sync","Sincronizar registro"],["verify","Verificar recibo"]','');
  v=replace(v,'flow.commands.includes(name)||flow.busy&&["start","pause","resume","finish"].includes(name)','flow.commands.includes(name)');
- v=replace(v,'panel.append(feedback);m.append(panel);','if(flow.commands.includes("cancel"))panel.append(button("Cancelar sessão","cancel"));panel.append(feedback);soundtrack(panel,b.id,u.id);m.append(panel);archivePanel(m);localHistory(m);');
+ v=replace(v,'panel.append(feedback);m.append(panel);','if(flow.commands.includes("cancel"))panel.append(button("Cancelar sessão","cancel"));panel.append(feedback);soundtrack(panel,b.id,u.id);m.append(panel);archivePanel(m);editorialPanel(m);localHistory(m);readingTools(m,b,u);');
  v=replace(v,'const m=$("main");m.replaceChildren();','const m=$("main");m.replaceChildren();if(snapshot)statusBanner(m);');
  v=replace(v,'if(page==="reading"&&flow){reading(m);return}', '$("reader").setAttribute("aria-current",page==="reading"?"page":"false");if(page==="reading"&&flow){reading(m);return}if(page==="backup"){backupPage(m);return}');
  v=replace(v,'flow?"ARQ01C3 — LABORATÓRIO FUNCIONAL":"ARQ01B2 · SOMENTE LEITURA"','"ARCHIVUM"');
@@ -104,10 +103,10 @@ function view(){
  v=replace(v,'parent.postMessage({type:"arq-ready",nonce},origin);',`$("backup").onclick=()=>{page="backup";render()};
 addEventListener("storage",e=>{if(e.key===HSLegionLocal.KEY||e.key===null)refresh()});
 setInterval(()=>{document.querySelector(".music-position")?.update();const node=document.querySelector(".session-status");if(node&&flow?.session)node.textContent=(flow.session.paused?"Pausada":"Em leitura")+" · "+formatTime(reader.elapsed())},250);
-function numeral(n){const img=el("img","numeral");img.src="/numeral-"+n+".png";img.alt=HSInterface.ordinal(n);return img}
+function numeral(n){if(![4,5,6,7].includes(n))return el("strong","volume",HSInterface.ordinal(n));const img=el("img","numeral");img.src="/numeral-"+n+".png";img.alt=HSInterface.ordinal(n);return img}
 $("reader").onclick=()=>{page="reading";render()};
 setupPilot();`);
- v=replace(v,'panel.append(sel,el("h2","",u.label),el("p","flow-state",labels[u.status]));','if(flow.session)panel.append(el("h2","",u.label));else{panel.append(sel,el("span","flow-state",labels[u.status]));deck(panel,b.id,u)}');
+ v=replace(v,'panel.append(sel,el("h2","",u.label),el("p","flow-state",labels[u.status]));','if(flow.session)panel.append(el("h2","",u.label));else{chapterPicker(panel,sel,b,u);deck(panel,b.id,u)}');
  v=replace(v,'panel.append(el("p","muted","Perfil local isolado · sem sincronização remota"));','');
  v=replace(v,'panel.append(feedback);soundtrack','if(feedback.textContent&&flow.status!=="ok")panel.append(feedback);soundtrack');
  v=replace(v,'x.label+" · "+labels[x.status]', 'x.label+(x.status==="local"?" · Lido":scoreFor(b.id,x.id)?" · Spotify":"")');
@@ -117,7 +116,7 @@ setupPilot();`);
  const services=["scripts/spotify-read-adapter.js","scripts/integration-contracts.js",local+"player.js",local+"music-ui.js",local+"archive-ui.js",local+"backup-review.js"];
  const loadService=file=>file==="scripts/integration-contracts.js"?
   replace(read(file),'play:"write",pause:"write"','play:"write",seek:"write",pause:"write"'):read(file);
- return services.map(loadService).join("\n")+"\n"+"const scores="+JSON.stringify(scores)+";\n"+locate+read(local+"music-view.js")+"\n"+read(local+"ui-adapter.js")+"\n"+read(local+"pilot.js")+"\n"+v;
+ return services.map(loadService).join("\n")+"\n"+"const scores="+JSON.stringify(scores)+";\n"+locate+read(local+"music-view.js")+"\n"+read(local+"ui-adapter.js")+"\n"+read(local+"pilot.js")+"\n"+read(local+"collection.js")+"\n"+read(local+"review.js")+"\n"+v;
 }
 const assets={
  "icon-192.png":"assets/ui/icons/app-icon-192.png","icon-512.png":"assets/ui/icons/app-icon-512.png",
@@ -151,7 +150,7 @@ function build(out){
  const historical=JSON.parse(read("docs/ARQ01D1_BUILD_AUDIT.json")).units;
  assert.deepEqual(JSON.parse(JSON.stringify(units.slice(0,67))),historical);assert.equal(units.length,93);assert.equal(new Set(units.map(u=>u.playlistKey)).size,93);
  const struct=JSON.parse(read("docs/LEGION_V020_STRUCTURE_SAFE.json"));assert.deepEqual(JSON.parse(JSON.stringify(registry.get("legion").units.map(u=>[u.index,u.id,u.part,u.chapterNumber,u.kind]))),struct.units.map(u=>[u.sequenceIndex,u.unitId,u.part,u.chapter,u.type]));
- const archive=JSON.stringify(require("./archive-server").extract(read,repo));
+ const archive=JSON.stringify(sourceArchive());
  const result={archive:sha(archive),format:"legion-reader-local-audit-1",units,versions:{}},shell={};
  for(const version of ["1","2"]){
   let html=read(lab+"arq01b2-view.html");
@@ -161,12 +160,13 @@ function build(out){
   html=replace(html,'<button id="library">Biblioteca</button>','<button id="library">Biblioteca</button><button id="reader">Leitura</button><button id="backup">Backup</button>');
   html=replace(html,'<p>Sem projeção autorizada.</p>','<p>Carregando perfil local…</p>');
   html=replace(html,'<script src="/view.js" defer></script>','<script src="/reader.js" defer></script><script src="/pwa.js" defer></script>');
-  html=replace(html,'<body>','<body data-generation="'+version+'">');
+  html=html.replace(">Archivum<",">Archivum Imperial<").replace(">Gótico<",">Gótico Imperial<");
+  html=replace(html,'<body>' ,'<body data-generation="'+version+'">');
   const css=read(lab+"arq01b2-theme.css")+"\n"+read(local+"archivum.css");
   const ui=read(lab+"arq01b2-ux-contract.js")+"\n"+read(lab+"arq01b2-theme-policy.js")+"\n"+view();
   const a={"index.html":html,"theme.css":css,"reader.js":'(()=>{"use strict";const window=Object.create(null);\n'+code+'\nconst {HSLegionLocal}=window;try{\n'+ui+'\n}catch{document.getElementById("main").textContent="Perfil local indisponível ou incompatível. Dados preservados; não foi criada outra instalação."}})();',
     "pwa.js":read(local+"pwa.js").replace("__VERSION__",version),
-    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Archivum 0.20 (local)",short_name:"Archivum 0.20",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
+    "app.webmanifest":JSON.stringify({id:"/index.html",name:"Heresy Score · Archivum 0.20 Integrado",short_name:"Archivum 20i",start_url:"/index.html",scope:"/",display:"standalone",background_color:"#0d1510",theme_color:"#17231a",icons:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"},{src:"/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"/icon-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]})};
   for(const [n,p] of Object.entries(assets))a[n]=png(p);
   shell[version]=a;result.versions[version]=Object.fromEntries(Object.entries(a).map(([n,b])=>["/"+n,sha(b)]));
  }
@@ -177,14 +177,14 @@ function build(out){
   for(const [n,b] of Object.entries(a)){fs.writeFileSync(path.join(dir,n),b);if(n.endsWith(".js"))new vm.Script(b.toString())}
   result.versions[version]["/sw.js"]=sha(a["sw.js"]);
  }
- fs.writeFileSync(path.join(out,"archive.json"),archive);
+
  fs.writeFileSync(path.join(out,"audit-manifest.json"),JSON.stringify(result,null,2)+"\n");audit(out);return result
 }
 function audit(out){
  const m=JSON.parse(fs.readFileSync(path.join(out,"audit-manifest.json")));assert.equal(m.units.length,93);
  const allow=["index.html","theme.css","reader.js","pwa.js","app.webmanifest","sw.js",...Object.keys(assets)].sort();
- assert.deepEqual(fs.readdirSync(out).sort(),["archive.json","audit-manifest.json","shell-1","shell-2"]);
- assert.equal(sha(fs.readFileSync(path.join(out,"archive.json"))),m.archive);
+ assert.deepEqual(fs.readdirSync(out).sort(),["audit-manifest.json","shell-1","shell-2"]);
+
  for(const version of ["1","2"]){
   const dir=path.join(out,"shell-"+version);assert.deepEqual(fs.readdirSync(dir).sort(),allow);
   for(const n of allow){const b=fs.readFileSync(path.join(dir,n));assert.equal(sha(b),m.versions[version]["/"+n]);if(n.endsWith(".png")){for(let i=8;i<b.length;){const len=b.readUInt32BE(i),t=b.toString("ascii",i+4,i+8);assert(["IHDR","IDAT","IEND"].includes(t));i+=len+12}}else assert(!/https?:\/\/|reading_logs|heresy-score-v01|service_role|x-sync-token|private-maps|\.mobi|SYNTH_|\/grant|\/sync|MockPlaylist|reader-confirmed|test-control|window\.arq/.test(n==="reader.js"?b.toString().replace(/https:\/\/(?:open\.spotify\.com(?=")|open\.spotify\.com\/playlist\/|api\.spotify\.com\/v1|accounts\.spotify\.com\/(?:api\/token|authorize))/g,""):b.toString()),"forbidden distribution marker "+n)}
@@ -192,5 +192,18 @@ function audit(out){
  console.log("Legion audit PASS: 93 units, exact historical 67, allowlist + hashes, shell isolado, origens Spotify restritas e acervo separado.");
  return m;
 }
-module.exports={domain,view,build,audit};
+// The host reads its checkout. No unreleased archive or timelines in the kit.
+function sourceArchive(){return require("./archive-server").extract(read,repo)}
+function hostData(manifest){
+ const archive=sourceArchive();
+ assert.equal(sha(JSON.stringify(archive)),manifest.archive,"archive checkout mismatch");
+ const w={};vm.runInNewContext(domain(),{window:w});
+ const registry=w.HSBookRegistry;
+ const catalog=require("./catalog").project(registry,JSON.parse(read(local+"catalog.json")));
+ const evidence=require("./editorial").evidence(read,registry,catalog);
+ return {archive,review(book,index){
+  return registry.unit(book,index)?evidence[registry.playlistKey(book,index)]:null;
+ }};
+}
+module.exports={domain,view,build,audit,sourceArchive,hostData};
 if(require.main===module){if(!process.argv[2])throw Error("usage: node build.js NEW_DIRECTORY");build(path.resolve(process.argv[2]))}

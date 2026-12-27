@@ -21,8 +21,8 @@ TRACK = "spotify:track:" + "B" * 22
 LISTS = {
     5: ("2jfRvtEJhRVRE80FesUinY", 13),
     6: ("0FBFOlTm2DXRplGmkLNxcG", 12),
-    7: ("2KN1IVRhrJKFjxCmO3uKKr", 17),
-    8: ("3N3sH9nZgrUK2M3iefjPRB", 9),
+    7: ("3GxL1oOUtCdlXbLhwzDlE0", 17),
+    8: ("4mddvxRoiHHj99CJ1OmD1P", 9),
 }
 
 
@@ -103,7 +103,7 @@ def exercise(browser, url, tmp):
         expect(page.locator(".spotify-link")).to_have_attribute("href", link)
         expect(page.locator(".catalog-status")).to_have_text(f"{count} faixas · seleção provisória")
         with context.expect_page() as popup:
-            click(page, "Iniciar e abrir Spotify ↗")
+            click(page, "Iniciar e abrir Spotify")
         tab = popup.value
         tab.wait_for_load_state()
         assert tab.url == link and tab.title() == "Isolated handoff"
@@ -117,7 +117,7 @@ def exercise(browser, url, tmp):
         reading(page)
         expect(page.locator(".spotify-link")).to_have_attribute("href", link)
         with context.expect_page() as popup:
-            click(page, "Retomar e abrir Spotify ↗")
+            click(page, "Retomar e abrir Spotify")
         tab = popup.value
         tab.wait_for_load_state()
         assert tab.url == link and not state(page)["reading"]["active"]["paused"]
@@ -288,7 +288,7 @@ def exercise(browser, url, tmp):
     unit.select_option("p1-ch03")
     assert PLAYLIST not in page.locator(".spotify-link").get_attribute("href")
     with context.expect_page(timeout=6000) as popup:
-        click(page, "Iniciar e abrir Spotify ↗")
+        click(page, "Iniciar e abrir Spotify")
     tab = popup.value
     tab.wait_for_load_state()
     assert tab.title() == "Isolated handoff" and tab.evaluate("window.opener===null")

@@ -224,7 +224,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
  function snapshot(){
   const selected=state.activeBookSlug,book=R.get(selected),b=state.books[selected];
   const valid=check(),choices=R.list().map(m=>{const completed=Object.keys(state.books[m.slug].done).length;return {
-   id:m.slug,title:m.title,author:m.author,series:"The Horus Heresy",seriesId:m.seriesId,themeId:m.themeId,order:m.order,
+   id:m.slug,title:m.title,author:m.author,series:R.series(m.seriesId).title,seriesId:m.seriesId,updatedAt:stats(m.slug).latest,themeId:m.themeId,order:m.order,
    status:completed===m.unitCount?"done":completed||state.books[m.slug].active?"reading":"new",progress:Math.floor(completed/m.unitCount*100),
    totalUnits:m.unitCount,completedUnits:completed,prefix:0,confirmed:null,prepared:null,archive:[],capabilities:{reading:valid,archive:false,music:false,history:true}
   }});
@@ -234,7 +234,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
    catalog:R.list().map(m=>({book:m.slug,first:next(m.slug),pending:null,conflicts:null})),session,commands:commands(),busy,status:valid?status:"blocked",connection:"offline"}};
  }
  const key=()=>state.activeBookSlug+":"+unit;
- const linked=()=>profile.links?.[key()]||null;
+ const linked=(book=state.activeBookSlug,id=unit)=>profile.links?.[book+":"+id]||null;
  async function setLink(id,t){
   if(!locks||busy||state.active||!tokenCurrent(t))return false;
   busy=true;
@@ -280,7 +280,10 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   })}finally{busy=false}
  }
  function selectedRecord(){const u=R.unitById(state.activeBookSlug,unit);return copy(state.done[u.index]||null)}
- function history(){return R.get(state.activeBookSlug).units.filter(u=>state.done[u.index]).map(u=>({id:u.id,label:u.label,record:copy(state.done[u.index])}))}
+ function history(slug=state.activeBookSlug){
+  const book=R.get(slug),done=state.books[slug].done;
+  return book.units.filter(u=>done[u.index]).map(u=>({id:u.id,label:u.label,record:copy(done[u.index])}));
+ }
  function exportBackup(){if(!check()||busy||raw===null)throw Error("Sem snapshot persistido");return raw}
  async function restoreBackup(input){
   if(!locks||busy||raw!==null||!check())throw Error("Destino ocupado ou indisponível");
@@ -289,7 +292,7 @@ function create({storage,locks,uuid,now=()=>Date.now()}){
   try{await lock(()=>{if(raw!==null||!current())throw Error("Destino ocupado");write(parsed);blocked=true})}
   finally{busy=false}
  }
- return Object.freeze({profileId:()=>profile.id,bookmark:()=>copy(state.active?.lastSpotifyProgress||null),stats,recoverMissing,linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
+ return Object.freeze({currentSession:()=>copy(state.active),profileId:()=>profile.id,bookmark:()=>copy(state.active?.lastSpotifyProgress||null),stats,recoverMissing,linked,setLink,token,command,snapshot,selectedRecord,history,activeNote:()=>state.active?.notes??"",revision:()=>profile.revision,exportBackup,restoreBackup,canRestore:()=>raw===null&&check()&&!busy&&!!locks,
   available:()=>check()&&!!locks,hasStorage:()=>raw!==null,elapsed:()=>state.active?Math.max(0,E.elapsed(state,now())):null});
 }
 root.HSLegionLocal=Object.freeze({create,validate,parse,fresh,KEY,FORMAT,feedback:copy(feedback)});

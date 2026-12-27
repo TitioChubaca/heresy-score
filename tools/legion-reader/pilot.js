@@ -1,8 +1,9 @@
 // Preferences and tab drafts never grant archive access or advance progress.
 const cursorKey="archivum-cursor",draftKey="archivum-draft";
+const cursorOwner=()=>reader.hasStorage()?reader.profileId():null;
 function rememberUnit(){
  try{
-  localStorage.setItem(cursorKey,JSON.stringify({profile:reader.profileId(),book:flow.book,unit:flow.unit}));
+  localStorage.setItem(cursorKey,JSON.stringify({profile:cursorOwner(),book:flow.book,unit:flow.unit}));
   if(!noteDraft?.dirty)sessionStorage.removeItem(draftKey);
  }catch{}
 }
@@ -19,7 +20,7 @@ async function setupPilot(){
  // Active sessions and the OAuth callback always take precedence over a cursor.
  try{
   const last=JSON.parse(localStorage.getItem(cursorKey));
-  if(!location.search&&!flow.session&&last?.profile===reader.profileId()&&last.book===flow.book&&
+  if(!location.search&&!flow.session&&last?.profile===cursorOwner()&&last.book===flow.book&&
      flow.units.some(u=>u.id===last.unit)){
    await reader.command("selectUnit",last.book,last.unit,reader.token());
    refresh();
@@ -43,6 +44,11 @@ function manualPosition(box,score){
  for(const [field,label] of [[track,"Número da faixa"],[time,"Minuto e segundo"]]){
   const row=el("label","muted",label);row.append(field);form.append(row);
  }
+ const verdict=selector("Avaliação da faixa",[["","Sem avaliação"],...["Encaixou","Faltou energia","Fora de cena"].map(v=>[v,v])],"",()=>{});
+ const feedback=el("label","muted","Avaliação da faixa");feedback.append(verdict);
+ const comment=el("input");comment.maxLength=180;comment.placeholder="Comentário opcional";
+ comment.setAttribute("aria-label","Nota sobre a faixa");
+ form.append(feedback,comment);
  const point=reader.activeNote().split("\n").reverse().find(s=>s.startsWith("Spotify · Faixa "));
  if(point)box.append(el("strong","manual-summary",point));
  const submit=el("button","","Salvar posição nas notas");
@@ -51,7 +57,8 @@ function manualPosition(box,score){
   e.preventDefault();
   const editor=document.querySelector(".feedback-form textarea");
   if(!editor||editor.disabled||!form.isConnected||playlist()!==score.id)return;
-  const line="Spotify · Faixa "+Number(track.value)+" · "+time.value;
+  const line="Spotify · Faixa "+Number(track.value)+" · "+time.value+
+   [verdict.value,comment.value.trim()].filter(Boolean).map(v=>" · "+v).join("");
   const text=editor.value+(editor.value?"\n":"")+line;
   if(text.length>editor.maxLength)return announce("Sem espaço nas notas para o ponto musical.");
   editor.value=text;editor.dispatchEvent(new Event("input"));
@@ -63,22 +70,42 @@ function manualPosition(box,score){
 
 /* Explicit playlist access from the library: private Spotify playlists need not
    appear under 'Sua Biblioteca' until the user saves them in Spotify. */
+let libraryMusicOpen=false;
 function musicShelf(m){
- if(flow.book!=="legion"||!flow.units?.length)return;
+ if(!flow.units?.length)return;
  const selected=flow.units.find(u=>u.id===flow.unit);
  if(!selected)return;
- const prepared=flow.units.filter(u=>u.index<=selected.index&&scoreFor(flow.book,u.id));
+ if(page==="library"&&!flow.session&&flow.commands.includes("selectUnit")){
+  const picker=selector("Trilhas por capítulo",flow.units.map(u=>[u.id,u.label+" · "+catalogLabel(flow.book,u.id)]),flow.unit,
+   id=>{libraryMusicOpen=true;request("selectUnit",flow.book,id)});
+  const access=el("div","library-spotify");
+  access.append(picker);
+  const id=playlist();
+  if(id){
+   const link=el("a","spotify-link","Abrir playlist no Spotify");
+   link.href=spotifyUrl(id);link.target="_blank";link.rel="noopener noreferrer";access.append(link);
+  }else access.append(el("small","muted","Sem playlist para esta unidade."));
+  access.append(actionButton("Ler esta unidade",()=>{page="reading";render();scrollTo(0,0)}));
+  const trigger=section("Spotify · "+window.HSBookRegistry.get(flow.book).title);
+  trigger.classList.add("library-link");
+  trigger.open=libraryMusicOpen;
+  trigger.ontoggle=()=>{if(trigger.isConnected)libraryMusicOpen=trigger.open};
+  trigger.append(access);
+  $("main").querySelector(".library-link")?.remove();
+  $("main").querySelector(".views").before(trigger);
+ }
+ const prepared=flow.units.filter(u=>u.index<=selected.index&&(reader.linked(flow.book,u.id)||scoreFor(flow.book,u.id)));
  if(!prepared.length)return;
  const panel=el("section","music-shelf reading-panel");
- panel.append(el("h2","","Trilhas de Legion"),
+ panel.append(el("h2","","Trilhas de "+window.HSBookRegistry.get(flow.book).title),
   el("p","muted","Abra diretamente por aqui. Uma playlist privada pode não aparecer em Sua Biblioteca do Spotify até você salvá-la no próprio Spotify."));
  const cards=el("div","music-shelf-grid");
- for(const unit of prepared){
-  const score=scoreFor(flow.book,unit.id);
+ for(const unit of prepared.reverse()){
+  const personal=reader.linked(flow.book,unit.id),score=personal?{id:personal}:scoreFor(flow.book,unit.id);
   const card=el("div","music-shelf-item");
   card.append(el("strong","",unit.label+(unit.id===flow.unit?" · Selecionado":"")),
-   el("small","muted",String(score.count||score.durations?.length||"?")+" faixas"+(score.provisional?" · Seleção provisória":"")));
-  const link=el("a","spotify-link","Abrir playlist no Spotify ↗");
+   el("small","muted",personal?"Lista pessoal":String(score.count||score.durations?.length||"?")+" faixas"+(score.provisional?" · Seleção provisória":"")));
+  const link=el("a","spotify-link","Abrir playlist no Spotify");
   link.href=spotifyUrl(score.id);link.target="_blank";link.rel="noopener noreferrer";
   link.setAttribute("aria-label","Abrir no Spotify: "+unit.label);
   card.append(link);

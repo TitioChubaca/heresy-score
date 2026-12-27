@@ -1,6 +1,6 @@
 function archivePanel(m){
  const box=section("Dramatis Personae e arquivo visual"),book=flow.book;
- m.append(box);
+ box.classList.add("archive");m.append(box);
  let prefix=0;
  for(const u of flow.units){if(u.status!=="local")break;prefix++}
  const key="archivum-cards-v2:"+book;
@@ -42,12 +42,12 @@ function archivePanel(m){
    list.replaceChildren();
    for(const c of cards){
     if(filter.selectedIndex&&filter.value!==c.group||!norm([c.name,c.role,c.group,...c.facts.filter(f=>f.ch<=prefix).map(f=>f.text)].join(" ")).includes(norm(search.value)))continue;
-    if(kind.selectedIndex&&(kind.value==="Com ilustração"?!(c.tile&&prefix>=4):kind.value!==c.kind))continue;
+    if(kind.selectedIndex&&(kind.value==="Com ilustração"?!(c.painting||c.tile&&prefix>=4):kind.value!==c.kind))continue;
     const card=el("article","history-row");
-    if(c.tile&&prefix>=4){
-     const sheet=c.tile.startsWith("p")?data.portraits:data.places;
+    if(c.painting||c.tile&&prefix>=4){
+     const sheet=c.painting||(c.tile.startsWith("p")?data.portraits:data.places);
      if(sheet){
-      const tile=el("div","tile "+c.tile),img=el("img");
+      const tile=el("div",c.painting?"painting":"tile "+c.tile),img=el("img");
       img.alt=c.name+" · reconstrução artística não oficial";img.src="data:image/webp;base64,"+sheet;
       tile.append(img);
       const expand=actionButton("Ampliar ilustração",()=>{
@@ -57,7 +57,7 @@ function archivePanel(m){
        modal.onclose=()=>modal.remove();
        card.append(modal);modal.showModal();
       });
-      card.append(tile,el("small","muted","Reconstrução não oficial"),expand);
+      card.append(tile,el("small","muted","Heresy Score · reconstrução não oficial"),expand);
      }
     }
     card.append(el("small","muted",c.kind+" · "+c.group),el("strong","",c.name),el("span","",c.role));

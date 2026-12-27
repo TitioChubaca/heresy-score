@@ -7,8 +7,14 @@
   document.querySelector(".nav")?.remove();
   return;
  }
- const label=document.createElement("summary");label.textContent="Instalação local · geração "+version;bar.append(label);document.querySelector("header").after(bar);
+ const summary=document.createElement("summary");
+ summary.textContent="Configurações · Archivum v0.20";
+ const label=document.createElement("p");label.textContent="Instalação local · geração "+version;
+ bar.append(summary,label);document.querySelector("header").after(bar);
  const controls=document.createElement("div");controls.className="pwa-controls";bar.append(controls);
+ const versionText=document.createElement("p");
+ versionText.textContent="Heresy Score · Archivum v0.20 · edição integrada · dados locais neste navegador";
+ bar.insertBefore(versionText,controls);
  const add=(name,fn)=>{const b=document.createElement("button");b.textContent=name;b.onclick=fn;controls.append(b);return b};
  try{
   if(!("serviceWorker" in navigator))throw Error("worker");
@@ -33,7 +39,7 @@
    }catch{button.disabled=false;label.textContent="Retorno não confirmado. Registros preservados."}
    finally{clearTimeout(timer);channel.port1.close()}
   });
-  if(!initialController)label.textContent="Shell disponível offline · geração "+version;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{label.textContent=initialController?"Shell atualizado. Recarregue quando terminar a ação atual.":"Shell disponível offline · geração "+version});
+  if(!initialController)label.textContent="Disponível offline · geração "+version;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{label.textContent=initialController?"Aplicativo atualizado. Recarregue quando terminar a ação atual.":"Disponível offline · geração "+version});
  }catch{label.textContent="Instalação offline indisponível. Use o perfil local e faça backup."}
 })();

@@ -72,7 +72,7 @@ test("two deterministic allowlisted PWA generations; original symbolic pixels on
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-legion-contracts-"));
  try{const a=builder.build(path.join(tmp,"a")),b=builder.build(path.join(tmp,"b"));assert.deepEqual(clone(a),clone(b));
   assert.equal(Object.keys(a.versions["1"]).length,14);assert.equal(Object.keys(a.versions["2"]).length,14);
-  for(const v of ["1","2"]){const manifest=JSON.parse(fs.readFileSync(path.join(tmp,"a","shell-"+v,"app.webmanifest"),"utf8"));assert.equal(manifest.short_name,"Archivum 0.20");assert.equal(manifest.name,"Heresy Score · Archivum 0.20 (local)");const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
+  for(const v of ["1","2"]){const manifest=JSON.parse(fs.readFileSync(path.join(tmp,"a","shell-"+v,"app.webmanifest"),"utf8"));assert.equal(manifest.short_name,"Archivum 20i");assert.equal(manifest.name,"Heresy Score · Archivum 0.20 Integrado");const js=fs.readFileSync(path.join(tmp,"a","shell-"+v,"reader.js"),"utf8");assert(!js.includes("Goa"));assert(!js.includes("wordCountApprox"))}
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
 test("wrong start, reopen, recovery and second finish retain prior evidence",async()=>{
@@ -176,9 +176,17 @@ test("historical projection gates facts, artwork and relationships; no Legion or
  const {project}=require("./archive-server"),tmp=fs.mkdtempSync(path.join(os.tmpdir(),"archivum-qa-"));
  try{
   const dir=path.join(tmp,"app");builder.build(dir);
-  const data=JSON.parse(fs.readFileSync(path.join(dir,"archive.json")));
+  assert(!fs.existsSync(path.join(dir,"archive.json")));
+  const data=builder.sourceArchive();
   for(const prefix of [0,-1,1.1,26,"1",null])assert.equal(project(data,"fulgrim",prefix),null);
   assert.equal(project(data,"legion",1),null);
+  const first=project(data,"fulgrim",1),later=project(data,"fulgrim",5);
+  assert(first.cards.some(c=>c.painting));
+  assert(later.cards.filter(c=>c.painting).length>first.cards.filter(c=>c.painting).length);
+  for(const [name,art] of Object.entries(data.paintings)){
+   if(art.from>1)assert(!JSON.stringify(first).includes(art.webp));
+  }
+  assert(!JSON.stringify(later).includes("https://"));
   assert.equal(project(data,"flight-of-the-eisenstein",18),null);
   assert.equal(project(data,"descent-of-angels",6).cards.length,16);
   assert.equal(project(data,"descent-of-angels",8).cards.length,19);
@@ -243,4 +251,25 @@ test("a corrected track verdict replaces the old one in history and backup",asyn
  const marks=dest.create().history()[0].record.trackFeedback;
  assert.equal(marks.length,1);assert.equal(marks[0].verdict,"Fora de cena");
  assert.equal(marks[0].elapsedMs,4000);
+});
+test("host projects only aggregate musical evidence and keeps missing links separate from alignment",()=>{
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"hs-editorial-"));
+ try{
+  const dir=path.join(tmp,"pilot"),manifest=builder.build(dir);
+  const {review}=builder.hostData(manifest);
+  assert(!fs.existsSync(path.join(dir,"archive.json")));
+  const aligned=review("descent-of-angels",17);
+  assert(aligned.previousDrift>150&&aligned.drift<aligned.previousDrift);
+  assert.equal(aligned.aligned,true);assert.equal(aligned.approved,0);
+  assert(aligned.families>0&&aligned.recurring>0&&aligned.critical>0);
+  assert.equal(review("legion",6).count,13);
+  assert.equal(review("legion",6).aligned,null);
+  assert.equal(review("legion",10).count,0);
+  assert.equal(review("legion",27),null);
+  assert.deepEqual(review("legion",4).paces.map(([ppm])=>ppm),[135,145,165]);
+  for(const unit of manifest.units){
+   const row=review(unit.book,unit.index);
+   assert(row&&Object.values(row).every(v=>v===null||typeof v==="boolean"||Number.isFinite(v)||v===row.paces&&v.flat().every(Number.isFinite)));
+  }
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });

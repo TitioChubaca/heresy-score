@@ -36,7 +36,7 @@ test("a biblioteca oferece links diretos do Spotify sem expor capítulos seguint
  assert.match(script,/function musicShelf\(m\)/);
  assert.match(script,/u\.index<=selected\.index/);
  assert.match(script,/musicShelf\(m\)/);
- assert.match(script,/m\.append\(grid\);musicShelf\(m\)/);
+ assert.match(script,/libraryView\(m\)/);
  assert.match(script,/Sua Biblioteca do Spotify/);
  assert.match(script,/Abrir playlist no Spotify/);
 });

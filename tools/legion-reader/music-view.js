@@ -16,7 +16,7 @@ function deck(panel,book,unit){
  if(!flow.session)panel.append(nav);
 }
 function externalList(box,book,unit,score){
- const link=el("a","spotify-link","Abrir no Spotify ↗");
+ const link=el("a","spotify-link","Abrir no Spotify");
  link.href="https://open.spotify.com/playlist/"+score.id;
  link.target="_blank";link.rel="noopener noreferrer";
  if(score.provisional)box.append(el("strong","catalog-status",score.count+" faixas · seleção provisória"),
@@ -24,7 +24,7 @@ function externalList(box,book,unit,score){
  if(score.durations)box.append(el("strong","","Spotify · "+score.durations.length+" faixas · "+formatTime(score.total)));
  const action=flow.commands.find(c=>c==="start"||c==="resume");
  if(action&&!player.connected()){
-  const launch=el("button","listen",(action==="start"?"Iniciar":"Retomar")+" e abrir Spotify ↗");
+  const launch=el("button","listen",(action==="start"?"Iniciar":"Retomar")+" e abrir Spotify");
   launch.onclick=async()=>{
    if(!reader.available()||flow.book!==book||flow.unit!==unit)return;
    const saved=await request(action,book,unit);
@@ -37,7 +37,7 @@ function externalList(box,book,unit,score){
  }
  box.append(link);
  if(/Android/i.test(navigator.userAgent)){
-  const native=el("a","android-link","Abrir no aplicativo Android ↗");
+  const native=el("a","android-link","Abrir no aplicativo Android");
   native.href="intent://open.spotify.com/playlist/"+score.id+
    "#Intent;scheme=https;package=com.spotify.music;S.browser_fallback_url="+encodeURIComponent(link.href)+";end";
   native.rel="noopener noreferrer";native.target="_blank";

@@ -2,9 +2,16 @@
 // Explicit loopback-only artifact server. No repository files, state, auth, or control HTTP routes.
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{audit}=require("./build");
 const [dirArg,portArg="43874",versionArg="1"]=process.argv.slice(2);
-if(!dirArg||!/^\d+$/.test(portArg)||[43871,43872,43873].includes(+portArg)||+portArg<1024||+portArg>65535)throw Error("usage: node serve.js BUILD_DIRECTORY PORT 1|2|@VERSION_FILE");
+if(!dirArg||!/^\d+$/.test(portArg)||[43871,43872,43873,43875].includes(+portArg)||+portArg<1024||+portArg>65535)throw Error("usage: node serve.js BUILD_DIRECTORY PORT 1|2|@VERSION_FILE");
 const dir=path.resolve(dirArg),manifest=audit(dir),port=+portArg;
-const archive=JSON.parse(fs.readFileSync(path.join(dir,"archive.json")));
+// Only load code from the running checkout or a host explicitly selected by the operator.
+const repo=process.env.ARCHIVUM_CHECKOUT&&path.resolve(process.env.ARCHIVUM_CHECKOUT);
+const host=fs.existsSync(path.join(__dirname,"editorial.js"))?__dirname:repo&&path.join(repo,"tools/legion-reader");
+let library;
+function source(){
+ if(!host||!fs.existsSync(path.join(host,"editorial.js")))return null;
+ return library??=require(path.join(host,"build.js")).hostData(manifest);
+}
 const kind=n=>n.endsWith(".png")?"image/png":n.endsWith(".js")?"text/javascript; charset=utf-8":n.endsWith(".css")?"text/css; charset=utf-8":n.endsWith(".webmanifest")?"application/manifest+json":"text/html; charset=utf-8";
 const server=http.createServer((req,res)=>{
  const deny=code=>{res.writeHead(code,{"content-type":"text/plain","cache-control":"no-store"});res.end("Indisponível")};
@@ -13,10 +20,13 @@ const server=http.createServer((req,res)=>{
   const u=new URL(req.url,"http://127.0.0.1:"+port);
   if(u.origin!=="http://127.0.0.1:"+port)return deny(403);
   if(u.pathname==="/"&&!u.search){res.writeHead(302,{location:"/index.html"});return res.end()}
-  const match=/^\/archive\/([a-z-]+)\/([1-9]\d?)$/.exec(u.pathname);
+  const match=/^\/(archive|review)\/([a-z-]+)\/([1-9]\d?)$/.exec(u.pathname);
   if(match&&!u.search){
    if(req.headers["sec-fetch-site"]!=="same-origin")return deny(403);
-   const data=require("./archive-server").project(archive,match[1],Number(match[2]));
+   const local=source();
+   if(!local)return deny(503);
+   const [,kind,book,n]=match;
+   const data=kind==="review"?local.review(book,+n):require("./archive-server").project(local.archive,book,+n);
    if(!data)return deny(404);
    res.writeHead(200,{"content-type":"application/json","cache-control":"no-store","cross-origin-resource-policy":"same-origin"});
    return res.end(JSON.stringify(data));
