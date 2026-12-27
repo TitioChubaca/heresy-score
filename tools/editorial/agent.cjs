@@ -65,6 +65,21 @@ function runAdapter(f){
   submit({...f,stage:next.stage,unit:next.unitId,file:tmp});
  }finally{if(fs.existsSync(tmp))fs.rmSync(tmp)}
 }
+function runBook(f){
+ if(!f.adapter)fail("Explicit --adapter required; no model or paid API is bundled");
+ const limit=f["max-tasks"]===undefined?Number.MAX_SAFE_INTEGER:Number(f["max-tasks"]);
+ if(!Number.isSafeInteger(limit)||limit<1||limit>10000)fail("max-tasks must be 1..10000");
+ const dir=stateDir(getHome(f),f.book,f.edition||"standard");
+ let count=0;
+ while(count<limit){
+  const next=task(load(dir));
+  if(!next){console.log(JSON.stringify({result:"WORKFLOW_COMPLETE",acceptedTasks:count,next:null}));return}
+  if(next.stage==="source")fail("Book source missing; workflow cannot interpret text");
+  try{runAdapter(f)}catch(e){fail("Stopped after "+count+" accepted tasks at "+next.stage+(next.unitId?"/"+next.unitId:"")+": "+e.message)}
+  count++;
+ }
+ console.log(JSON.stringify({result:"CHECKPOINT_SAVED",acceptedTasks:count,next:task(load(dir))}));
+}
 function feedback(f){
  const dir=stateDir(getHome(f),f.book,f.edition||"standard"),s=load(dir),v=read(path.resolve(f.file));
  if(v.book!==s.book||typeof v.unitId!=="string"||!s.units.some(u=>u.id===v.unitId)||!["positive","negative","neutral"].includes(v.polarity)||!v.observation||v.consent!==true)fail("Invalid consented feedback");
@@ -77,13 +92,14 @@ function projection(f){
  const safe={schema:"hs-music-public-1",book:s.book,edition:s.edition,units,warning:"Contains no book text, private cues, narrative map, feedback or hidden chapters"};
  const target=path.resolve(f.output||fail("Explicit --output required"));if(inside(target,dir))fail("Public projection target should be outside private workspace");
  write(target,safe);console.log(JSON.stringify({result:"PUBLIC_PROJECTION_WRITTEN",count:units.length,output:target}))}
-function main(argv){const [command,...args]=argv,f=flags(args);if(!["init","status","next","submit","run","feedback","project"].includes(command))fail("Usage: agent.cjs init|status|next|submit|run|feedback|project --book ID [--edition ID] [--root PRIVATE_PATH]");
+function main(argv){const [command,...args]=argv,f=flags(args);if(!["init","status","next","submit","run","run-book","feedback","project"].includes(command))fail("Usage: agent.cjs init|status|next|submit|run|run-book|feedback|project --book ID [--edition ID] [--root PRIVATE_PATH]");
  if(command==="init")return init(f);
  const dir=stateDir(getHome(f),f.book,f.edition||"standard"),s=load(dir);
  if(command==="status")return console.log(JSON.stringify(publicStatus(s),null,2));
  if(command==="next")return console.log(JSON.stringify(task(s),null,2));
  if(command==="submit")return submit(f);
  if(command==="run")return runAdapter(f);
+ if(command==="run-book")return runBook(f);
  if(command==="feedback")return feedback(f);
  if(command==="project")return projection(f);
 }
