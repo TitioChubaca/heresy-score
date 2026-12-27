@@ -32,7 +32,7 @@ O orquestrador invoca um **adaptador JavaScript local escolhido pelo operador**,
 node tools/editorial/agent.cjs run-book --book legion --edition original-en --adapter "/caminho/privado/editorial-adapter.js"
 ```
 
-`--max-tasks 3` limita o número de tarefas de uma execução; uma nova chamada retoma do checkpoint. Sem limite, processa até a última unidade. **O adaptador não está incluído**, e nenhuma API paga foi habilitada. Para usar um provedor de IA é necessário escolher a conexão, credenciais e custos. Uma tarefa local preparada ou um arquivo de prompt não significa que um modelo já executou interpretação.
+`--max-tasks 3` limita o número de tarefas de uma execução; uma nova chamada retoma do checkpoint. Sem limite, processa até a última unidade. **Há também um adaptador opcional `tools/editorial/codex-adapter.cjs` para o Codex CLI autenticado por ChatGPT (não chave de API). Ele executa o processamento em modo somente leitura, com sessão efêmera e saída JSON privada. A execução de uma obra longa consumirá a cota Codex do plano; não há garantia de que todas as unidades caibam na cota disponível. A IA recebe o conteúdo autorizado do livro; não habilite para obras sem permissão de processamento. O adaptador exige instalação local de Codex e Python 3 e não está rodando no GitHub Actions.**, e nenhuma API paga foi habilitada. Para usar um provedor de IA é necessário escolher a conexão, credenciais e custos. Uma tarefa local preparada ou um arquivo de prompt não significa que um modelo já executou interpretação.
 
 As etapas são `bible` global e, para cada unidade, `map` (funções dramáticas), `cues` (gravações justificadas), `critique` (objeções adversariais) e `qa` (alinhamento e comprovação de áudio). O fluxo do adaptador precisa de análise literária semântica real: scripts de contagem de palavras, metadados Spotify e regex **não substituem direção musical**. A validação atual verifica estrutura e evidência declarada, ainda não confirma qualidade de conteúdo.
 
@@ -55,3 +55,20 @@ Sem `--ceiling`, a projeção não inclui nenhuma unidade. Ela contém somente u
 4. Integrar saída e feedback ao aplicativo, validar áudio real quando acessível e só então disponibilizar experiência ampliada.
 
 **Não declarar essas fases concluídas por testes sintéticos.** Os testes exercitam o executor e sua integridade, não a qualidade da música ou a leitura literária.
+
+## Executar análise pelo Codex autenticado no ChatGPT (opcional)
+
+Primeiro, no PC autorizado, confira a autenticação: `codex login status`. O adaptador recusa autenticação por API key, para evitar cobrança à parte. **Nenhuma credencial deve ser copiada para GitHub, issues ou este chat.** A fonte MOBI/EPUB é extraída privadamente pelo `source-extract.py`, sem texto do livro em logs públicos.
+
+```sh
+node tools/editorial/agent.cjs run-book --book legion --edition original-en --adapter tools/editorial/codex-adapter.cjs --max-tasks 4
+```
+
+Depois de confirmar que a qualidade dos artefatos está aceitável, o mesmo comando pode ser executado sem `--max-tasks` para percorrer as unidades restantes, até ocorrer reprovação editorial, problema de quota, indisponibilidade do catálogo ou outro bloqueio legítimo. O executor **retoma do checkpoint**, sem refazer os artefatos aceitos.
+
+- A primeira etapa é a Bíblia Musical do **livro inteiro** e requer análise semântica real.
+- Cada unidade exige mapa privado, cues reais, crítica adversarial e alinhamento. Os cues devem usar somente **URI de gravação comprovadamente existente**, nunca IDs inventados. Sem acesso à gravação ou ao Spotify de catálogo, o processo deve parar.
+- Quando a crítica identifica erro de energia/clima ou o QA de tempo falha, o orquestrador preserva o parecer privado e volta à seleção de cues. Após quatro reprovações, bloqueia a unidade para revisão editorial, sem promover estado.
+- Não existe garantia de escuta efetiva dos áudios: qualquer alegação de áudio aprovado exige evidência separada. O teste com Codex CLI sobre uma obra real **ainda não ocorreu**, pois o PC autorizado está desconectado.
+
+A execução de GitHub Actions valida **somente fixtures sintéticas**, não a qualidade artística. Nenhum comando acima publica playlists, altera a `main`, liga Supabase ou instala a PWA no A54.
