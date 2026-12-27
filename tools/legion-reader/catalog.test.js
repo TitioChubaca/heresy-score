@@ -1,5 +1,5 @@
 const test=require("node:test"),assert=require("node:assert/strict"),vm=require("node:vm");
-const {domain}=require("./build"),{project}=require("./catalog"),rows=require("./catalog.json");
+const {domain,view}=require("./build"),{project}=require("./catalog"),rows=require("./catalog.json");
 const w={};vm.runInNewContext(domain(),{window:w});
 const registry=w.HSBookRegistry,base=rows[0];
 test("playlist belongs only to verified full unit identity",()=>{
@@ -29,4 +29,14 @@ test("issue 12 order confirmations are exclusive to Legion I/5–8",()=>{
  }
  for(const change of [{tracksVerified:0},{editorial:"approved"},{durations:[]},{unitId:"p2-ch05"},{book:"fulgrim"}])
   assert.throws(()=>project(registry,[{...rows[1],...change}]));
+});
+
+test("a biblioteca oferece links diretos do Spotify sem expor capítulos seguintes",()=>{
+ const script=view();
+ assert.match(script,/function musicShelf\(m\)/);
+ assert.match(script,/u\.index<=selected\.index/);
+ assert.match(script,/musicShelf\(m\)/);
+ assert.match(script,/m\.append\(grid\);musicShelf\(m\)/);
+ assert.match(script,/Sua Biblioteca do Spotify/);
+ assert.match(script,/Abrir playlist no Spotify/);
 });
