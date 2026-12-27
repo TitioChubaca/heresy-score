@@ -60,6 +60,40 @@ function manualPosition(box,score){
  drawer.append(el("p","muted","Confira a faixa na ordem da playlist e o tempo no Spotify. Esta anotação não controla o áudio."),form);
  box.append(drawer);
 }
+
+/* Explicit playlist access from the library: private Spotify playlists need not
+   appear under 'Sua Biblioteca' until the user saves them in Spotify. */
+function musicShelf(m){
+ if(flow.book!=="legion"||!flow.units?.length)return;
+ const selected=flow.units.find(u=>u.id===flow.unit);
+ if(!selected)return;
+ const prepared=flow.units.filter(u=>u.index<=selected.index&&scoreFor(flow.book,u.id));
+ if(!prepared.length)return;
+ const panel=el("section","music-shelf reading-panel");
+ panel.append(el("h2","","Trilhas de Legion"),
+  el("p","muted","Abra diretamente por aqui. Uma playlist privada pode não aparecer em Sua Biblioteca do Spotify até você salvá-la no próprio Spotify."));
+ const cards=el("div","music-shelf-grid");
+ for(const unit of prepared){
+  const score=scoreFor(flow.book,unit.id);
+  const card=el("div","music-shelf-item");
+  card.append(el("strong","",unit.label+(unit.id===flow.unit?" · Selecionado":"")),
+   el("small","muted",score.count||score.durations?.length||"")+" faixas"+(score.provisional?" · Seleção provisória":""));
+  const link=el("a","spotify-link","Abrir playlist no Spotify ↗");
+  link.href=spotifyUrl(score.id);link.target="_blank";link.rel="noopener noreferrer";
+  link.setAttribute("aria-label","Abrir no Spotify: "+unit.label);
+  card.append(link);
+  if(unit.id!==flow.unit&&flow.commands.includes("selectUnit")){
+   card.append(actionButton("Abrir capítulo",async()=>{
+    if(!await saveEditor())return;
+    page="reading";
+    await request("selectUnit",flow.book,unit.id);
+   }));
+  }
+  cards.append(card);
+ }
+ panel.append(cards);m.append(panel);
+}
+
 function quickChapters(m){
  if(flow.book!=="legion"||flow.session||!flow.commands.includes("selectUnit"))return;
  const box=el("section","quick-chapters"),row=el("div");
