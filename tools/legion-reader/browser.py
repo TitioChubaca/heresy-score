@@ -208,7 +208,11 @@ def main():
             # Restore in separate disposable browser profile, no real data.
             ctx.close();ctx=p.chromium.launch_persistent_context(str(tmp/"restore-profile"),**browser_args,**device,accept_downloads=True)
             ctx.on("request",observe);page=ctx.pages[0];page.on("pageerror",lambda exc:errors.append(str(exc)));page.goto(url);click(page,"Backup");page.get_by_label("Backup local compatível").set_input_files(str(backup))
-            page.on("dialog",lambda d:d.accept());click(page,"Restaurar em perfil vazio");page.wait_for_function("(key)=>localStorage.getItem(key)!==null",arg=KEY)
+            page.on("dialog",lambda d:d.accept())
+            # The writer commits before location.reload(). Reading localStorage
+            # immediately can race destruction of the previous JS context.
+            click(page,"Restaurar em perfil vazio")
+            expect(page.locator(".hero [data-book='legion']")).to_be_visible(timeout=15000)
             check("backup restored into blank profile without conversion",state(page)==json.loads(backup.read_text(encoding="utf-8")))
             check("no outbound or JS errors during restore",not external and not errors)
             # Complete external-only pilot on the restored synthetic profile.
