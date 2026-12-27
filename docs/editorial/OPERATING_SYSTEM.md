@@ -18,7 +18,7 @@ Esses são **papéis de um fluxo**. Não criar vários agentes separados só par
 ## Fonte de verdade, com responsabilidade definida
 1. `AGENTS.md`: invariantes reutilizáveis para Codex e outros agentes que leiam o repo.
 2. `docs/editorial/OPERATING_SYSTEM.md`: método editorial + status + decisões.
-3. `docs/editorial/LEGION_STATUS.json`: estado neutro das 26 unidades, avaliações e lacunas explícitas.
+3. `docs/editorial/LEGION_STATUS.json`: estado neutro das 27 unidades, avaliações e lacunas explícitas.
 4. `docs/editorial/DECISION_LOG.md`: alterações de regra, descobertas de erro, decisões de gates.
 5. `docs/HERESY_SCORE_LEGION_PERSONAL_PILOT.md` e handoff Android: limites comprovados de produto.
 6. Fontes privadas originais (MOBI, cenas, análise profunda, notas futuras) ficam FORA do repositório público/distribuível, issues e artefatos do app. A Bíblia Musical narrativa deve ficar em compartimento privado com acesso restrito; não copiar seu texto para metadados de produção.
@@ -27,7 +27,7 @@ Esses são **papéis de um fluxo**. Não criar vários agentes separados só par
 Cada novo trabalho começa abrindo 1–4 e termina versionando o estado, sempre que houver decisão ou evidência nova. Não transformar frases de chat em único registro canônico.
 
 ## Objetivo e escala
-Preparar todas as **26 unidades de Legion** (abertura, 12 cap. Parte I, 12 Parte II e epílogo), **de forma integral, coerente e auditável antes de o leitor precisar pedir novos lotes**. O processo é amplo, mas a produção interna é organizada em etapas com verificação independente, sem gerar 26 playlists superficialmente num único prompt.
+Preparar todas as **27 unidades de Legion** (abertura, 13 capítulos na Parte I, 12 na Parte II e epílogo), **de forma integral, coerente e auditável antes de o leitor precisar pedir novos lotes**. O processo é amplo, mas a produção interna é organizada em etapas com verificação independente, sem gerar 26 playlists superficialmente num único prompt.
 
 ### Processo de ponta a ponta
 0. **Histórico e benchmark:** catalogar acertos e falhas de Flight, Fulgrim, Descent e Legion; não copiar motivos para outra obra só pela fama.
